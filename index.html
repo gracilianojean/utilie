@@ -35220,6 +35220,123 @@ html.ux-no-apk .cr-toast{bottom:168px}
 @media(prefers-reduced-motion:reduce){.cr-mini-play,.cr-mini-close{transition:none}}
 @media print{.cr-mini,.cr-toast{display:none}}
 </style>
+
+<style id="utilixs-deck-desliza">
+/* ===== Deck que desliza: ao rolar para baixo o deck esconde
+   suavemente para fora da tela (liberando a leitura) e volta ao
+   rolar para cima ou ao parar. Os mini-indicadores da rádio e do
+   cronômetro/timer acompanham descendo para a base, sem sobrepor
+   o deck nem um ao outro. Itens, cores de cada modo e posição
+   encostada embaixo (inclusive no APK) ficam como estavam. */
+.ux-deck{transition:transform .38s cubic-bezier(.32,.72,.24,1),opacity .28s ease,visibility 0s}
+body.ux-deck-oculto .ux-deck{
+  transform:translate(-50%,calc(100% + 30px));
+  opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .38s cubic-bezier(.32,.72,.24,1),opacity .28s ease,visibility 0s linear .38s;
+}
+.rd-mini,.rd-player,.cr-mini,.cr-toast{transition:bottom .38s cubic-bezier(.32,.72,.24,1)}
+body.ux-deck-oculto .rd-mini,
+body.ux-deck-oculto .rd-player,
+body.ux-deck-oculto .cr-mini{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.ux-deck-oculto.rd-mini-on .cr-mini{bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.ux-deck-oculto:has(.rd-player) .cr-mini{bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.ux-deck-oculto .cr-toast{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.ux-deck-oculto.rd-mini-on .cr-toast{bottom:calc(162px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* No APK a WebView já reserva a barra do Android: base sem safe-area */
+html.ux-no-apk body.ux-deck-oculto .rd-mini,
+html.ux-no-apk body.ux-deck-oculto .rd-player,
+html.ux-no-apk body.ux-deck-oculto .cr-mini{bottom:12px}
+html.ux-no-apk body.ux-deck-oculto.rd-mini-on .cr-mini{bottom:86px}
+html.ux-no-apk body.ux-deck-oculto:has(.rd-player) .cr-mini{bottom:102px}
+html.ux-no-apk body.ux-deck-oculto .cr-toast{bottom:88px}
+html.ux-no-apk body.ux-deck-oculto.rd-mini-on .cr-toast{bottom:162px}
+/* Sem movimento para quem prefere: o deck fica sempre visível */
+@media(prefers-reduced-motion:reduce){
+  .ux-deck,.rd-mini,.rd-player,.cr-mini,.cr-toast{transition:none}
+  body.ux-deck-oculto .ux-deck{transform:translateX(-50%);opacity:1;visibility:visible;pointer-events:auto}
+  body.ux-deck-oculto .rd-mini,body.ux-deck-oculto .rd-player,
+  body.ux-deck-oculto .cr-mini{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.ux-deck-oculto.rd-mini-on .cr-mini{bottom:calc(166px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.ux-deck-oculto:has(.rd-player) .cr-mini{bottom:calc(182px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+</style>
+<script>
+(function(){
+  /* Deck que desliza: esconde ao rolar para baixo, reaparece ao
+     rolar para cima, ao parar de rolar, no topo e no fim da
+     página. Não esconde com diálogo aberto, com o foco dentro do
+     deck ou enquanto a pessoa digita num campo. Quem prefere
+     menos movimento (prefers-reduced-motion) fica com o deck
+     sempre visível, sem deslize. */
+  var mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+  var ultimoY=window.scrollY||window.pageYOffset||0;
+  var acumulado=0,oculto=false,parado=null,agendado=false;
+
+  function mostrar(){
+    if(parado){clearTimeout(parado);parado=null;}
+    acumulado=0;
+    if(oculto){oculto=false;document.body.classList.remove("ux-deck-oculto");}
+  }
+  function esconder(){
+    if(mq&&mq.matches)return;
+    if(!oculto){oculto=true;document.body.classList.add("ux-deck-oculto");}
+    /* parado de rolar, o deck volta sozinho */
+    if(parado)clearTimeout(parado);
+    parado=setTimeout(mostrar,900);
+  }
+  function ocupado(){
+    var a=document.activeElement;
+    if(a){
+      var tag=(a.tagName||"").toLowerCase();
+      if(tag==="input"||tag==="textarea"||tag==="select"||a.isContentEditable)return true;
+      /* foco no deck só segura o deslize se for pelo teclado:
+         o toque num item também foca o botão, e isso não pode
+         impedir o deck de esconder ao rolar depois */
+      if(a.closest&&a.closest(".ux-deck")&&a.matches&&a.matches(":focus-visible"))return true;
+    }
+    var dlg=document.querySelector('[role="dialog"]');
+    if(dlg){var r=dlg.getBoundingClientRect();if(r.width>0&&r.height>0)return true;}
+    return false;
+  }
+  function aoRolar(){
+    agendado=false;
+    var y=window.scrollY||window.pageYOffset||0;
+    var delta=y-ultimoY;
+    ultimoY=y;
+    if(mq&&mq.matches){mostrar();return;}
+    var alturaDoc=Math.max(document.documentElement.scrollHeight,document.body?document.body.scrollHeight:0);
+    var noFim=y+window.innerHeight>=alturaDoc-4;
+    if(y<=120||noFim||ocupado()){mostrar();return;}
+    if(delta===0)return;
+    if((delta>0&&acumulado<0)||(delta<0&&acumulado>0))acumulado=0;
+    acumulado+=delta;
+    if(acumulado>32){acumulado=0;esconder();}
+    else if(acumulado<-10){mostrar();}
+    else if(oculto){
+      /* ainda rolando devagar para baixo: adia a volta */
+      if(parado)clearTimeout(parado);
+      parado=setTimeout(mostrar,900);
+    }
+  }
+  window.addEventListener("scroll",function(){
+    if(agendado)return;agendado=true;
+    if(window.requestAnimationFrame)requestAnimationFrame(aoRolar);
+    else aoRolar();
+  },{passive:true});
+  window.addEventListener("resize",function(){
+    ultimoY=window.scrollY||window.pageYOffset||0;mostrar();
+  },{passive:true});
+  document.addEventListener("pointerdown",function(e){
+    if(e.target&&e.target.closest&&e.target.closest(".ux-deck"))mostrar();
+  },true);
+  document.addEventListener("focusin",function(){if(ocupado())mostrar();});
+  if(mq){
+    var aoMudar=function(){if(mq.matches)mostrar();};
+    if(mq.addEventListener)mq.addEventListener("change",aoMudar);
+    else if(mq.addListener)mq.addListener(aoMudar);
+  }
+})();
+</script>
 </body>
 
 </html>
