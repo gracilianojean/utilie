@@ -26,8 +26,8 @@
 <meta name="twitter:title" content="Utilixs — 57 ferramentas gratuitas" />
 <meta name="twitter:description" content="QR, moedas, tradutor, Libras, marés, clima pelo INMET, futebol ao vivo, rádio, xadrez, quiz, detector de fake news, truco e dominó, cursos gratuitos com certificado e mais. Sem cadastro." />
 <meta name="twitter:image" content="https://gracilianojean.github.io/utilixs/og.png" />
-<link rel="manifest" href="/manifest.webmanifest" />
-<link rel="apple-touch-icon" href="/icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -24073,7 +24073,7 @@ schedule();
 /* ---------- Service worker (PWA) ---------- */
 try{
   if("serviceWorker" in navigator&&location.protocol==="https:"){
-    navigator.serviceWorker.register("/sw.js").catch(function(){});
+    navigator.serviceWorker.register("sw.js").catch(function(){});
   }
 }catch(e){}
 })();
