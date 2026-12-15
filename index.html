@@ -34326,6 +34326,486 @@ html.ux-aba-oculta[data-theme="chuva"] .ux-ondinha{animation-play-state:paused}
   }
 })();
 </script>
+<style id="utilixs-modos-favoritos">
+/* ===== Favoritar modos: estrela discreta colada no botão de modos
+   (toque favorita/desfavorita o modo atual; segurar abre a lista
+   dos 60 modos com filtro de favoritos). Cores sempre das variáveis
+   de cada modo, então estrela, aviso e lista seguem o tema. ===== */
+.ux-mode-star{position:relative;z-index:21;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--dim);box-shadow:0 4px 14px rgba(0,0,0,.10);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .15s,color .15s}
+.ux-mode-star:active{transform:scale(.94)}
+.ux-mode-star svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;pointer-events:none}
+.ux-mode-star.on{color:var(--star,#c9971f)}
+.ux-mode-star.on svg{fill:currentColor}
+.ux-mode-star:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+/* estrela + botão de modos + risquinhos agrupados à direita do topo */
+.ux-topbar>.ux-mode-star{margin-left:auto}
+.ux-topbar>.ux-theme-btn{margin-left:0}
+header>.ux-mode-star{align-self:center}
+/* Jornal/Café: topo próprio com filetes — estrela entra na mesma
+   fileira dos botões (order 1), sem empurrar o rótulo da esquerda */
+html[data-theme="jornal"] .ux-topbar>.ux-mode-star,
+html[data-theme="cafe"] .ux-topbar>.ux-mode-star{order:1;margin-left:0}
+html[data-theme="jornal"] .ux-mode-star{background:#fffdf6;color:#8f897a;border:1px solid #8f897a;border-radius:3px;box-shadow:none}
+html[data-theme="jornal"] .ux-mode-star.on{color:#a31621}
+html[data-theme="cafe"] .ux-mode-star{background:#fffaf0;color:#b08a5a;border:1px solid #c9a86a;box-shadow:0 8px 20px rgba(107,68,35,.14)}
+html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
+/* aviso curto ao favoritar (acima do deck, sem cobrir os botões) */
+.ux-mode-toast{position:fixed;left:50%;transform:translate(-50%,8px);bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:130;width:max-content;max-width:calc(100vw - 32px);padding:.6rem .95rem;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.22);font-size:13px;font-weight:600;line-height:1.35;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.ux-mode-toast.show{opacity:1;transform:translate(-50%,0)}
+/* lista de modos: folha embaixo no celular, cartão no desktop */
+.ux-modes-bg{position:fixed;inset:0;z-index:120;background:rgba(10,15,12,.48);display:flex;align-items:flex-end;justify-content:center}
+.ux-modes-sheet{display:flex;flex-direction:column;width:100%;max-width:35rem;max-height:min(84dvh,42rem);background:var(--panel);color:var(--text,var(--ink));border:1px solid var(--border);border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding:1.05rem 1rem calc(.9rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){
+  .ux-modes-bg{align-items:center;padding:1rem}
+  .ux-modes-sheet{border-bottom:1px solid var(--border);border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.32);padding-bottom:1rem}
+}
+.ux-modes-head{display:flex;align-items:flex-start;gap:.6rem}
+.ux-modes-head h2{margin:0;font-size:19px;font-weight:700;line-height:1.2;color:var(--ink)}
+.ux-modes-head p{margin:.2rem 0 0;font-size:13px;line-height:1.45;color:var(--dim)}
+.ux-modes-close{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ux-modes-close svg{width:16px;height:16px;pointer-events:none}
+.ux-modes-close:focus-visible,.ux-modes-chip:focus-visible,.ux-mode-main:focus-visible,.ux-mode-rowstar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ux-modes-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.85rem}
+.ux-modes-chip{display:inline-flex;align-items:center;gap:.35rem;min-height:38px;padding:.4rem .9rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s,transform .15s}
+.ux-modes-chip:active{transform:scale(.97)}
+.ux-modes-chip .star{color:var(--star,#c9971f);font-size:13px;line-height:1}
+.ux-modes-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ux-modes-chip[aria-pressed="true"] .star{color:inherit}
+.ux-modes-list{margin-top:.7rem;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr;gap:2px;padding-right:2px}
+@media(min-width:560px){.ux-modes-list{grid-template-columns:1fr 1fr;column-gap:.6rem}}
+.ux-mode-row{display:flex;align-items:center;border-radius:14px}
+.ux-mode-row.atual{background:var(--soft,var(--panel-2,#eef2e6))}
+.ux-mode-main{flex:1;min-width:0;display:flex;align-items:center;gap:.65rem;min-height:50px;padding:.5rem .45rem .5rem .7rem;border:0;border-radius:14px;background:transparent;color:var(--ink);font-size:15px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ux-mode-dot{flex-shrink:0;width:22px;height:22px;border-radius:999px;border:1px solid var(--border);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.ux-mode-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ux-mode-row.atual .ux-mode-name{font-weight:700}
+.ux-mode-atual{flex-shrink:0;padding:.14rem .55rem;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;line-height:1.4}
+.ux-mode-rowstar{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:50px;padding:0;border:0;border-radius:14px;background:transparent;color:var(--dim);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ux-mode-rowstar svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;pointer-events:none}
+.ux-mode-rowstar.on{color:var(--star,#c9971f)}
+.ux-mode-rowstar.on svg{fill:currentColor}
+.ux-modes-empty{grid-column:1/-1;margin:0;padding:1.1rem .4rem 1.3rem;font-size:14px;line-height:1.6;color:var(--dim);text-align:center}
+@media(prefers-reduced-motion:reduce){
+  .ux-mode-star,.ux-modes-chip,.ux-mode-toast{transition:none}
+  .ux-mode-star:active,.ux-modes-chip:active{transform:none}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Favoritar modos: estrela ao lado do botão de modos favorita o
+     modo atual; segurar a estrela (ou o botão de modos) abre a lista
+     dos 60 modos com filtro ★ Favoritos. Favoritos ficam guardados
+     no aparelho, como as ferramentas favoritas. O toque rápido no
+     botão de modos continua ciclando como sempre. */
+  var icons={
+    light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    paper:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+    retro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 17a8 8 0 0 1 16 0"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/><path d="M2 20.5h20"/></svg>',
+    minimal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+    pastel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none" opacity=".45"/></svg>',
+    oceano:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.4-1.9 4.6-.8"/><path d="M2.5 15c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.4-1.9 4.6-.8"/></svg>',
+    terracota:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-7.5a7 7 0 0 1 14 0V21"/><path d="M9.6 21v-4.6a2.4 2.4 0 0 1 4.8 0V21"/><path d="M3 21h18"/></svg>',
+    cafe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5c0 1.2-1 1.6-1 2.8M12.5 3.5c0 1.2-1 1.6-1 2.8"/><path d="M4 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z"/><path d="M16 11h2.2a3 3 0 0 1 0 6H16"/></svg>',
+    natal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l3.6 5.2H13L16.8 14H7.2L11 8.2H8.4Z"/><path d="M12 14v4M9 21h6M12 18v3"/></svg>',
+    'areia-mar':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="7" r="3.2"/><path d="M2.5 15c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.4-1.9 4.6-.8"/><path d="M2.5 20c2.4-2.4 4.8-2.4 7.2 0s4.8 2.4 7.2 0 3.4-1.9 4.6-.8"/></svg>',
+    lavanda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><circle cx="12" cy="5.5" r="2.3"/><circle cx="8.6" cy="9" r="1.9"/><circle cx="15.4" cy="9" r="1.9"/><path d="M12 16c-2.6 0-4.4-1.4-5-4 2.6 0 4.4 1.4 5 4Zm0 2c2.6 0 4.4-1.4 5-4-2.6 0-4.4 1.4-5 4Z"/></svg>',
+    jornal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2Z"/><path d="M17 9h1.5A1.5 1.5 0 0 1 20 10.5V17a2 2 0 0 1-2 2h-1"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>',
+    madrugada:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 15.5A8.5 8.5 0 1 1 8.5 4.5a7 7 0 0 0 11 11Z"/><path d="M18.5 3.5l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6Z" fill="currentColor" stroke="none"/><circle cx="21" cy="11" r=".9" fill="currentColor" stroke="none"/></svg>',
+    quadrinhos:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M12 7l1 2.2 2.4.3-1.8 1.6.5 2.4L12 12.3l-2.1 1.2.5-2.4-1.8-1.6 2.4-.3Z" fill="currentColor" stroke="none"/></svg>',
+    biblioteca:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7"/></svg>',
+    'mar-profundo':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-3.6 7.5-5.4 11-5.4 3 0 5.4 1.6 7 5.4-1.6 3.8-4 5.4-7 5.4-3.5 0-8-1.8-11-5.4Z"/><path d="M3 12l-1-4.5M3 12l-1 4.5"/><circle cx="16.5" cy="10.8" r=".9" fill="currentColor" stroke="none"/><circle cx="8" cy="4" r="1.1"/><circle cx="12" cy="2.8" r=".8"/></svg>',
+    'computador-antigo':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3" width="17" height="13" rx="2"/><rect x="6.5" y="5.5" width="11" height="8" rx="1"/><path d="M12 16v4.5M7.5 20.5h9"/></svg>',
+    chuva:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 8 3.8 3.8 0 0 1 17.5 15Z"/><path d="M8 18.5l-.8 2M12.5 18.5l-.8 2M17 18.5l-.8 2"/></svg>',
+    ambar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11Z"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>',
+    nanquim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c2-1 3-3 3.2-5L17 5.2a2.1 2.1 0 0 1 3 3L10.2 18C8.2 18.2 6 19 4 20Z"/><path d="m14 8 2 2"/></svg>',
+    rubi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9Z"/><path d="M3 9h18M7 4l2.5 5L12 20l2.5-11L17 4"/></svg>',
+    'vinho-tinto':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0Z"/><path d="M7.5 7h9M12 13v7M8.5 21h7"/></svg>',
+    'aurora-boreal':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c3-3 6-3 9 0s6 3 9 0"/><path d="M3 14.5c3-3 6-3 9 0s6 3 9 0"/><path d="M18.5 3l.5 1.5L20.5 5l-1.5.5L18.5 7l-.5-1.5L16.5 5l1.5-.5Z" fill="currentColor" stroke="none"/></svg>',
+    grafite:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="15.8" cy="10" r="2.1"/><path d="m4.5 17.5 4.6-4.8 3.4 3.2 2.8-2.6 4.2 4.2"/></svg>',
+    mural:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.6"/><path d="M9.5 5.2h5"/><circle cx="12" cy="5" r="1.15" fill="currentColor" stroke="none"/><path d="M8 11h8M8 14.6h5.4"/></svg>',
+    pixel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5c0 2-1.6 3.5-3.4 3.5-1 0-1.9-.5-2.6-1.2H8c-.7.7-1.6 1.2-2.6 1.2C3.6 16.5 2 15 2 13a5 5 0 0 1 5-5Z"/><path d="M7.5 11v3M6 12.5h3"/><circle cx="16" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="18.2" cy="13.7" r=".9" fill="currentColor" stroke="none"/></svg>',
+    'sistema-antigo':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/><path d="m17.8 6.3 1.4 1.4M19.2 6.3l-1.4 1.4"/></svg>',
+    editorial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-18 12 12)"/><path d="M19.5 3l.5 1.5L21.5 5l-1.5.5L19.5 7l-.5-1.5L17.5 5l1.5-.5Z" fill="currentColor" stroke="none"/></svg>',
+    'fita-cassete':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><path d="M10.7 12h2.6M6 18l1.5-2.5h9L18 18"/></svg>',
+    'arcade-japao':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="5.5" r="2.8"/><path d="M9 8.3V15"/><path d="M3.5 20.5h17l-1.6-5.5H5.1Z"/><circle cx="16.5" cy="17.8" r="1.1"/></svg>',
+    'dev-pop':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m8.5 9.5-3 2.5 3 2.5M15.5 9.5l3 2.5-3 2.5"/></svg>',
+    'verde-tarefas':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="m8.5 9 1.6 1.6L13 7.7M15.5 9.5h1M8.5 15l1.6 1.6L13 13.7M15.5 15.5h1"/></svg>',
+    matcha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5c0 1.2-1 1.6-1 2.8M14.5 3.5c0 1.2-1 1.6-1 2.8"/><path d="M4 10h16c0 5-3.6 9-8 9s-8-4-8-9Z"/><path d="M4 10c2.7-1.6 13.3-1.6 16 0"/><path d="M9 21.5h6"/></svg>',
+    'verde-ousado':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.2c4.8.6 8 4.2 7.6 8.8-.4 5-4.4 8.8-9.4 8.6C6.4 20.4 3.4 16.6 3.8 11.8 4.2 6.8 8.2 2.6 13 3.2Z"/><path d="M8.5 15.5c2.8.4 5.4-1.2 6.6-3.8"/></svg>',
+    lima:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5.5"/><circle cx="15" cy="15" r="3.4"/><path d="M13.4 15h3.2m0 0-1.5-1.5m1.5 1.5-1.5 1.5"/></svg>',
+    'cafe-verde':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5c0 1.2-1 1.6-1 2.8M12.5 3.5c0 1.2-1 1.6-1 2.8"/><path d="M4 10h13v5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5Z"/><path d="M17 11.5h1.4a2.9 2.9 0 0 1 0 5.8H17"/><path d="M5 21.5h11"/></svg>',
+    janelinhas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17"/><circle cx="6.6" cy="6.8" r=".9"/><circle cx="10" cy="6.8" r=".9"/><path d="m16.8 5.7 2.4 2.2m0-2.2-2.4 2.2"/><path d="M7 16.8v-3.2h3.8l1.2 1.5H17v1.7Z"/></svg>',
+    missao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h4v2h2V4h4v2h2v5h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5V6h2Z"/></svg>',
+    'agenda-retro':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="15" height="14" rx="2"/><path d="M3 8.5h15"/><path d="m14.6 5.6 1.8 1.8m0-1.8-1.8 1.8"/><path d="M13.5 12.5 20 18l-3.4.4 1.8 3-2 .9-1.8-3-2.6 2.2Z"/></svg>',
+    'caderno-amarelo':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3.5" width="14" height="17" rx="2"/><path d="M6 8H4.5M6 12.5H4.5M6 17H4.5M10.5 9h6M10.5 13.5h6"/></svg>',
+    ilustracao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10 4.8 4.8 9 7.2M18 10l1.2-5.2L15 7.2"/><circle cx="12" cy="14" r="6.5"/><circle cx="9.8" cy="13.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.2" cy="13.6" r=".9" fill="currentColor" stroke="none"/><path d="M10.6 16.6c.8.7 2 .7 2.8 0"/></svg>',
+    'laranja-clean':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20c-1.6-5 1.6-10.4 7-10.4S19.6 15 18 20Z"/><circle cx="12" cy="5.6" r="2.6"/></svg>',
+    'terracota-pixel':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10v3h2v8h-2v3H7v-3H5V8h2Z"/><path d="M9.5 11.5h.01M14.5 11.5h.01" stroke-width="2.6"/></svg>',
+    coral:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="10" r="6"/><path d="M14.5 14.5h4a2.5 2.5 0 0 1 0 5h-6a2.5 2.5 0 0 1-2.5-2.5"/></svg>',
+    hexagono:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9Z"/><path d="M9.5 12h5m0 0-2-2m2 2-2 2"/></svg>',
+    musica:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="13" r="7.5"/><circle cx="10" cy="13" r="2.4"/><path d="M18.5 13V4.5L21 3.8"/></svg>',
+    'blocos-pastel':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="8" height="8" rx="2.5"/><rect x="12.5" y="4" width="8" height="8" rx="2.5"/><rect x="3.5" y="13" width="8" height="8" rx="2.5"/><rect x="12.5" y="13" width="8" height="8" rx="2.5"/></svg>',
+    halloween:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 5l-3.2 4.4L21 12l-5.2 2.6L19 19l-5.2-3.2L12 21l-1.8-5.2L5 19l3.2-4.4L3 12l5.2-2.6L5 5l5.2 3.2Z"/></svg>',
+    biscay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8c3-3 6-3 9 0s6 3 9 0"/><path d="M3 15c3-3 6-3 9 0s6 3 9 0"/></svg>',
+    chantilly:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M12 11.2V21M12 16c-3 .2-5-1.6-5.4-4.6 3-.2 5.2 1.4 5.4 4.6Zm0-1c.2-3 2.2-4.8 5.2-4.8-.2 3-2 4.8-5.2 4.8Z"/></svg>',
+    cyberpunk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 13h5l-1.5 9L17 10h-5.5Z"/></svg>',
+    estetico:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11a8 8 0 0 1 16 0v9"/><path d="M2.5 20h19"/></svg>',
+    pastas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2.2 2.6H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 12h18"/></svg>',
+    cartaz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="7"/><circle cx="9" cy="10" r="2.4"/><path d="M14.5 15.5h3m0 0-1.6-1.6m1.6 1.6-1.6 1.6"/></svg>',
+    construtivista:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9Z"/><path d="M12 8l3.2 4L12 16l-3.2-4Z"/></svg>',
+    damasco:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a8 8 0 0 1 16 0"/><path d="M7.5 19a4.5 4.5 0 0 1 9 0"/><path d="M2.5 21h19"/></svg>',
+    azur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16c3-5 6-7.5 9-7.5S18 11 21 16"/><path d="M3 20c3-4 6-6 9-6s6 2 9 6"/><circle cx="17.5" cy="5.5" r="2.2"/></svg>',
+    ameixa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="14" r="6.5"/><path d="M11 7.5c.5-2.4 2.3-4 5-4.5-.3 2.7-1.9 4.5-5 4.5Z"/></svg>',
+    vitrine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10a8 8 0 0 1 16 0v10"/><path d="M2.5 20h19"/><circle cx="12" cy="13" r="3"/></svg>',
+  };
+  var names={light:"Claro",paper:"Papel",dark:"Noturno",retro:"Retrô",minimal:"Minimalista",pastel:"Pastel",oceano:"Oceano",terracota:"Terracota",cafe:"Café",natal:"Natal","areia-mar":"Areia e mar",lavanda:"Lavanda",jornal:"Jornal",madrugada:"Madrugada",quadrinhos:"Quadrinhos",biblioteca:"Biblioteca","mar-profundo":"Mar profundo","computador-antigo":"Computador antigo",chuva:"Chuva",ambar:"Âmbar",nanquim:"Nanquim",rubi:"Rubi","vinho-tinto":"Vinho tinto","aurora-boreal":"Aurora boreal",grafite:"Grafite",mural:"Mural",pixel:"Pixel","sistema-antigo":"Sistema antigo",editorial:"Editorial retrô","fita-cassete":"Fita cassete","arcade-japao":"Arcade Japão","dev-pop":"Dev pop","verde-tarefas":"Verdetarefas",matcha:"Matcha","verde-ousado":"Verde ousado",lima:"Lima","cafe-verde":"Café verde",janelinhas:"Janelinhas",missao:"Missão","agenda-retro":"Agenda retrô","caderno-amarelo":"Caderno amarelo",ilustracao:"Ilustração","laranja-clean":"Laranja clean","terracota-pixel":"Terracota pixel",coral:"Coral",hexagono:"Hexágono",musica:"Música","blocos-pastel":"Blocos pastel",halloween:"Infinity",biscay:"Biscay",chantilly:"Chantilly",cyberpunk:"Cyberpunk",estetico:"Estético",pastas:"Pastas",cartaz:"Cartaz",construtivista:"Construtivista",damasco:"Damasco",azur:"Azur",ameixa:"Ameixa",vitrine:"Vitrine"};
+  var colors={light:"#F2F5EC",paper:"#F3EAD8",dark:"#151A17",retro:"#F4E3C2",minimal:"#FFFFFF",pastel:"#FDF0F5",oceano:"#E9F3F5",terracota:"#F7EDE3",cafe:"#F6EFE6",natal:"#F7ECD2","areia-mar":"#F7F1E3",lavanda:"#F1EDF9",jornal:"#FBFAF7",madrugada:"#0B1026",quadrinhos:"#FFF3C4",biblioteca:"#20140D","mar-profundo":"#03222E","computador-antigo":"#F3E5C3",chuva:"#081C30",ambar:"#F0D29A",nanquim:"#F4EFE3",rubi:"#2B0510","vinho-tinto":"#2E0D16","aurora-boreal":"#06121F",grafite:"#17181C",mural:"#F3ECDD",pixel:"#141A2E","sistema-antigo":"#F1ECD9",editorial:"#F4EAD8","fita-cassete":"#1E4634","arcade-japao":"#F0DDC4","dev-pop":"#F6F1E3","verde-tarefas":"#F4F1E4",matcha:"#E8EDD6","verde-ousado":"#0B7A58",lima:"#C8F31D","cafe-verde":"#00594C",janelinhas:"#FCE9A8",missao:"#F7ECD2","agenda-retro":"#BFE3D0","caderno-amarelo":"#F6D67C",ilustracao:"#F2A18C","laranja-clean":"#FFFAF5","terracota-pixel":"#FAF1E3",coral:"#F6E8E0",hexagono:"#171512",musica:"#F3E9DC","blocos-pastel":"#FBD9B8",halloween:"#17151C",biscay:"#1B3F6D",chantilly:"#FDCCE6",cyberpunk:"#7E36E3",estetico:"#E6CCB2",pastas:"#343434",cartaz:"#F3EAD9",construtivista:"#F2A900",damasco:"#FFFFFF",azur:"#000000",ameixa:"#050505",vitrine:"#F2F4F5"};
+  var order=["light","caderno-amarelo","paper","pixel","missao","dark","halloween","retro","minimal","grafite","ameixa","ilustracao","pastel","chantilly","lima","cafe-verde","oceano","biscay","laranja-clean","terracota","cafe","natal","vinho-tinto","areia-mar","terracota-pixel","lavanda","matcha","jornal","coral","sistema-antigo","dev-pop","madrugada","cyberpunk","quadrinhos","biblioteca","mural","hexagono","pastas","janelinhas","verde-ousado","musica","mar-profundo","azur","verde-tarefas","computador-antigo","blocos-pastel","agenda-retro","vitrine","chuva","cartaz","editorial","arcade-japao","estetico","ambar","nanquim","construtivista","fita-cassete","rubi","damasco","aurora-boreal"];
+  var KEY="utilixs:modos-favoritos";
+  var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7z"/></svg>';
+  function loadFavs(){
+    try{
+      var a=JSON.parse(localStorage.getItem(KEY)||"[]");
+      if(!Array.isArray(a))return [];
+      return a.filter(function(t){return Object.prototype.hasOwnProperty.call(names,t);});
+    }catch(e){return [];}
+  }
+  var favs=loadFavs();
+  function saveFavs(){try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}}
+  function isFav(t){return favs.indexOf(t)>=0;}
+  function current(){
+    var t=document.documentElement.getAttribute("data-theme");
+    return t&&Object.prototype.hasOwnProperty.call(names,t)?t:"light";
+  }
+  function themeBtn(){return document.querySelector(".ux-theme-btn");}
+
+  /* ---- estrela do topo ---- */
+  var star=document.createElement("button");
+  star.type="button";star.className="ux-mode-star";star.innerHTML=STAR;
+  function syncStar(){
+    var cur=current(),on=isFav(cur);
+    star.classList.toggle("on",on);
+    star.setAttribute("aria-pressed",on?"true":"false");
+    star.setAttribute("aria-label",(on?"Remover o modo ":"Favoritar o modo ")+names[cur]+". Segure para ver todos os modos");
+    star.title=(on?"★ ":"☆ ")+names[cur]+" — toque para "+(on?"desfavoritar":"favoritar")+", segure para a lista de modos";
+  }
+  function syncThemeBtn(){
+    var btn=themeBtn();if(!btn)return;
+    var cur=current(),next=order[(order.indexOf(cur)+1)%order.length];
+    btn.innerHTML=icons[cur]+"<span>"+names[cur]+"</span>";
+    btn.setAttribute("aria-label","Tema "+names[cur]+". Toque para o tema "+names[next]);
+    btn.title="Tema "+names[cur]+" — toque para "+names[next];
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m&&colors[cur])m.setAttribute("content",colors[cur]);
+  }
+  function apply(t){
+    if(t==="light")document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme",t);
+    try{localStorage.setItem("utilixs-tema",t);}catch(e){}
+    syncThemeBtn();syncStar();
+    if(sheetOpen)renderList();
+  }
+
+  /* ---- aviso curto ---- */
+  var toastEl=null,toastTimer=0;
+  function toast(msg){
+    if(!toastEl){
+      toastEl=document.createElement("div");
+      toastEl.className="ux-mode-toast";
+      toastEl.setAttribute("role","status");
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent=msg;
+    /* reinicia a transição mesmo em toques seguidos */
+    toastEl.classList.remove("show");
+    void toastEl.offsetWidth;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toastEl.classList.remove("show");},2800);
+  }
+
+  function toggleFav(t,announce){
+    var i=favs.indexOf(t),added;
+    if(i>=0){favs.splice(i,1);added=false;}
+    else{favs.push(t);added=true;}
+    saveFavs();syncStar();
+    if(sheetOpen)renderList();
+    if(announce){
+      toast(added
+        ?"★ "+names[t]+" nos favoritos · segure a estrela para ver a lista"
+        :names[t]+" saiu dos favoritos");
+    }
+    return added;
+  }
+  star.addEventListener("click",function(){
+    if(suppressClick){suppressClick=false;return;}
+    toggleFav(current(),true);
+  });
+
+  /* ---- segurar para abrir a lista (estrela ou botão de modos) ---- */
+  var suppressClick=false,pressTimer=0,pressX=0,pressY=0;
+  function cancelPress(){clearTimeout(pressTimer);pressTimer=0;}
+  function armLongPress(el){
+    el.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      pressX=e.clientX;pressY=e.clientY;
+      cancelPress();
+      pressTimer=setTimeout(function(){
+        pressTimer=0;suppressClick=true;
+        try{if(navigator.vibrate)navigator.vibrate(10);}catch(err){}
+        openSheet();
+        /* se o clique não vier (ex.: soltou fora), libera o próximo toque */
+        setTimeout(function(){suppressClick=false;},600);
+      },500);
+    });
+    el.addEventListener("pointermove",function(e){
+      if(pressTimer&&(Math.abs(e.clientX-pressX)>12||Math.abs(e.clientY-pressY)>12))cancelPress();
+    });
+    el.addEventListener("pointerup",cancelPress);
+    el.addEventListener("pointercancel",cancelPress);
+    el.addEventListener("pointerleave",cancelPress);
+    el.addEventListener("contextmenu",function(e){e.preventDefault();});
+    /* teclado: seta para baixo abre a lista (Enter/Espaço seguem o toque) */
+    el.addEventListener("keydown",function(e){
+      if(e.key==="ArrowDown"){e.preventDefault();openSheet();}
+    });
+  }
+  armLongPress(star);
+  /* o clique que fecha o segurar não pode ciclar o modo */
+  document.addEventListener("click",function(e){
+    if(!suppressClick)return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('.ux-theme-btn,.ux-deck-btn[aria-label="Modos"]')){
+      e.preventDefault();e.stopPropagation();suppressClick=false;
+    }
+  },true);
+
+  /* ---- lista de modos ---- */
+  var overlay=null,listEl=null,chipTodos=null,chipFavs=null;
+  var sheetOpen=false,filterFavs=false,lastFocus=null;
+  function buildSheet(){
+    overlay=document.createElement("div");
+    overlay.className="ux-modes-bg";
+    overlay.innerHTML=
+      '<div class="ux-modes-sheet" role="dialog" aria-modal="true" aria-label="Modos">'+
+        '<div class="ux-modes-head"><div>'+
+          '<h2>Modos</h2>'+
+          '<p>'+order.length+' modos · toque num para aplicar, na estrela para favoritar</p>'+
+        '</div>'+
+        '<button type="button" class="ux-modes-close" aria-label="Fechar a lista de modos">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'+
+        '</button></div>'+
+        '<div class="ux-modes-filters">'+
+          '<button type="button" class="ux-modes-chip ux-modes-todos">Todos</button>'+
+          '<button type="button" class="ux-modes-chip ux-modes-favs"><span class="star" aria-hidden="true">★</span><span class="ux-modes-favs-txt">Favoritos</span></button>'+
+        '</div>'+
+        '<div class="ux-modes-list"></div>'+
+      '</div>';
+    listEl=overlay.querySelector(".ux-modes-list");
+    chipTodos=overlay.querySelector(".ux-modes-todos");
+    chipFavs=overlay.querySelector(".ux-modes-favs");
+    chipTodos.addEventListener("click",function(){filterFavs=false;renderList();});
+    chipFavs.addEventListener("click",function(){filterFavs=true;renderList();});
+    overlay.querySelector(".ux-modes-close").addEventListener("click",closeSheet);
+    overlay.addEventListener("click",function(e){if(e.target===overlay)closeSheet();});
+    overlay.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){e.preventDefault();closeSheet();return;}
+      if(e.key!=="Tab")return;
+      var f=overlay.querySelectorAll("button");
+      if(!f.length)return;
+      var first=f[0],last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+    document.body.appendChild(overlay);
+  }
+  function renderList(){
+    if(!overlay)return;
+    chipTodos.setAttribute("aria-pressed",filterFavs?"false":"true");
+    chipFavs.setAttribute("aria-pressed",filterFavs?"true":"false");
+    chipFavs.querySelector(".ux-modes-favs-txt").textContent="Favoritos ("+favs.length+")";
+    var cur=current();
+    var shown=filterFavs?order.filter(isFav):order;
+    listEl.innerHTML="";
+    if(!shown.length){
+      var p=document.createElement("p");
+      p.className="ux-modes-empty";
+      p.textContent="Ainda nenhum modo favorito. Toque na estrela ☆ ao lado do botão de modos, ou na estrela de um modo na lista completa.";
+      listEl.appendChild(p);
+      return;
+    }
+    shown.forEach(function(t){
+      var row=document.createElement("div");
+      row.className="ux-mode-row"+(t===cur?" atual":"");
+      var main=document.createElement("button");
+      main.type="button";main.className="ux-mode-main";
+      main.setAttribute("aria-label","Aplicar o modo "+names[t]+(t===cur?" (atual)":""));
+      if(t===cur)main.setAttribute("aria-current","true");
+      var dot=document.createElement("span");
+      dot.className="ux-mode-dot";dot.setAttribute("aria-hidden","true");
+      dot.style.background=colors[t]||"transparent";
+      var nm=document.createElement("span");
+      nm.className="ux-mode-name";nm.textContent=names[t];
+      main.appendChild(dot);main.appendChild(nm);
+      if(t===cur){
+        var badge=document.createElement("span");
+        badge.className="ux-mode-atual";badge.textContent="atual";
+        main.appendChild(badge);
+      }
+      main.addEventListener("click",function(){apply(t);});
+      var rs=document.createElement("button");
+      rs.type="button";
+      rs.className="ux-mode-rowstar"+(isFav(t)?" on":"");
+      rs.innerHTML=STAR;
+      rs.setAttribute("aria-pressed",isFav(t)?"true":"false");
+      rs.setAttribute("aria-label",(isFav(t)?"Remover o modo ":"Favoritar o modo ")+names[t]);
+      rs.addEventListener("click",function(){toggleFav(t,false);});
+      row.appendChild(main);row.appendChild(rs);
+      listEl.appendChild(row);
+    });
+  }
+  function openSheet(){
+    if(!overlay)buildSheet();
+    lastFocus=document.activeElement;
+    sheetOpen=true;
+    overlay.style.display="";
+    renderList();
+    var curRow=listEl.querySelector(".ux-mode-row.atual .ux-mode-main");
+    if(curRow&&!filterFavs)curRow.scrollIntoView({block:"center"});
+    var close=overlay.querySelector(".ux-modes-close");
+    if(close)close.focus();
+  }
+  function closeSheet(){
+    if(!overlay)return;
+    sheetOpen=false;
+    overlay.style.display="none";
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+    else star.focus();
+  }
+
+  /* ---- mantém a estrela colada no botão de modos, onde ele estiver
+     (topo da página inicial ou cabeçalho da ferramenta) ---- */
+  function place(){
+    var btn=themeBtn();
+    if(!btn||!btn.parentNode)return;
+    if(!btn.__uxModesLongPress){btn.__uxModesLongPress=true;armLongPress(btn);}
+    /* segurar o Modos do deck também abre a lista; o toque rápido
+       continua ciclando pelo deck, como sempre */
+    var deckBtn=document.querySelector('.ux-deck-btn[aria-label="Modos"]');
+    if(deckBtn&&!deckBtn.__uxModesLongPress){deckBtn.__uxModesLongPress=true;armLongPress(deckBtn);}
+    if(star.parentNode!==btn.parentNode||star.nextSibling!==btn){
+      btn.parentNode.insertBefore(star,btn);
+    }
+    syncStar();
+  }
+  place();syncStar();
+  var queued=false;
+  function schedule(){
+    if(queued)return;queued=true;
+    setTimeout(function(){queued=false;place();},0);
+  }
+  var root=document.getElementById("root")||document.body;
+  if(window.MutationObserver){
+    new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+    /* modo trocado pelo botão/deck: estrela acompanha na hora */
+    new MutationObserver(function(){syncStar();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  }
+  window.addEventListener("resize",schedule);
+})();
+</script>
+<style id="utilixs-jornal-cafe-compacto">
+/* ===== Jornal e Café dentro das ferramentas: tamanhos do padrão
+   compacto do site (título 26px, subtítulo 13,5px, chips 38px,
+   botões e campos como nos outros modos). As fontes próprias
+   (Playfair/Source Serif/Oswald e Cormorant/Karla), as cores, os
+   filetes e os cantos continuam — só a escala exagerada sai.
+   A página inicial dos dois modos fica como está. ===== */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar){
+  font-size:16px;line-height:1.5;
+}
+/* título e subtítulo da ferramenta no tamanho padrão */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-head{
+  padding-bottom:10px;margin-bottom:14px;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-head h2{
+  font-size:26px;line-height:1.15;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-head p{
+  font-size:13.5px;line-height:1.4;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-h3{
+  font-size:16px;line-height:1.3;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) h4,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .label{
+  font-size:12.5px;letter-spacing:.06em;
+}
+/* botões: caixa normal e espaçamento normal, altura padrão */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .btn-primary,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .btn-glass,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nx-btn{
+  font-size:14.5px;letter-spacing:0;text-transform:none;
+  min-height:44px;padding:.6rem 1.15rem;
+}
+/* chips e abas compactos, sem caixa-alta espaçada alargando tudo */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-tab,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .ux5-chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .sp-league-chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .rd-fav-chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .qz-chip,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .qz-mode{
+  font-size:13.5px;letter-spacing:0;text-transform:none;
+  min-height:38px;padding:.42rem .9rem;
+}
+/* campos no tamanho padrão (16px evita o zoom automático no iPhone) */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .field,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .fb-input,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nx-input,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nx-select,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .ux5-input,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .ux5-select,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .ux5-textarea,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .sp-input,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .sp-date-input{
+  font-size:16px;line-height:1.4;min-height:48px;padding:.65rem 1rem;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) textarea.field{
+  line-height:1.5;
+}
+/* tradutor: idiomas, texto e ferramentas no tamanho compacto */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-langbtn{
+  min-height:3.25rem;padding:.5rem .8rem;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-langname{
+  font-size:15.5px;line-height:1.25;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-textarea,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-out{
+  font-size:16px;line-height:1.5;min-height:5.5rem;
+}
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .tr-tool{
+  font-size:13.5px;letter-spacing:0;text-transform:none;
+  min-height:40px;padding:.45rem .85rem;
+}
+/* selos e cabeçalhos de tabela: detalhe espaçado, sem exagero */
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nt-badge,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .nx-badge,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .sp-badge,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .rd-badge,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .fb-standings th,
+html:is([data-theme="jornal"],[data-theme="cafe"]) main:has(.ux-tool-topbar) .sp-table th{
+  letter-spacing:.06em;
+}
+/* topo da ferramenta: Início e nome do modo sem alargar a barra */
+html:is([data-theme="jornal"],[data-theme="cafe"]) .ux-tool-topbar .ux-home-btn,
+html:is([data-theme="jornal"],[data-theme="cafe"]) .ux-tool-topbar .ux-theme-btn span{
+  letter-spacing:.04em;
+}
+</style>
 </body>
 
 </html>
