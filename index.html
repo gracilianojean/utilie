@@ -20534,7 +20534,7 @@ function toolIngredientes(root){
   var camStream=null,camRaf=null,camReader=null,scanning=false;
   function hist(){try{var v=JSON.parse(localStorage.getItem("utilixs:ingredientes-historico")||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
   function saveHist(h){try{localStorage.setItem("utilixs:ingredientes-historico",JSON.stringify(h.slice(0,30)));}catch(e){}}
-  root.innerHTML=head("ingredientes","Leitor de ingredientes","Fotografe só a lista de ingredientes, cole o texto ou busque pelo código de barras. Você confere o texto lido, corrige se precisar e vê o nível de cada ingrediente.")+
+  root.innerHTML=head("ingredientes","Leitor de ingredientes","Fotografe só a lista de ingredientes — a IA lê a foto no seu aparelho —, cole o texto ou busque pelo código de barras. Você confere o texto lido, corrige se precisar e vê o nível de cada ingrediente.")+
   '<div class="ux3-tabs" role="group" aria-label="Como ler o produto">'+
     '<button type="button" class="ux3-tab" data-ig-aba="foto" aria-pressed="true">Foto do rótulo</button>'+
     '<button type="button" class="ux3-tab" data-ig-aba="texto" aria-pressed="false">Colar ingredientes</button>'+
@@ -20544,7 +20544,8 @@ function toolIngredientes(root){
     '<ul class="ig-dicas">'+
       '<li>Enquadre <b>só a parte que diz “Ingredientes:”</b>, não o pacote inteiro.</li>'+
       '<li>De frente, com boa luz, sem reflexo e com as letras grandes na tela.</li>'+
-      '<li>Depois dá para <b>recortar e girar</b> a foto aqui mesmo antes de ler.</li></ul>'+
+      '<li>Depois dá para <b>recortar e girar</b> a foto aqui mesmo antes de ler.</li>'+
+      '<li>A leitura com <b>IA</b> entende foto torta, escura e letra pequena bem melhor que a antiga.</li></ul>'+
     '<div class="nt-row" style="margin-top:.7rem">'+
       '<label class="btn-primary" for="ig-file-cam" style="cursor:pointer">Tirar foto</label>'+
       '<input id="ig-file-cam" type="file" accept="image/*" capture="environment" style="display:none">'+
@@ -20560,7 +20561,9 @@ function toolIngredientes(root){
         '<button type="button" class="cb-mini-btn" data-ig-crop="centro">Centro</button>'+
         '<button type="button" class="cb-mini-btn" id="ig-girar-esq" aria-label="Girar foto para a esquerda">↺ Girar</button>'+
         '<button type="button" class="cb-mini-btn" id="ig-girar-dir" aria-label="Girar foto para a direita">↻ Girar</button></div>'+
-      '<div class="nt-row" style="margin-top:.75rem"><button type="button" class="btn-primary" id="ig-ler">Ler os ingredientes da foto</button></div>'+
+      '<div class="nt-row" style="margin-top:.75rem"><button type="button" class="btn-primary" id="ig-ler">Ler os ingredientes com IA</button>'+
+      '<button type="button" class="btn-glass" id="ig-ler-simples">Leitura simples</button></div>'+
+      '<p class="nt-small" style="margin-top:.5rem">A IA lê a foto aqui no aparelho — ela não sai do seu celular. Na primeira vez baixa uns 24 MB e fica guardada; a leitura simples é a reserva antiga.</p>'+
     '</div>'+
     '<div id="ig-ocr-status" role="status"></div>'+
     '<div id="ig-lido" style="display:none;margin-top:.85rem">'+
@@ -20876,59 +20879,151 @@ function toolIngredientes(root){
       return r.reconhecidos*28-r.desconhecidos*5+Math.min(r.itens.length,15)*2;
     }catch(e){return 0;}
   }
-  $(root,"#ig-ler").addEventListener("click",async function(){
-    if(!foto)return;
-    var status=$(root,"#ig-ocr-status"),btn=this;
-    btn.disabled=true;
-    status.innerHTML='<p class="nt-small" style="margin-top:.7rem" id="ig-ocr-label">Preparando a imagem…</p>'+
+  /* --- leitura da foto: IA no aparelho (principal) + leitura simples (reserva) --- */
+  function ocrProgresso(p){
+    var bar=$(root,"#ig-ocr-bar"),label=$(root,"#ig-ocr-label");
+    if(bar)bar.style.width=Math.max(3,Math.min(100,p.pct||3))+"%";
+    if(label)label.textContent=p.label||"Lendo…";
+  }
+  function ocrStatusInicio(nota){
+    $(root,"#ig-ocr-status").innerHTML=
+      '<p class="nt-small" style="margin-top:.7rem" id="ig-ocr-label">Preparando a imagem…</p>'+
       '<div class="ig-progress"><i id="ig-ocr-bar" style="width:3%"></i></div>'+
-      '<p class="nt-small">Na primeira vez o leitor de português é baixado e pode demorar um pouco. A foto não sai do seu aparelho.</p>';
+      '<p class="nt-small">'+nota+'</p>';
+  }
+  async function lerSimples(arquivo){
+    if(typeof window.__ocrExtract!=="function")
+      await new Promise(function(r){setTimeout(r,1500);});
+    if(typeof window.__ocrExtract!=="function")
+      throw new Error("leitor-nao-carregou");
+    var leitura=window.__ocrExtract({file:arquivo,lang:"pt",mode:"ingredientes",
+      scoreText:ocrScore,onProgress:ocrProgresso});
+    return await Promise.race([leitura,new Promise(function(_,rej){
+      setTimeout(function(){rej(new Error("demorou"));},180000);
+    })]);
+  }
+  async function lerComIA(arquivo){
+    if(typeof window.__iaOcrExtract!=="function")
+      throw new Error("ia-indisponivel");
+    var leitura=window.__iaOcrExtract({file:arquivo,onProgress:ocrProgresso});
+    return await Promise.race([leitura,new Promise(function(_,rej){
+      setTimeout(function(){rej(new Error("demorou"));},300000);
+    })]);
+  }
+  function mostrarLeitura(texto,conf,como){
+    var res=igAnalisar(texto);
+    var inicio=como==="ia"?"A IA leu a foto e entendi ":
+      como==="ia-fraca"?"A IA leu a foto, mas entendeu pouco: ":
+      como==="simples-melhor"?"A leitura simples entendeu melhor que a IA desta vez: ":
+      "Li a foto e entendi ";
+    $(root,"#ig-ocr-status").innerHTML='<div class="ux3-note" style="margin-top:.7rem">'+inicio+
+      '<b>'+res.reconhecidos+" de "+res.itens.length+' ingredientes</b>'+
+      (conf?' (confiança da leitura: '+conf+'%)':"")+
+      '. Confira o texto aqui embaixo: se alguma palavra saiu errada, corrija e toque em “Analisar esse texto”.</div>';
+    $(root,"#ig-lido").style.display="";
+    $(root,"#ig-lido-texto").value=texto;
+    $(root,"#ig-lido-info").textContent=res.confianca==="alta"?
+      "A leitura ficou boa. Mesmo assim, vale conferir os nomes com o rótulo na mão.":
+      "A leitura ficou fraca. Corrigir as palavras erradas aqui em cima melhora muito a análise — ou recorte só a lista e leia de novo.";
+    $(root,"#ig-texto").value=texto;
+    mostrar(res,null,null,"foto");
+    registrar(null,texto,res);
+    $(root,"#ig-lido").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  function leituraVazia(comIA){
+    $(root,"#ig-ocr-status").innerHTML='<div class="ux3-note ux3-warn" style="margin-top:.7rem">'+
+      '<b>Não consegui ler texto nessa foto'+(comIA?", nem com a IA":"")+'.</b> '+
+      'Aproxime mais da lista de ingredientes, deixe as letras grandes na tela, de frente e sem reflexo. '+
+      'Use o quadro de recorte para deixar só a lista dentro dele — ou cole os ingredientes na aba “Colar ingredientes”.</div>';
+  }
+  var lendoFoto=false;
+  async function lerFoto(modo,confirmouDownload){
+    if(!foto||lendoFoto)return;
+    lendoFoto=true;
+    var btnIA=$(root,"#ig-ler"),btnSimples=$(root,"#ig-ler-simples");
+    if(btnIA)btnIA.disabled=true;
+    if(btnSimples)btnSimples.disabled=true;
     try{
       var arquivo=await arquivoRecortado();
-      if(typeof window.__ocrExtract!=="function")
-        await new Promise(function(r){setTimeout(r,1500);});
-      if(typeof window.__ocrExtract!=="function")
-        throw new Error("leitor-nao-carregou");
-      var leitura=window.__ocrExtract({file:arquivo,lang:"pt",mode:"ingredientes",scoreText:ocrScore,onProgress:function(p){
-        var bar=$(root,"#ig-ocr-bar"),label=$(root,"#ig-ocr-label");
-        if(bar)bar.style.width=Math.max(3,Math.min(100,p.pct||3))+"%";
-        if(label)label.textContent=p.label||"Lendo…";
-      }});
-      var out=await Promise.race([leitura,new Promise(function(_,rej){
-        setTimeout(function(){rej(new Error("demorou"));},180000);
-      })]);
-      var texto=(out&&out.text||"").trim();
-      if(!texto||texto.length<8){
-        status.innerHTML='<div class="ux3-note ux3-warn" style="margin-top:.7rem"><b>Não consegui ler texto nessa foto.</b> '+
-          'Aproxime mais da lista de ingredientes, deixe as letras grandes na tela, de frente e sem reflexo. '+
-          'Use o quadro de recorte para deixar só a lista dentro dele — ou cole os ingredientes na aba “Colar ingredientes”.</div>';
+      if(modo==="ia"){
+        var pronto=false;
+        if(typeof window.__iaOcrPronto==="function"){
+          try{pronto=await window.__iaOcrPronto();}catch(e){pronto=false;}
+        }
+        if(!pronto&&!confirmouDownload){
+          $(root,"#ig-ocr-status").innerHTML=
+            '<div class="ux3-note" style="margin-top:.7rem"><b>Primeira vez com a IA:</b> '+
+            'ela baixa uns <b>24 MB</b> (de preferência no Wi-Fi) e fica guardada no aparelho — depois não baixa de novo. '+
+            'A leitura roda <b>no seu celular</b>: a foto não é enviada para nenhum servidor.'+
+            '<div class="nt-row" style="margin-top:.6rem">'+
+            '<button type="button" class="btn-primary" id="ig-ia-baixar">Baixar a IA e ler</button>'+
+            '<button type="button" class="btn-glass" id="ig-ia-simples">Usar a leitura simples</button>'+
+            '</div></div>';
+          $(root,"#ig-ia-baixar").addEventListener("click",function(){lerFoto("ia",true);});
+          $(root,"#ig-ia-simples").addEventListener("click",function(){lerFoto("simples",false);});
+          return;
+        }
+        ocrStatusInicio("A IA lê a foto aqui no aparelho — ela não sai do seu celular.");
+        var textoIA="",confIA=0,iaFalhou=false;
+        try{
+          var outIA=await lerComIA(arquivo);
+          textoIA=(outIA&&outIA.text||"").trim();
+          confIA=outIA&&outIA.confidence||0;
+        }catch(eIA){
+          iaFalhou=true;
+        }
+        if(!iaFalhou&&textoIA.length>=8&&ocrScore(textoIA)>=70){
+          mostrarLeitura(textoIA,confIA,"ia");
+          return;
+        }
+        /* IA leu pouco ou falhou: tenta a leitura simples e fica com a melhor */
+        ocrProgresso({label:iaFalhou?
+          "A IA não conseguiu desta vez — tentando a leitura simples…":
+          "A IA leu pouco — tentando a leitura simples também…",pct:8});
+        var textoS="",confS=0;
+        try{
+          var outS=await lerSimples(arquivo);
+          textoS=(outS&&outS.text||"").trim();
+          confS=outS&&outS.confidence||0;
+        }catch(eS){}
+        if(textoS.length>=8&&ocrScore(textoS)>ocrScore(textoIA)){
+          mostrarLeitura(textoS,confS,"simples-melhor");
+          return;
+        }
+        if(textoIA.length>=8){
+          mostrarLeitura(textoIA,confIA,"ia-fraca");
+          return;
+        }
+        if(textoS.length>=8){
+          mostrarLeitura(textoS,confS,"simples-melhor");
+          return;
+        }
+        leituraVazia(true);
         return;
       }
-      var res=igAnalisar(texto);
-      var conf=out.confidence||0;
-      status.innerHTML='<div class="ux3-note" style="margin-top:.7rem">Li a foto e entendi <b>'+res.reconhecidos+" de "+res.itens.length+
-        ' ingredientes</b>'+(conf?' (confiança da leitura: '+conf+'%)':"")+
-        '. Confira o texto aqui embaixo: se alguma palavra saiu errada, corrija e toque em “Analisar esse texto”.</div>';
-      $(root,"#ig-lido").style.display="";
-      $(root,"#ig-lido-texto").value=texto;
-      $(root,"#ig-lido-info").textContent=res.confianca==="alta"?
-        "A leitura ficou boa. Mesmo assim, vale conferir os nomes com o rótulo na mão.":
-        "A leitura ficou fraca. Corrigir as palavras erradas aqui em cima melhora muito a análise — ou recorte só a lista e leia de novo.";
-      $(root,"#ig-texto").value=texto;
-      mostrar(res,null,null,"foto");
-      registrar(null,texto,res);
-      $(root,"#ig-lido").scrollIntoView({behavior:"smooth",block:"center"});
+      ocrStatusInicio("Na primeira vez o leitor de português é baixado e pode demorar um pouco. A foto não sai do seu aparelho.");
+      var out=await lerSimples(arquivo);
+      var texto=(out&&out.text||"").trim();
+      if(!texto||texto.length<8){
+        leituraVazia(false);
+        return;
+      }
+      mostrarLeitura(texto,out.confidence||0,"simples");
     }catch(e){
       var msg=e&&e.message==="demorou"?
         "A leitura demorou demais e eu parei. Recorte só a lista de ingredientes (foto menor lê mais rápido) e tente de novo.":
         e&&e.message==="leitor-nao-carregou"?
         "O leitor de texto não carregou. Confira a conexão, recarregue a página e tente de novo — ou cole os ingredientes manualmente.":
-        "A leitura da foto falhou (na primeira vez ele precisa de internet para baixar o leitor de português). Tente de novo, ou cole os ingredientes na aba “Colar ingredientes”.";
-      status.innerHTML='<div class="ux3-note ux3-warn" style="margin-top:.7rem">'+msg+'</div>';
+        "A leitura da foto falhou (na primeira vez precisa de internet para baixar o leitor). Tente de novo, ou cole os ingredientes na aba “Colar ingredientes”.";
+      $(root,"#ig-ocr-status").innerHTML='<div class="ux3-note ux3-warn" style="margin-top:.7rem">'+msg+'</div>';
     }finally{
-      btn.disabled=false;
+      lendoFoto=false;
+      if(btnIA)btnIA.disabled=false;
+      if(btnSimples)btnSimples.disabled=false;
     }
-  });
+  }
+  $(root,"#ig-ler").addEventListener("click",function(){lerFoto("ia",false);});
+  $(root,"#ig-ler-simples").addEventListener("click",function(){lerFoto("simples",false);});
   $(root,"#ig-lido-analisar").addEventListener("click",function(){
     var v=$(root,"#ig-lido-texto").value;
     if(v.trim().length<8){
@@ -23465,6 +23560,449 @@ async function __ocrExtract(e){
   return{text:best?best.text:"",found:!!(best&&best.text.length>0),confidence:best?Math.round(best.confidence):0};
  }finally{try{await worker.terminate()}catch(err){}}}
 window.__ocrExtract=__ocrExtract;
+/*__IA_OCR_START__*/
+/* Leitura com IA no aparelho (PP-OCRv5 mobile: detector de linhas + leitor
+   latino, que inclui português). Roda 100% no navegador via ONNX Runtime
+   WebAssembly: a foto não sai do aparelho. Na primeira vez baixa o motor
+   (~11 MB, fica no cache do navegador) e os modelos (~13 MB, guardados no
+   Cache Storage). Se algo falhar, quem chama cai para a leitura simples. */
+var __IA_ORT_JS="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js";
+var __IA_ORT_DIST="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+var __IA_MODELO_BASE="https://huggingface.co/nakamura196/ppocrv5-mobile-web-onnx/resolve/dc7e2271c00d961a4c0a38dcebe23beb735ba33e/";
+var __IA_ARQUIVOS=[
+ {nome:"det",url:__IA_MODELO_BASE+"PP-OCRv5_mobile_det.onnx",bytes:4766440},
+ {nome:"rec",url:__IA_MODELO_BASE+"latin_PP-OCRv5_mobile_rec.onnx",bytes:8044305},
+ {nome:"dict",url:__IA_MODELO_BASE+"latin_PP-OCRv5_mobile_rec.dict.json",bytes:4291}
+];
+var __IA_CACHE="utilixs-ia-ocr-v1";
+var __iaSessoesPromise=null;
+
+function __iaAmostra(rgba,W,H,x,y,saida,base){
+  if(x<0)x=0; if(y<0)y=0; if(x>W-1)x=W-1; if(y>H-1)y=H-1;
+  var x0=Math.floor(x),y0=Math.floor(y);
+  var x1=x0<W-1?x0+1:x0, y1=y0<H-1?y0+1:y0;
+  var fx=x-x0, fy=y-y0;
+  var i00=(y0*W+x0)*4, i10=(y0*W+x1)*4, i01=(y1*W+x0)*4, i11=(y1*W+x1)*4;
+  for(var c=0;c<3;c++){
+    var v00=rgba[i00+c],v10=rgba[i10+c],v01=rgba[i01+c],v11=rgba[i11+c];
+    saida[base+c]=(v00*(1-fx)+v10*fx)*(1-fy)+(v01*(1-fx)+v11*fx)*fy;
+  }
+}
+/* tensor do detector: redimensiona (lado maior até 1536, múltiplo de 32) e normaliza */
+function __iaDetTensor(rgba,W,H){
+  var maior=Math.max(W,H), escala=Math.min(1,1536/maior);
+  if(maior<900)escala=Math.min(2,900/maior);
+  var dw=Math.max(32,Math.round(W*escala/32)*32);
+  var dh=Math.max(32,Math.round(H*escala/32)*32);
+  var dados=new Float32Array(3*dw*dh);
+  var media=[0.485,0.456,0.406], desvio=[0.229,0.224,0.225];
+  var tmp=[0,0,0];
+  for(var y=0;y<dh;y++){
+    var sy=(y+0.5)*H/dh-0.5;
+    for(var x=0;x<dw;x++){
+      var sx=(x+0.5)*W/dw-0.5;
+      __iaAmostra(rgba,W,H,sx,sy,tmp,0);
+      var i=y*dw+x;
+      dados[i]=(tmp[0]/255-media[0])/desvio[0];
+      dados[dw*dh+i]=(tmp[1]/255-media[1])/desvio[1];
+      dados[2*dw*dh+i]=(tmp[2]/255-media[2])/desvio[2];
+    }
+  }
+  return {dados:dados,dw:dw,dh:dh};
+}
+function __iaComponentes(prob,w,h,limiar){
+  var rotulos=new Int32Array(w*h);
+  var pai=[0];
+  function raiz(a){
+    while(pai[a]!==a){pai[a]=pai[pai[a]];a=pai[a];}
+    return a;
+  }
+  var proximo=0,x,y,i;
+  for(y=0;y<h;y++){
+    for(x=0;x<w;x++){
+      i=y*w+x;
+      if(prob[i]<=limiar)continue;
+      var viz=[];
+      if(x>0&&rotulos[i-1])viz.push(rotulos[i-1]);
+      if(y>0){
+        if(rotulos[i-w])viz.push(rotulos[i-w]);
+        if(x>0&&rotulos[i-w-1])viz.push(rotulos[i-w-1]);
+        if(x<w-1&&rotulos[i-w+1])viz.push(rotulos[i-w+1]);
+      }
+      if(!viz.length){
+        proximo++;pai.push(proximo);rotulos[i]=proximo;
+      }else{
+        var m=Infinity,k;
+        for(k=0;k<viz.length;k++){var r=raiz(viz[k]);if(r<m)m=r;}
+        rotulos[i]=m;
+        for(k=0;k<viz.length;k++){var r2=raiz(viz[k]);if(r2!==m)pai[r2]=m;}
+      }
+    }
+  }
+  var comps={};
+  for(y=0;y<h;y++){
+    for(x=0;x<w;x++){
+      i=y*w+x;
+      if(prob[i]<=limiar)continue;
+      var rr=raiz(rotulos[i]);
+      var c=comps[rr];
+      if(!c){c={x0:x,y0:y,x1:x,y1:y,area:0,psum:0,linhas:{}};comps[rr]=c;}
+      if(x<c.x0)c.x0=x; if(x>c.x1)c.x1=x;
+      if(y<c.y0)c.y0=y; if(y>c.y1)c.y1=y;
+      c.area++; c.psum+=prob[i];
+      var linha=c.linhas[y];
+      if(!linha)c.linhas[y]=[x,x];
+      else{if(x<linha[0])linha[0]=x; if(x>linha[1])linha[1]=x;}
+    }
+  }
+  var saida=[];
+  for(var chave in comps){
+    var comp=comps[chave],pts=[];
+    for(var yy in comp.linhas){
+      pts.push([comp.linhas[yy][0],+yy]);
+      pts.push([comp.linhas[yy][1],+yy]);
+    }
+    comp.pts=pts;delete comp.linhas;
+    saida.push(comp);
+  }
+  return saida;
+}
+function __iaCasco(pontos){
+  var vistos={},pts=[],i;
+  for(i=0;i<pontos.length;i++){
+    var k=pontos[i][0]+","+pontos[i][1];
+    if(!vistos[k]){vistos[k]=1;pts.push(pontos[i]);}
+  }
+  pts.sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  if(pts.length<=1)return pts;
+  function cruz(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);}
+  var baixo=[],cima=[],p;
+  for(i=0;i<pts.length;i++){
+    p=pts[i];
+    while(baixo.length>=2&&cruz(baixo[baixo.length-2],baixo[baixo.length-1],p)<=0)baixo.pop();
+    baixo.push(p);
+  }
+  for(i=pts.length-1;i>=0;i--){
+    p=pts[i];
+    while(cima.length>=2&&cruz(cima[cima.length-2],cima[cima.length-1],p)<=0)cima.pop();
+    cima.push(p);
+  }
+  return baixo.slice(0,-1).concat(cima.slice(0,-1));
+}
+function __iaRetanguloMinimo(pontos){
+  var casco=__iaCasco(pontos);
+  if(casco.length<3){
+    var xs=pontos.map(function(p){return p[0];}),ys=pontos.map(function(p){return p[1];});
+    return [[Math.min.apply(null,xs),Math.min.apply(null,ys)],
+            [Math.max.apply(null,xs),Math.min.apply(null,ys)],
+            [Math.max.apply(null,xs),Math.max.apply(null,ys)],
+            [Math.min.apply(null,xs),Math.max.apply(null,ys)]];
+  }
+  var melhor=null,n=casco.length,i,j;
+  for(i=0;i<n;i++){
+    var p1=casco[i],p2=casco[(i+1)%n];
+    var ang=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);
+    var ca=Math.cos(-ang),sa=Math.sin(-ang);
+    var minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+    for(j=0;j<n;j++){
+      var rx=casco[j][0]*ca-casco[j][1]*sa;
+      var ry=casco[j][0]*sa+casco[j][1]*ca;
+      if(rx<minx)minx=rx; if(rx>maxx)maxx=rx;
+      if(ry<miny)miny=ry; if(ry>maxy)maxy=ry;
+    }
+    var area=(maxx-minx)*(maxy-miny);
+    if(!melhor||area<melhor.area)melhor={area:area,ang:ang,x0:minx,y0:miny,x1:maxx,y1:maxy};
+  }
+  var cb=Math.cos(melhor.ang),sb=Math.sin(melhor.ang),cantos=[];
+  var brutos=[[melhor.x0,melhor.y0],[melhor.x1,melhor.y0],[melhor.x1,melhor.y1],[melhor.x0,melhor.y1]];
+  for(i=0;i<4;i++){
+    cantos.push([brutos[i][0]*cb-brutos[i][1]*sb,brutos[i][0]*sb+brutos[i][1]*cb]);
+  }
+  return cantos;
+}
+function __iaDist(a,b){return Math.hypot(b[0]-a[0],b[1]-a[1]);}
+/* mapa de probabilidade -> linhas ordenadas de caixas (quad na foto original) */
+function __iaCaixas(prob,dw,dh,W,H){
+  var comps=__iaComponentes(prob,dw,dh,0.3);
+  var sx=W/dw,sy=H/dh,caixas=[],i;
+  for(i=0;i<comps.length;i++){
+    var comp=comps[i];
+    var bw=comp.x1-comp.x0+1,bh=comp.y1-comp.y0+1;
+    if(bw<4||bh<4||comp.area<12)continue;
+    var nota=comp.psum/comp.area;
+    if(nota<0.5)continue;
+    var cantos=__iaRetanguloMinimo(comp.pts);
+    var larg=__iaDist(cantos[0],cantos[1]),alt=__iaDist(cantos[0],cantos[3]);
+    if(alt>larg){
+      cantos=[cantos[1],cantos[2],cantos[3],cantos[0]];
+      larg=__iaDist(cantos[0],cantos[1]);alt=__iaDist(cantos[0],cantos[3]);
+    }
+    if(Math.min(larg,alt)<3)continue;
+    var ux=(cantos[1][0]-cantos[0][0])/larg,uy=(cantos[1][1]-cantos[0][1])/larg;
+    if(ux<0||(ux===0&&uy<0)){
+      cantos=[cantos[2],cantos[3],cantos[0],cantos[1]];ux=-ux;uy=-uy;
+    }
+    var vx=(cantos[3][0]-cantos[0][0])/alt,vy=(cantos[3][1]-cantos[0][1])/alt;
+    if(ux*vy-uy*vx<0)cantos=[cantos[3],cantos[2],cantos[1],cantos[0]];
+    vx=(cantos[3][0]-cantos[0][0])/alt;vy=(cantos[3][1]-cantos[0][1])/alt;
+    /* expande a caixa (unclip do DB) para não cortar as pontas das letras */
+    var dist=comp.area*1.6/(2*(larg+alt));
+    var cx=(cantos[0][0]+cantos[1][0]+cantos[2][0]+cantos[3][0])/4;
+    var cy=(cantos[0][1]+cantos[1][1]+cantos[2][1]+cantos[3][1])/4;
+    var ml=larg/2+dist,ma=alt/2+dist*0.75,quad=[],sinais=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    for(var s=0;s<4;s++){
+      quad.push([(cx+ux*ml*sinais[s][0]+vx*ma*sinais[s][1])*sx,
+                 (cy+uy*ml*sinais[s][0]+vy*ma*sinais[s][1])*sy]);
+    }
+    caixas.push({quad:quad,nota:nota,larg:larg*sx,alt:alt*sy,
+                 cx:cx*sx,cy:cy*sy,ang:Math.atan2(uy,ux)*180/Math.PI});
+  }
+  if(!caixas.length)return [];
+  function normAng(a){while(a>90)a-=180;while(a<=-90)a+=180;return a;}
+  var angs=caixas.filter(function(b){return b.larg>b.alt*2;})
+                 .map(function(b){return normAng(b.ang);})
+                 .sort(function(a,b){return a-b;});
+  var gang=angs.length?angs[Math.floor(angs.length/2)]:0;
+  var ca=Math.cos(-gang*Math.PI/180),sa=Math.sin(-gang*Math.PI/180);
+  caixas.forEach(function(b){
+    b.rx=b.cx*ca-b.cy*sa;
+    b.ry=b.cx*sa+b.cy*ca;
+  });
+  var alts=caixas.map(function(b){return b.alt;}).sort(function(a,b){return a-b;});
+  var altMed=alts[Math.floor(alts.length/2)]||20;
+  caixas.sort(function(a,b){return a.ry-b.ry;});
+  var linhas=[];
+  caixas.forEach(function(b){
+    var posta=false;
+    for(var li=0;li<linhas.length;li++){
+      var soma=0;
+      linhas[li].forEach(function(x){soma+=x.ry;});
+      if(Math.abs(b.ry-soma/linhas[li].length)<0.6*altMed){
+        linhas[li].push(b);posta=true;break;
+      }
+    }
+    if(!posta)linhas.push([b]);
+  });
+  linhas.forEach(function(ln){ln.sort(function(a,b){return a.rx-b.rx;});});
+  return linhas;
+}
+/* tensor do leitor: recorta a caixa (desenrolando o ângulo) direto da foto */
+function __iaRecTensor(rgba,W,H,quad,giro){
+  var larg=__iaDist(quad[0],quad[1]),alt=__iaDist(quad[0],quad[3]);
+  var cw=(giro===90||giro===-90)?alt:larg;
+  var ch=(giro===90||giro===-90)?larg:alt;
+  var rh=48;
+  var rw=Math.max(16,Math.min(1280,Math.ceil(rh*cw/Math.max(1,ch))));
+  var dados=new Float32Array(3*rw*rh);
+  var tmp=[0,0,0];
+  var ex=[quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]];
+  var ey=[quad[3][0]-quad[0][0],quad[3][1]-quad[0][1]];
+  for(var y=0;y<rh;y++){
+    var v=(y+0.5)/rh;
+    for(var x=0;x<rw;x++){
+      var u=(x+0.5)/rw,uu,vv;
+      if(giro===180){uu=1-u;vv=1-v;}
+      else if(giro===90){uu=v;vv=1-u;}
+      else if(giro===-90){uu=1-v;vv=u;}
+      else{uu=u;vv=v;}
+      var px=quad[0][0]+uu*ex[0]+vv*ey[0];
+      var py=quad[0][1]+uu*ex[1]+vv*ey[1];
+      __iaAmostra(rgba,W,H,px,py,tmp,0);
+      var i=y*rw+x;
+      dados[i]=(tmp[0]/255-0.5)/0.5;
+      dados[rw*rh+i]=(tmp[1]/255-0.5)/0.5;
+      dados[2*rw*rh+i]=(tmp[2]/255-0.5)/0.5;
+    }
+  }
+  return {dados:dados,rw:rw,rh:rh};
+}
+function __iaDecodificar(dados,T,C,chars){
+  var texto="",soma=0,conta=0,anterior=-1;
+  for(var t=0;t<T;t++){
+    var melhor=0,melhorV=-Infinity;
+    for(var c=0;c<C;c++){
+      var v=dados[t*C+c];
+      if(v>melhorV){melhorV=v;melhor=c;}
+    }
+    if(melhor!==0&&melhor!==anterior&&melhor<chars.length){
+      texto+=chars[melhor];soma+=melhorV;conta++;
+    }
+    anterior=melhor;
+  }
+  return {texto:texto.replace(/^\s+|\s+$/g,""),conf:conta?soma/conta:0};
+}
+async function __iaCache(){
+  try{
+    if(typeof caches==="undefined")return null;
+    return await caches.open(__IA_CACHE);
+  }catch(e){return null;}
+}
+async function __iaPronto(){
+  var cache=await __iaCache();
+  if(!cache)return false;
+  try{
+    for(var i=0;i<__IA_ARQUIVOS.length;i++){
+      var achou=await cache.match(__IA_ARQUIVOS[i].url);
+      if(!achou)return false;
+    }
+    return true;
+  }catch(e){return false;}
+}
+async function __iaBaixar(arquivo,onProgresso,feitoAntes,totalBytes){
+  var cache=await __iaCache();
+  if(cache){
+    try{
+      var guardado=await cache.match(arquivo.url);
+      if(guardado)return await guardado.arrayBuffer();
+    }catch(e){}
+  }
+  var resp=await fetch(arquivo.url);
+  if(!resp.ok)throw new Error("download-ia-"+resp.status);
+  var bytes;
+  if(resp.body&&resp.body.getReader){
+    var leitor=resp.body.getReader(),partes=[],recebido=0;
+    for(;;){
+      var pedaco=await leitor.read();
+      if(pedaco.done)break;
+      partes.push(pedaco.value);recebido+=pedaco.value.length;
+      if(onProgresso)onProgresso(feitoAntes+recebido,totalBytes);
+    }
+    bytes=new Uint8Array(recebido);
+    var pos=0;
+    partes.forEach(function(p){bytes.set(p,pos);pos+=p.length;});
+    bytes=bytes.buffer;
+  }else{
+    bytes=await resp.arrayBuffer();
+    if(onProgresso)onProgresso(feitoAntes+bytes.byteLength,totalBytes);
+  }
+  if(cache){
+    try{
+      await cache.put(arquivo.url,new Response(bytes.slice(0),{
+        headers:{"Content-Type":"application/octet-stream"}
+      }));
+    }catch(e){}
+  }
+  return bytes;
+}
+function __iaCarregarMotor(){
+  return new Promise(function(resolve,reject){
+    if(window.ort){resolve(window.ort);return;}
+    var s=document.createElement("script");
+    s.src=__IA_ORT_JS;s.async=true;
+    s.onload=function(){
+      if(window.ort)resolve(window.ort);
+      else reject(new Error("motor-ia-nao-carregou"));
+    };
+    s.onerror=function(){reject(new Error("motor-ia-nao-carregou"));};
+    document.head.appendChild(s);
+  });
+}
+async function __iaSessoes(onProgress){
+  if(__iaSessoesPromise)return __iaSessoesPromise;
+  __iaSessoesPromise=(async function(){
+    var total=__IA_ARQUIVOS.reduce(function(s,a){return s+a.bytes;},0);
+    var feito=0,baixados={};
+    for(var i=0;i<__IA_ARQUIVOS.length;i++){
+      var arq=__IA_ARQUIVOS[i];
+      baixados[arq.nome]=await __iaBaixar(arq,function(recebido,tot){
+        onProgress({label:"Baixando a IA para o aparelho… "+
+          (recebido/1048576).toFixed(1).replace(".",",")+" de "+
+          (tot/1048576).toFixed(1).replace(".",",")+" MB (só na primeira vez)",
+          pct:3+Math.round(47*recebido/tot)});
+      },feito,total);
+      feito+=arq.bytes;
+    }
+    onProgress({label:"Preparando a IA…",pct:54});
+    var ort=await __iaCarregarMotor();
+    ort.env.wasm.wasmPaths=__IA_ORT_DIST;
+    ort.env.wasm.numThreads=1;
+    ort.env.logLevel="error";
+    var opcoes={executionProviders:["wasm"],graphOptimizationLevel:"all"};
+    var det=await ort.InferenceSession.create(baixados.det,opcoes);
+    onProgress({label:"Preparando a IA…",pct:64});
+    var rec=await ort.InferenceSession.create(baixados.rec,opcoes);
+    var dict=JSON.parse(new TextDecoder().decode(baixados.dict));
+    return {ort:ort,det:det,rec:rec,chars:[""].concat(dict,[" "])};
+  })();
+  try{
+    return await __iaSessoesPromise;
+  }catch(e){
+    __iaSessoesPromise=null;
+    throw e;
+  }
+}
+async function __iaBitmap(file){
+  if(window.createImageBitmap){
+    try{return await createImageBitmap(file,{imageOrientation:"from-image"});}catch(e){}
+    try{return await createImageBitmap(file);}catch(e){}
+  }
+  var url=URL.createObjectURL(file);
+  try{
+    return await new Promise(function(res,rej){
+      var img=new Image();img.onload=function(){res(img);};img.onerror=rej;img.src=url;
+    });
+  }finally{setTimeout(function(){URL.revokeObjectURL(url);},60000);}
+}
+async function __iaOcrExtract(e){
+  var onProgress=typeof e.onProgress==="function"?e.onProgress:function(){};
+  var sess=await __iaSessoes(onProgress);
+  onProgress({label:"Preparando a foto…",pct:68});
+  var bmp=await __iaBitmap(e.file);
+  var sw=bmp.width||bmp.naturalWidth,sh=bmp.height||bmp.naturalHeight;
+  if(!sw||!sh)throw new Error("imagem-invalida");
+  var escala=Math.min(1,2400/Math.max(sw,sh));
+  var W=Math.max(1,Math.round(sw*escala)),H=Math.max(1,Math.round(sh*escala));
+  var canvas=document.createElement("canvas");
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d",{willReadFrequently:true});
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);
+  ctx.drawImage(bmp,0,0,W,H);
+  if(bmp.close)try{bmp.close();}catch(err){}
+  var rgba=ctx.getImageData(0,0,W,H).data;
+  onProgress({label:"A IA está procurando as linhas do rótulo…",pct:72});
+  var entrada=__iaDetTensor(rgba,W,H);
+  var tensorDet=new sess.ort.Tensor("float32",entrada.dados,[1,3,entrada.dh,entrada.dw]);
+  var saidaDet=await sess.det.run({x:tensorDet});
+  var prob=saidaDet[Object.keys(saidaDet)[0]].data;
+  var linhas=__iaCaixas(prob,entrada.dw,entrada.dh,W,H);
+  var totalCaixas=linhas.reduce(function(s,ln){return s+ln.length;},0);
+  if(!totalCaixas)return {text:"",found:false,confidence:0,engine:"ia"};
+  var textos=[],somaConf=0,somaPeso=0,lidas=0;
+  for(var li=0;li<linhas.length;li++){
+    var partes=[];
+    for(var bi=0;bi<linhas[li].length;bi++){
+      lidas++;
+      onProgress({label:"A IA está lendo… linha "+lidas+" de "+totalCaixas,
+                  pct:74+Math.round(24*lidas/totalCaixas)});
+      var caixa=linhas[li][bi];
+      var melhor=null,giros=[0,180,90,-90];
+      for(var gi=0;gi<giros.length;gi++){
+        var ent=__iaRecTensor(rgba,W,H,caixa.quad,giros[gi]);
+        var tensorRec=new sess.ort.Tensor("float32",ent.dados,[1,3,ent.rh,ent.rw]);
+        var saidaRec=await sess.rec.run({x:tensorRec});
+        var out=saidaRec[Object.keys(saidaRec)[0]];
+        var dec=__iaDecodificar(out.data,out.dims[1],out.dims[2],sess.chars);
+        if(!melhor||dec.conf>melhor.conf)melhor=dec;
+        if(melhor.conf>=0.65)break;
+      }
+      if(melhor&&melhor.texto&&melhor.conf>=0.35){
+        partes.push(melhor.texto);
+        somaConf+=melhor.conf*melhor.texto.length;
+        somaPeso+=melhor.texto.length;
+      }
+      /* deixa a barra de progresso respirar entre as linhas */
+      await new Promise(function(r){setTimeout(r,0);});
+    }
+    if(partes.length)textos.push(partes.join(" "));
+  }
+  onProgress({label:"Pronto!",pct:100});
+  var texto=textos.join("\n").trim();
+  return {text:texto,found:!!texto,
+          confidence:somaPeso?Math.round(100*somaConf/somaPeso):0,engine:"ia"};
+}
+window.__iaOcrExtract=__iaOcrExtract;
+window.__iaOcrPronto=__iaPronto;
+/*__IA_OCR_END__*/
 
 var re={async getRates(e){try{let t=await Bt("https://open.er-api.com/v6/latest/USD");if(Y(t)&&Y(t.rates)){let a={};for(let[o,r]of Object.entries(t.rates)){let n=tt(r);if(n!==null&&n>0)a[o]=n}if(Object.keys(a).length>50){let o=tt(t.time_last_update_unix);return{source:"ExchangeRate-API (open.er-api.com)",updatedAt:o?new Date(o*1000).toISOString():new Date().toISOString(),rates:a}}}throw Error("resposta inesperada")}catch{let t=await Bt("https://api.frankfurter.dev/v1/latest?base=USD");if(Y(t)&&Y(t.rates)){let a={USD:1};for(let[r,n]of Object.entries(t.rates)){let l=tt(n);if(l!==null&&l>0)a[r]=l}let o=_(t.date);return{source:"Frankfurter (Banco Central Europeu)",updatedAt:o?new Date(`${o}T12:00:00Z`).toISOString():new Date().toISOString(),rates:a}}throw Error("Não consegui buscar as cotações agora. Verifique a conexão e tente de novo.")}},async searchPlaces(e){let t="https://geocoding-api.open-meteo.com/v1/search?count=10&language=pt&format=json&name="+encodeURIComponent(e.query),a=await Bt(t);return{places:(Y(a)&&Array.isArray(a.results)?a.results:[]).flatMap((n)=>{if(!Y(n))return[];let l=tt(n.latitude),s=tt(n.longitude),i=_(n.name);if(l===null||s===null||!i)return[];return[{id:tt(n.id)??Math.round(l*1000+s),name:i,admin1:_(n.admin1),country:_(n.country),lat:l,lon:s,timezone:_(n.timezone)??"America/Sao_Paulo"}]})}},async getWeather(e){if(window.__NTWeather)return window.__NTWeather(e);throw Error("Previsão do INMET indisponível agora.")},async getTides(e){let t=await wg(e.lat,e.lon,e.timezone,8);if(t&&Mf(t.points))return{status:"ok",usedLat:t.gridLat,usedLon:t.gridLon,distanceKm:Math.round(kf(e.lat,e.lon,t.gridLat,t.gridLon)*10)/10,sampled:!1,points:t.points,events:Lg(t.points)};let a=[3,6,10,15,22,32,45,65,90,120,150],o=24;for(let r of a){let n=[];for(let i=0;i<o;i++)n.push(J4(e.lat,e.lon,r,i*360/o));let l=await $4(n,e.timezone),s=null;for(let i=0;i<n.length;i++){let c=l[i],m=n[i];if(!c||!m||!c.valid)continue;let p=kf(e.lat,e.lon,c.gridLat,c.gridLon);if(!s||p<s.dist)s={lat:m.lat,lon:m.lon,dist:p}}if(s){let i=await wg(s.lat,s.lon,e.timezone,8);if(i&&Mf(i.points))return{status:"ok",usedLat:i.gridLat,usedLon:i.gridLon,distanceKm:Math.round(kf(e.lat,e.lon,i.gridLat,i.gridLon)*10)/10,sampled:!0,points:i.points,events:Lg(i.points)}}}return{status:"sem-mar",usedLat:e.lat,usedLon:e.lon,distanceKm:0,sampled:!0,points:[],events:[]}},async translate(e){try{return await dv(e.text,e.sourceCode,e.targetCode)}catch{return fv(e.text,e.sourceCode,e.targetCode)}},async lookupDictionary(e){let t=e.word.toLowerCase();if(e.lang==="en")return ev(t);return ov(t)},async extractText(e){return __ocrExtract(e)},async listNotes(e){return{notes:Hu().sort((a,o)=>Number(o.pinned)-Number(a.pinned)||o.updatedAt-a.updatedAt)}},async createNote(e){let t=Hu(),a=Date.now(),o={id:Sf("ferramentas-notas-seq"),title:e.title??"",body:e.body??"",color:e.color??"verde",pinned:!1,createdAt:a,updatedAt:a};return t.push(o),If(t),{id:o.id}},async updateNote(e){let t=Hu(),a=t.find((o)=>o.id===e.id);if(a){if(e.title!==void 0)a.title=e.title;if(e.body!==void 0)a.body=e.body;if(e.color!==void 0)a.color=e.color;if(e.pinned!==void 0)a.pinned=e.pinned;a.updatedAt=Date.now(),If(t)}return{ok:!0}},async deleteNote(e){return If(Hu().filter((t)=>t.id!==e.id)),{ok:!0}},async lookupCep(e){let t=e.cep.replace(/\D/g,"");if(t.length!==8)throw Error("Digite um CEP com 8 números.");let a=await Bt(`https://viacep.com.br/ws/${t}/json/`),o=kg(a);return{found:o!==null,address:o}},async searchCep(e){let t=`https://viacep.com.br/ws/${encodeURIComponent(e.uf.toUpperCase())}/${encodeURIComponent(e.cidade)}/${encodeURIComponent(e.rua)}/json/`,a=await Bt(t);return{results:(Array.isArray(a)?a:[]).flatMap((n)=>{let l=kg(n);return l?[l]:[]}).slice(0,50)}},async listLists(e){return{lists:fr().map((a)=>({...a,items:[...a.items].sort((o,r)=>Number(o.done)-Number(r.done)||o.position-r.position||o.id-r.id)})).sort((a,o)=>o.updatedAt-a.updatedAt)}},async createList(e){let t=fr(),a=Date.now(),o={id:Sf("ferramentas-listas-seq"),name:e.name,kind:e.kind,createdAt:a,updatedAt:a,items:[]};return t.push(o),sn(t),{id:o.id}},async updateList(e){let t=fr(),a=t.find((o)=>o.id===e.id);if(a)a.name=e.name,a.updatedAt=Date.now(),sn(t);return{ok:!0}},async deleteList(e){return sn(fr().filter((t)=>t.id!==e.id)),{ok:!0}},async addListItem(e){let t=fr(),a=t.find((r)=>r.id===e.listId);if(!a)throw Error("Lista não encontrada.");let o={id:Sf("ferramentas-itens-seq"),listId:e.listId,text:e.text,qty:e.qty??1,priceCents:e.priceCents??null,category:e.category??"",done:!1,dueDate:e.dueDate??null,priority:e.priority??"normal",position:a.items.length};return a.items.push(o),a.updatedAt=Date.now(),sn(t),{id:o.id}},async updateListItem(e){let t=fr();for(let a of t){let o=a.items.find((r)=>r.id===e.id);if(!o)continue;if(e.text!==void 0)o.text=e.text;if(e.qty!==void 0)o.qty=e.qty;if(e.priceCents!==void 0)o.priceCents=e.priceCents;if(e.category!==void 0)o.category=e.category;if(e.done!==void 0)o.done=e.done;if(e.dueDate!==void 0)o.dueDate=e.dueDate;if(e.priority!==void 0)o.priority=e.priority;a.updatedAt=Date.now();break}return sn(t),{ok:!0}},async deleteListItem(e){let t=fr();for(let a of t)a.items=a.items.filter((o)=>o.id!==e.id);return sn(t),{ok:!0}},async clearDoneItems(e){let t=fr(),a=t.find((o)=>o.id===e.listId);if(a)a.items=a.items.filter((o)=>!o.done),a.updatedAt=Date.now(),sn(t);return{ok:!0}},async getFootball(e){return sv(e.league)},async searchWatch(e){let t=await uv(e.query,e.country);return{country:e.country,results:t}}};var Sl={id:3448439,name:"São Paulo",admin1:"São Paulo",country:"Brasil",lat:-23.5475,lon:-46.63611,timezone:"America/Sao_Paulo"},Og={id:3450554,name:"Salvador",admin1:"Bahia",country:"Brasil",lat:-12.97111,lon:-38.51083,timezone:"America/Bahia"};function mo(e){return[e.name,e.admin1,e.country].filter(Boolean).join(", ")}
 var __geoAsked=false,__geoBusy=false;
