@@ -42710,6 +42710,102 @@ html[data-theme] .ux-toolcard>span:first-child{border-radius:16px!important;clip
 }
 @media print{.ux-leaf{animation:none}}
 </style>
+<style id="utilixs-cafe-jornal-ferramentas">
+/* ===== Café e Jornal: grade de ferramentas igual à dos outros modos =====
+   Só os cartões de ferramenta (.ux-toolcard) mudam: mesmo desenho dos
+   demais modos — cartão arredondado, faixa retangular do ícone,
+   estrela, nome e subtítulo na tipografia comum, em ciclo de três
+   cores tiradas da paleta de cada modo. Sem filete pontilhado de
+   cardápio nem cartão reto de jornal nessa parte. O resto dos dois
+   modos (letreiro, saudação, seções e dentro das ferramentas) fica
+   como está. */
+html:is([data-theme="cafe"],[data-theme="jornal"]) .ux-toolcard{
+  position:relative;overflow:hidden;border-radius:26px!important;
+  font-family:"Poppins","Jost",system-ui,sans-serif;
+}
+html:is([data-theme="cafe"],[data-theme="jornal"]) .ux-toolcard>span:first-child{
+  border:0;border-bottom:0;border-radius:16px!important;
+}
+html:is([data-theme="cafe"],[data-theme="jornal"]) .ux-toolcard>span:nth-child(2){
+  font-family:"Poppins","Jost",system-ui,sans-serif;font-size:12.5px;
+  font-weight:600;line-height:1.15;color:inherit;
+  border-bottom:0;padding-bottom:0;
+}
+html:is([data-theme="cafe"],[data-theme="jornal"]) .ux-toolcard>span:nth-child(3){
+  font-size:10.5px;font-style:normal;line-height:1.25;
+}
+html:is([data-theme="cafe"],[data-theme="jornal"]) .ux-toolcard>span:nth-child(3)>span:first-child{
+  border-radius:999px!important;
+}
+
+/* Café: espresso, caramelo e creme */
+html[data-theme="cafe"] .ux-toolcard{box-shadow:0 12px 26px rgba(107,68,35,.16)!important}
+html[data-theme="cafe"] .ux-toolcard:hover{box-shadow:0 16px 32px rgba(107,68,35,.22)!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard{
+  background:linear-gradient(150deg,#4a2c14,#2e1a0c)!important;color:#fdf3e3!important;
+  border:1.5px solid #2e1a0c!important;
+}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child{background:#f5ead2!important;color:#6b4423!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child svg{color:#6b4423!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:nth-child(3){color:#e6cda8!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:nth-child(3)>span:first-child{background:#e6cda8!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-fav-star{color:#e6cda8!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+1) .ux-fav-star.on{color:#e8b34b!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard{
+  background:linear-gradient(150deg,#a8741f,#7a4a21)!important;color:#fff6ea!important;
+  border:1.5px solid #7a4a21!important;
+}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child{background:#fffaf0!important;color:#7a4a21!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child svg{color:#7a4a21!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:nth-child(3){color:#f7e8cf!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:nth-child(3)>span:first-child{background:#f7e8cf!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-fav-star{color:#f7e8cf!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n+2) .ux-fav-star.on{color:#ffd98a!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-toolcard{
+  background:#fffaf0!important;color:#33200f!important;
+  border:1.5px solid #ddc49c!important;
+}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child{background:#f1e3cb!important;color:#7a4a21!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child svg{color:#7a4a21!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:nth-child(3){color:#7d5f4a!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:nth-child(3)>span:first-child{background:#b07a3f!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-fav-star{color:#b08a63!important}
+html[data-theme="cafe"] .ux-cardwrap:nth-child(3n) .ux-fav-star.on{color:#a8741f!important}
+
+/* Jornal: tinta, papel e vermelho */
+html[data-theme="jornal"] .ux-toolcard{box-shadow:0 12px 26px rgba(20,19,16,.16)!important}
+html[data-theme="jornal"] .ux-toolcard:hover{box-shadow:0 16px 32px rgba(20,19,16,.22)!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard{
+  background:linear-gradient(150deg,#2b2822,#141310)!important;color:#f7f2e7!important;
+  border:1.5px solid #141310!important;
+}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child{background:#3a362e!important;color:#e8b4b0!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child svg{color:#e8b4b0!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:nth-child(3){color:#cfc8b4!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:nth-child(3)>span:first-child{background:#cfc8b4!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-fav-star{color:#cfc8b4!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+1) .ux-fav-star.on{color:#e08a84!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard{
+  background:#fffdf6!important;color:#141310!important;
+  border:1.5px solid #c6c0ae!important;
+}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child{background:#f3eee1!important;color:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child svg{color:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:nth-child(3){color:#5d594e!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:nth-child(3)>span:first-child{background:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-fav-star{color:#8f897a!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n+2) .ux-fav-star.on{color:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-toolcard{
+  background:linear-gradient(150deg,#b3262e,#a31621)!important;color:#fff8ec!important;
+  border:1.5px solid #a31621!important;
+}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child{background:#fffdf6!important;color:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child svg{color:#a31621!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:nth-child(3){color:#f3d9d5!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:nth-child(3)>span:first-child{background:#f3d9d5!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-fav-star{color:#fff8ec!important}
+html[data-theme="jornal"] .ux-cardwrap:nth-child(3n) .ux-fav-star.on{color:#ffd98a!important}
+</style>
 </body>
 
 </html>
