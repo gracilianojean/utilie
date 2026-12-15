@@ -42696,6 +42696,10 @@ html:not([data-theme="quadrinhos"]):not([data-theme="pixel"]):not([data-theme="c
 .ux-modal-bg{-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15)}
 .ux-modal{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(0,0,0,.28)}
 
+/* faixa do ícone dos cartões: retângulo arredondado (16px, como no modo Borgonha) em TODOS os modos — sem elipse, pílula, hexágono ou cantos assimétricos; as cores de cada modo ficam como estão */
+.ux-toolcard>span:first-child,
+html[data-theme] .ux-toolcard>span:first-child{border-radius:16px!important;clip-path:none!important}
+
 /* rodapé com respiro e um sinalzinho editorial */
 .ux-rodape{letter-spacing:.02em;line-height:1.8}
 .ux-rodape::before{content:"✦";display:block;margin-bottom:4px;font-size:11px;color:var(--accent);opacity:.75}
