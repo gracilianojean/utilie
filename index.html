@@ -645,7 +645,7 @@ input[type=range].nt-range{width:100%;accent-color:#2F6B4E;height:32px}
 .mp-hero p{margin:.28rem 0 0;font-size:13px;line-height:1.45;color:var(--dim);overflow-wrap:anywhere}
 .mp-coat{width:44px;height:44px;object-fit:contain;flex-shrink:0}
 .mp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin:.85rem 0}
-@media(min-width:640px){.mp-tabs{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:640px){.mp-tabs{grid-template-columns:repeat(3,1fr)}}
 .mp-tabs .nt-tab{width:100%;padding:.5rem .35rem;font-size:13px}
 .mp-stats{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.8rem 0}
 @media(min-width:640px){.mp-stats{grid-template-columns:repeat(4,1fr)}}
@@ -670,30 +670,44 @@ button.mp-chip{cursor:pointer}
 .mp-err{background:var(--panel-2);border:1px solid var(--danger);border-radius:14px;padding:.75rem .85rem;font-size:13px;line-height:1.5;color:var(--text);margin:.7rem 0}
 .mp-curios{margin:.4rem 0;padding-left:1.15rem}
 .mp-curios li{font-size:13.5px;line-height:1.55;margin:.42rem 0;color:var(--text)}
-.mp-mapbox{background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:.7rem}
-.mp-map{width:100%;height:auto;display:block;border-radius:10px;background:var(--panel)}
-.mp-land{fill:var(--cream);stroke:var(--dim);stroke-width:.55;vector-effect:non-scaling-stroke}
-.mp-land-hi{fill:var(--accent);stroke:var(--ink);stroke-width:1.1;vector-effect:non-scaling-stroke;opacity:.92}
-.mp-marker{fill:var(--danger);stroke:var(--panel);stroke-width:1.6;vector-effect:non-scaling-stroke}
-.mp-year{display:flex;align-items:center;gap:.55rem;margin-top:.65rem}
-.mp-year b{flex:1;font-size:19px;color:var(--ink);min-width:86px;text-align:center;font-variant-numeric:tabular-nums}
-.mp-year button{flex-shrink:0}
 .mp-range{width:100%;accent-color:var(--accent);height:34px;margin:.15rem 0 0}
-.mp-timeline{list-style:none;margin:.6rem 0 0;padding:0 0 0 1.05rem;border-left:2px solid var(--border)}
-.mp-timeline li{position:relative;padding:0 0 .85rem .55rem}
-.mp-timeline li::before{content:"";position:absolute;left:-1.34rem;top:.32rem;width:.55rem;height:.55rem;border-radius:999px;background:var(--accent);border:2px solid var(--panel)}
-.mp-timeline b{display:block;font-size:14px;color:var(--ink);line-height:1.3}
-.mp-timeline p{margin:.22rem 0 0;font-size:13px;line-height:1.52;color:var(--dim)}
-.mp-oldgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
-.mp-old{margin:0;background:var(--panel-2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
-.mp-old.near{outline:3px solid var(--accent);outline-offset:-3px}
-.mp-old img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--panel)}
-.mp-old figcaption{padding:.5rem .55rem;font-size:11.5px;line-height:1.4;color:var(--dim);overflow-wrap:anywhere}
-.mp-old figcaption b{display:block;font-size:12.5px;color:var(--ink)}
-.mp-old figcaption a{color:var(--accent);font-weight:600}
 .mp-sources{font-size:12px;line-height:1.6;color:var(--dim);margin-top:1rem;overflow-wrap:anywhere}
 .mp-sources a{color:var(--accent);font-weight:600}
 .mp-loading{font-size:13px;color:var(--dim);padding:.65rem 0}
+/* Mapa-múndi de evolução: mundo inteiro + deslizador de anos */
+.mp-ev-top{display:flex;align-items:flex-end;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.mp-ev-year{font-size:38px;line-height:1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.mp-ev-count{display:block;margin-top:.3rem;font-size:12.5px;color:var(--dim)}
+.mp-ev-era{font-size:14px;line-height:1.55;color:var(--text);margin:.55rem 0 .8rem}
+.mp-ev-stage{position:relative;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--panel-2)}
+.mp-ev-svg{display:block;width:100%;height:auto;aspect-ratio:1000/520;touch-action:none;cursor:grab}
+.mp-ev-svg:active{cursor:grabbing}
+.mp-ev-land{stroke:var(--panel);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+.mp-ev-land.unnamed{fill:var(--cream);opacity:.6;cursor:default}
+.mp-ev-land.sel{stroke:var(--accent);stroke-width:2.6}
+.mp-ev-label{display:none;fill:var(--ink);font-weight:600;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--panel);stroke-width:1.7;stroke-linejoin:round}
+.mp-ev-svg[data-zoom="0"] .mp-ev-label.t0{display:block}
+.mp-ev-svg[data-zoom="1"] .mp-ev-label.t0,.mp-ev-svg[data-zoom="1"] .mp-ev-label.t1{display:block}
+.mp-ev-svg[data-zoom="2"] .mp-ev-label.t0,.mp-ev-svg[data-zoom="2"] .mp-ev-label.t1,.mp-ev-svg[data-zoom="2"] .mp-ev-label.t2{display:block}
+.mp-ev-svg[data-zoom="3"] .mp-ev-label{display:block}
+.mp-ev-zoom{position:absolute;top:.6rem;right:.6rem;display:flex;flex-direction:column;gap:.4rem}
+.mp-ev-zoom button{width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--panel);color:var(--ink);font-size:19px;font-weight:700;cursor:pointer;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.mp-ev-zoom button:active{transform:scale(.96)}
+.mp-ev-zoom button.wide{width:auto;padding:0 .6rem;font-size:12.5px}
+.mp-ev-hint{position:absolute;left:.6rem;bottom:.6rem;max-width:56%;background:var(--panel);border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:.32rem .7rem;font-size:11.5px;line-height:1.35;pointer-events:none}
+.mp-ev-loading{position:absolute;left:.6rem;top:.6rem;background:var(--panel);border:1px solid var(--border);color:var(--ink);border-radius:999px;padding:.32rem .7rem;font-size:12px;font-weight:600;pointer-events:none}
+.mp-ev-slider{display:flex;align-items:center;gap:.55rem;margin-top:.7rem}
+.mp-ev-slider .mp-range{flex:1;margin:0}
+.mp-ev-slider button{flex-shrink:0}
+.mp-ev-ticks{position:relative;height:20px;margin:.05rem 3.4rem 0}
+.mp-ev-ticks span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mp-ev-ticks span:first-child{transform:none}
+.mp-ev-ticks span:last-child{transform:translateX(-100%)}
+.mp-ev-info{background:var(--panel-2);border:1px solid var(--border);border-radius:16px;padding:.85rem .95rem;margin-top:.75rem}
+.mp-ev-info h4{margin:0;font-size:18px;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.mp-ev-info p{margin:.35rem 0 0;font-size:13.5px;line-height:1.55;color:var(--text)}
+.mp-ev-info .orig{color:var(--dim);font-size:12.5px}
+.mp-ev-info button{margin-top:.65rem}
 @media(prefers-reduced-motion:reduce){.nt-flip-in{transition:none}.nt-bar i{transition:none}}
 .nt-grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .nt-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
@@ -3821,118 +3835,111 @@ seen[key]=1;out.push({label:label,url:"https://pt.wikipedia.org/wiki/"+encodeURI
 }
 return out;
 }
-var MP_HIST_YEARS=[[-1000,"world_bc1000.geojson"],[-500,"world_bc500.geojson"],[1,"world_bc1.geojson"],[500,"world_500.geojson"],[1000,"world_1000.geojson"],[1300,"world_1300.geojson"],[1500,"world_1500.geojson"],[1600,"world_1600.geojson"],[1700,"world_1700.geojson"],[1800,"world_1800.geojson"],[1880,"world_1880.geojson"],[1914,"world_1914.geojson"],[1945,"world_1945.geojson"],[1960,"world_1960.geojson"],[1994,"world_1994.geojson"],[2010,"world_2010.geojson"]];
-function mpYearLabel(y){return y<0?Math.abs(y)+" a.C.":(y===1?"1 d.C.":String(y));}
-function mpFormatInception(v){var m=String(v).match(/^([+-]?)(\d{4})-(\d{2})-(\d{2})/);if(!m)return String(v);var year=parseInt(m[2],10);if(m[1]==="-")return year+" a.C.";if(m[3]==="00")return String(year);if(m[4]==="00")return m[3]+"/"+year;return m[4]+"/"+m[3]+"/"+year;}
-function mpPointInRing(pt,ring){
-var inside=false,x=pt[0],y=pt[1];
+var MP_HIST_YEARS=[[-1000,"world_bc1000.geojson"],[-700,"world_bc700.geojson"],[-500,"world_bc500.geojson"],[-400,"world_bc400.geojson"],[-323,"world_bc323.geojson"],[-300,"world_bc300.geojson"],[-200,"world_bc200.geojson"],[-100,"world_bc100.geojson"],[-1,"world_bc1.geojson"],[100,"world_100.geojson"],[200,"world_200.geojson"],[300,"world_300.geojson"],[400,"world_400.geojson"],[500,"world_500.geojson"],[600,"world_600.geojson"],[700,"world_700.geojson"],[800,"world_800.geojson"],[900,"world_900.geojson"],[1000,"world_1000.geojson"],[1100,"world_1100.geojson"],[1200,"world_1200.geojson"],[1279,"world_1279.geojson"],[1300,"world_1300.geojson"],[1400,"world_1400.geojson"],[1492,"world_1492.geojson"],[1500,"world_1500.geojson"],[1530,"world_1530.geojson"],[1600,"world_1600.geojson"],[1650,"world_1650.geojson"],[1700,"world_1700.geojson"],[1715,"world_1715.geojson"],[1783,"world_1783.geojson"],[1800,"world_1800.geojson"],[1815,"world_1815.geojson"],[1871,"world_1871.geojson"],[1880,"world_1880.geojson"],[1900,"world_1900.geojson"],[1914,"world_1914.geojson"],[1920,"world_1920.geojson"],[1930,"world_1930.geojson"],[1938,"world_1938.geojson"],[1945,"world_1945.geojson"],[1960,"world_1960.geojson"],[1994,"world_1994.geojson"],[2000,"world_2000.geojson"],[2010,"world_2010.geojson"],[2012,"world_2012.geojson"],[9999,"now"]];
+var MP_ERA={
+"-1000":"Final da Idade do Bronze: Egito, Assíria e Babilônia no Oriente Médio, dinastia Zhou na China e culturas como os chavín nos Andes. O Brasil era terra de povos indígenas.",
+"-700":"A Assíria domina o Oriente Médio, cidades-estado gregas se espalham pelo Mediterrâneo e Roma ainda é só uma cidade pequena na Itália.",
+"-500":"Império Persa gigante, da Índia ao Egito; Atenas e Esparta na Grécia; na Índia, o tempo de Buda e do reino de Magadha.",
+"-400":"Grécia clássica enfraquecida depois da Guerra do Peloponeso; a Pérsia continua enorme e a China vive o período dos Reinos Combatentes.",
+"-323":"Alexandre, o Grande, acaba de conquistar da Grécia até a Índia. Com a morte dele, esse império imenso se parte em reinos rivais.",
+"-300":"Reinos helenísticos: Ptolomeus no Egito e Selêucidas na Ásia. Roma cresce na Itália e na Índia surge o Império Máuria.",
+"-200":"Roma vence Cartago e domina o Mediterrâneo ocidental; na China, a dinastia Han unifica o império.",
+"-100":"Roma avança sobre a Grécia e a Ásia Menor, os Han expandem pela Ásia Central e os celtas ocupam boa parte da Europa ocidental.",
+"-1":"Império Romano no auge de Augusto, do Atlântico ao Eufrates. China Han do outro lado do mundo e a Índia fragmentada em reinos.",
+"100":"Roma na maior extensão, com a Britânia e a Dácia; Império Parta no Irã, China Han e o comércio da Rota da Seda ligando os dois mundos.",
+"200":"Roma ainda unida, mas em crise; a China Han se desfaz e reinos na Índia e na Pérsia se reorganizam.",
+"300":"Roma dividida entre Ocidente e Oriente; na Índia, os Guptas começam a unificar o norte.",
+"400":"O Império Romano do Ocidente desmorona com as migrações germânicas; o do Oriente, Bizâncio, resiste por mais mil anos.",
+"500":"Caiu Roma no Ocidente: reinos germânicos na Europa, Bizâncio no leste e a China dividida entre norte e sul.",
+"600":"Bizâncio e a Pérsia sassânida disputam o Oriente, a China é reunificada pelos Sui e os maias vivem seu período clássico.",
+"700":"Expansão islâmica relâmpago: califado omíada da Espanha à Pérsia. China Tang poderosa e francos crescendo na Europa.",
+"800":"Império Carolíngio de Carlos Magno na Europa, califado abássida em Bagdá, China Tang e, nas Américas, maias e povos andinos.",
+"900":"Europa fragmentada em reinos e feudos, com vikings por toda parte; mundo islâmico dividido e China entre dinastias.",
+"1000":"Bizâncio forte, Sacro Império na Europa central, China Song rica — e vikings chegando à América do Norte, 500 anos antes de Colombo.",
+"1100":"Cruzadas no Levante, reinos cristãos avançando na Península Ibérica e a China Song pressionada pelos jurchen no norte.",
+"1200":"Os mongóis estão prestes a explodir a partir da estepe asiática; o Mali cresce na África ocidental e o Império Inca ainda é pequeno.",
+"1279":"Império Mongol no auge: da China à Pérsia e à Rússia. Mamelucos no Egito e o Mali rico com o ouro do Saara.",
+"1300":"Mongóis divididos em canatos, Europa de reinos e cidades, Império do Mali — e os mexicas chegando ao vale do México.",
+"1400":"Timur conquista a Ásia Central, China Ming, Europa saindo da Peste Negra e astecas e incas em expansão nas Américas.",
+"1492":"Colombo chega à América e cai Granada, o último reino muçulmano da Espanha. Astecas e incas estão no auge — por pouco tempo.",
+"1500":"Cabral chega ao Brasil. Portugal e Espanha dividem o mundo no Tratado de Tordesilhas, e os impérios asteca e inca ainda estão de pé.",
+"1530":"A Espanha conquista o México e o Peru, o Brasil português ocupa a costa, o Império Otomano é enorme e nasce a Índia mogol.",
+"1600":"Impérios coloniais de Espanha e Portugal unidos sob a mesma coroa; otomanos, safávidas e mogóis dominam a Ásia.",
+"1650":"Holandeses no Brasil e na Ásia, a China é tomada pelos manchus (dinastia Qing) e a Europa sai da Guerra dos Trinta Anos.",
+"1700":"França de Luís XIV, colônias espanholas imensas na América, Rússia de Pedro, o Grande, crescendo e China Qing no auge.",
+"1715":"Depois da Guerra da Sucessão Espanhola, a Grã-Bretanha ganha força — e o Brasil do ouro avança para o interior.",
+"1783":"Estados Unidos independentes, impérios coloniais ainda enormes e a Rússia avançando sobre a Polônia e o mar Negro.",
+"1800":"Napoleão remodela a Europa, Espanha e Portugal ainda têm colônias na América e a China Qing é imensa.",
+"1815":"O Congresso de Viena redesenha a Europa depois de Napoleão, e as independências da América Latina estão começando.",
+"1871":"Alemanha e Itália unificadas, Estados Unidos em expansão depois da Guerra Civil e a corrida colonial pela África prestes a começar.",
+"1880":"Partilha da África em curso, Brasil ainda Império, Japão Meiji se modernizando e impérios europeus no auge.",
+"1900":"Impérios coloniais europeus dominam África e Ásia, os Estados Unidos viram potência e a China Qing está enfraquecida.",
+"1914":"Véspera da Primeira Guerra Mundial: impérios Alemão, Austro-Húngaro, Russo e Otomano ainda de pé.",
+"1920":"Depois da Primeira Guerra, caem quatro impérios e nascem Polônia, Tchecoslováquia e Iugoslávia; a URSS está surgindo.",
+"1930":"Crise de 1929, URSS de Stálin e colônias europeias ainda cobrindo quase toda a África e boa parte da Ásia.",
+"1938":"Véspera da Segunda Guerra: a Alemanha nazista anexa a Áustria e parte da Tchecoslováquia, e o Japão invade a China.",
+"1945":"Fim da Segunda Guerra: Alemanha dividida, nasce a ONU e a descolonização está prestes a varrer Ásia e África.",
+"1960":"O Ano da África: dezenas de países ficam independentes. Guerra Fria entre EUA e URSS — e o Brasil inaugura Brasília.",
+"1994":"Depois da Guerra Fria: a URSS acabou e nasceram 15 países, África do Sul pós-apartheid e a Iugoslávia se desfazendo.",
+"2000":"Mundo globalizado de quase 200 países, União Europeia se expandindo e Timor-Leste a caminho da independência.",
+"2010":"Mapa quase como hoje: o Sudão do Sul prestes a nascer (2011) e a União Europeia com 27 países.",
+"2012":"Quase o mundo atual: o Sudão do Sul acabou de nascer (2011) e as fronteiras já são praticamente as de hoje.",
+"9999":"O mundo de hoje, com as fronteiras atuais. Arraste o deslizador para trás e veja impérios inteiros aparecerem e sumirem até chegar aqui."};
+var MP_NAME_PT={"Brazil":"Brasil","Portuguese Brazil":"Brasil português","Dutch Brazil":"Brasil holandês","Kingdom of Brazil":"Reino do Brasil","Portugal":"Portugal","Spain":"Espanha","France":"França","England":"Inglaterra","United Kingdom":"Reino Unido","United Kingdom of Great Britain and Ireland":"Reino Unido da Grã-Bretanha e Irlanda","Great Britain":"Grã-Bretanha","Ireland":"Irlanda","Scotland":"Escócia","Wales":"País de Gales","Netherlands":"Países Baixos","Holland":"Holanda","Belgium":"Bélgica","Germany":"Alemanha","German Empire":"Império Alemão","Italy":"Itália","Austria":"Áustria","Austria Hungary":"Áustria-Hungria","Austrian Empire":"Império Austríaco","Hungary":"Hungria","Poland":"Polônia","Russia":"Rússia","Russian Empire":"Império Russo","USSR":"URSS","Soviet Union":"União Soviética","Ukraine":"Ucrânia","Belarus":"Belarus","Lithuania":"Lituânia","Latvia":"Letônia","Estonia":"Estônia","Finland":"Finlândia","Sweden":"Suécia","Norway":"Noruega","Denmark":"Dinamarca","Denmark-Norway":"Dinamarca-Noruega","Iceland":"Islândia","Greece":"Grécia","Greek city-states":"cidades-estado gregas","Bulgaria":"Bulgária","Romania":"Romênia","Serbia":"Sérvia","Croatia":"Croácia","Bosnia-Herzegovina":"Bósnia-Herzegovina","Montenegro":"Montenegro","Albania":"Albânia","Macedonia":"Macedônia","Yugoslavia":"Iugoslávia","Czechoslovakia":"Tchecoslováquia","Czech Republic":"República Tcheca","Slovakia":"Eslováquia","Slovenia":"Eslovênia","Switzerland":"Suíça","Luxembourg":"Luxemburgo","Andorra":"Andorra","Monaco":"Mônaco","Malta":"Malta","Cyprus":"Chipre","Castille":"Castela","Castile":"Castela","Aragón":"Aragão","Aragon":"Aragão","Catalonia":"Catalunha","Navarre":"Navarra","Galicia":"Galícia","Papal States":"Estados Papais","Holy Roman Empire":"Sacro Império Romano-Germânico","Prussia":"Prússia","Bavaria":"Baviera","Saxony":"Saxônia","Britany":"Bretanha","Brittany":"Bretanha","Normandy":"Normandia","Roman Empire":"Império Romano","Byzantine Empire":"Império Bizantino","Ottoman Empire":"Império Otomano","Carthaginian Empire":"Império Cartaginês","Empire of Alexander":"Império de Alexandre","Persia":"Pérsia","Persian Empire":"Império Persa","Assyria":"Assíria","Babylonia":"Babilônia","Egypt":"Egito","Ethiopia":"Etiópia","Axum":"Axum","Mali":"Mali","Songhai":"Songhai","Ghana":"Gana","Benin":"Benim","Congo":"Congo","Angola":"Angola","Mozambique":"Moçambique","Madagascar":"Madagascar","Morocco":"Marrocos","Algeria":"Argélia","Tunisia":"Tunísia","Libya":"Líbia","Sudan":"Sudão","South Sudan":"Sudão do Sul","Nigeria":"Nigéria","Niger":"Níger","Chad":"Chade","Cameroon":"Camarões","Gabon":"Gabão","Kenya":"Quênia","Tanzania":"Tanzânia","Tanzania, United Republic of":"Tanzânia","Uganda":"Uganda","Somalia":"Somália","Eritrea":"Eritreia","Djibouti":"Djibuti","Senegal":"Senegal","Gambia, The":"Gâmbia","Guinea":"Guiné","Guinea-Bissau":"Guiné-Bissau","Portuguese Guinea":"Guiné portuguesa","Sierra Leone":"Serra Leoa","Liberia":"Libéria","Ivory Coast":"Costa do Marfim","Burkina Faso":"Burkina Faso","Togo":"Togo","Zambia":"Zâmbia","Zimbabwe":"Zimbábue","Rhodesia":"Rodésia","Botswana":"Botsuana","Namibia":"Namíbia","South Africa":"África do Sul","Lesotho":"Lesoto","Swaziland":"Essuatíni (Suazilândia)","Malawi":"Malaui","Mauritania":"Mauritânia","Central African Republic":"República Centro-Africana","Equatorial Guinea":"Guiné Equatorial","Spanish Guinea":"Guiné espanhola","Spanish Sahara":"Saara espanhol","Spanish Morocco":"Marrocos espanhol","Gold Coast":"Costa do Ouro","British Somaliland":"Somália britânica","Zaire":"Zaire","China":"China","Manchu Empire":"Império Manchu (Qing)","Mongol Empire":"Império Mongol","Mongolia":"Mongólia","Japan":"Japão","Korea":"Coreia","Korea, Republic of":"Coreia do Sul","Korea, Democratic People's Republic of":"Coreia do Norte","Taiwan":"Taiwan","Tibet":"Tibete","India":"Índia","British Raj":"Índia britânica","Pakistan":"Paquistão","Bangladesh":"Bangladesh","Nepal":"Nepal","Bhutan":"Butão","Sri Lanka":"Sri Lanka","Ceylon":"Ceilão","Myanmar":"Mianmar","Burma":"Birmânia","Thailand":"Tailândia","Rattanakosin Kingdom":"Reino de Rattanakosin (Sião)","Vietnam":"Vietnã","Annam":"Anã (Vietnã)","Cambodia":"Camboja","Laos":"Laos","Malaysia":"Malásia","Malaya":"Malaia","Singapore":"Singapura","Indonesia":"Indonésia","Netherlands Indies":"Índias Orientais holandesas","French Indochina":"Indochina francesa","Philippines":"Filipinas","Brunei":"Brunei","East Timor":"Timor-Leste","Timor-Leste":"Timor-Leste","Papua New Guinea":"Papua-Nova Guiné","Afghanistan":"Afeganistão","Iran":"Irã","Iraq":"Iraque","Syria":"Síria","Lebanon":"Líbano","Israel":"Israel","Jordan":"Jordânia","Saudi Arabia":"Arábia Saudita","Arabia":"Arábia","Yemen":"Iêmen","Oman":"Omã","Qatar":"Catar","Kuwait":"Kuwait","United Arab Emirates":"Emirados Árabes Unidos","Turkey":"Turquia","Armenia":"Armênia","Georgia":"Geórgia","Azerbaijan":"Azerbaijão","Kazakhstan":"Cazaquistão","Uzbekistan":"Uzbequistão","Turkmenistan":"Turcomenistão","Kyrgyzstan":"Quirguistão","Tajikistan":"Tajiquistão","Xinjiang":"Xinjiang","United States":"Estados Unidos","Canada":"Canadá","Mexico":"México","Viceroyalty of New Spain":"Vice-Reino da Nova Espanha","Viceroyalty of Peru":"Vice-Reino do Peru","Guatemala":"Guatemala","Honduras":"Honduras","El Salvador":"El Salvador","Nicaragua":"Nicarágua","Costa Rica":"Costa Rica","Panama":"Panamá","Cuba":"Cuba","Haiti":"Haiti","Dominican Republic":"República Dominicana","Puerto Rico":"Porto Rico","Jamaica":"Jamaica","Bahamas":"Bahamas","Belize":"Belize","British Guiana":"Guiana britânica","Guyana":"Guiana","Suriname":"Suriname","French Guiana":"Guiana francesa","Colombia":"Colômbia","Venezuela":"Venezuela","Ecuador":"Equador","Peru":"Peru","Bolivia":"Bolívia","Paraguay":"Paraguai","Argentina":"Argentina","Chile":"Chile","Uruguay":"Uruguai","Aztec Empire":"Império Asteca","Inca Empire":"Império Inca","Australia":"Austrália","New Zealand":"Nova Zelândia","Dominion of Newfoundland":"Domínio da Terra Nova","Greenland":"Groenlândia","Iceland":"Islândia","Fiji":"Fiji","Samoa":"Samoa","Tonga":"Tonga","Hong Kong":"Hong Kong","Spanish Habsburg":"Habsburgos espanhóis","Austrian Habsburg":"Habsburgos austríacos","Amazon hunter-gatherers":"povos caçadores-coletores da Amazônia","Andean hunter-gatherers":"povos caçadores-coletores andinos","Caribbean hunter-gatherers":"povos caçadores-coletores do Caribe","Australian aboriginal hunter-gatherers":"povos aborígenes caçadores-coletores da Austrália","Desert hunter-gatherers":"povos caçadores-coletores do deserto","Pampas cultures":"culturas dos Pampas","Bantu peoples":"povos bantos","Celts":"celtas","Ainu":"ainus","Ainus":"ainus","Berbers":"berberes","Arabs":"árabes","Polynesians":"polinésios","Vikings":"vikings","Abbasid Caliphate":"Califado Abássida","Umayyad Caliphate":"Califado Omíada","Carolingian Empire":"Império Carolíngio","Frankish Empire":"Império Franco","Golden Horde":"Horda Dourada","Chagatai Khanate":"Canato de Chagatai","Crimean Khanate":"Canato da Crimeia","Kanem-Bornu":"Kanem-Bornu","Hindu kingdoms":"reinos hindus","Burmese kingdoms":"reinos birmaneses","Hausa States":"Estados hauçás","Mossi States":"Estados mossi","central Asian khanates":"canatos da Ásia Central","Greek city-states":"cidades-estado gregas","Ming Chinese Empire":"Império Ming (China)","Qing Empire":"Império Qing (China)","Mamluke Sultanate":"Sultanato Mameluco","Mamluk Sultanate":"Sultanato Mameluco","Kalmar Union":"União de Kalmar","Grand Duchy of Moscow":"Grão-Ducado de Moscou","United States of America":"Estados Unidos","Sweden–Norway":"Suécia-Noruega","Siberians":"povos da Sibéria","White Horde":"Horda Branca","Oirat Confederation":"Confederação Oirata","West African cereal farmers":"agricultores de cereais da África Ocidental","Subarctic forest hunter-gatherers":"caçadores-coletores da floresta subártica","Savanna hunter-gatherers":"caçadores-coletores da savana","Maize farmers":"agricultores de milho","Manioc farmers":"agricultores de mandioca","Saharan pastoral nomads":"nômades pastoris do Saara","Athabaskan":"atabascanos","Thule":"thule (inuit)","Spanish Habsburg Empire":"Império dos Habsburgos espanhóis","Portuguese Empire":"Império Português","Spanish Empire":"Império Espanhol","British Empire":"Império Britânico","French Empire":"Império Francês","Dutch Empire":"Império Holandês"};
+function mpTerritoryPT(name){
+if(!name)return"";
+if(MP_NAME_PT[name])return MP_NAME_PT[name];
+var m=name.match(/^(.+?)\s*\(([^)]+)\)$/);
+if(m)return mpTerritoryPT(m[1])+" ("+mpTerritoryPT(m[2])+")";
+m=name.match(/^(Portuguese|Spanish|French|Dutch|British|German|Italian|Belgian)\s+(.+)$/);
+if(m){var adj={"Portuguese":"português","Spanish":"espanhol","French":"francês","Dutch":"holandês","British":"britânico","German":"alemão","Italian":"italiano","Belgian":"belga"}[m[1]];return mpTerritoryPT(m[2])+" "+adj;}
+m=name.match(/^Kingdom of\s+(.+)$/);if(m)return"Reino de "+mpTerritoryPT(m[1]);
+m=name.match(/^Empire of\s+(.+)$/);if(m)return"Império de "+mpTerritoryPT(m[1]);
+m=name.match(/^(.+)\s+Empire$/);if(m)return"Império "+mpTerritoryPT(m[1]);
+m=name.match(/^(.+)\s+Kingdom$/);if(m)return"Reino "+mpTerritoryPT(m[1]);
+m=name.match(/^(.+)\s+hunter-gatherers$/);if(m)return mpTerritoryPT(m[1])+" (caçadores-coletores)";
+m=name.match(/^(.+)\s+cultures?$/i);if(m)return mpTerritoryPT(m[1])+" (culturas)";
+return name;
+}
+var MP_EV_PALETTE=["#d9a05b","#8fb573","#c97b63","#7fa6c9","#b48ec7","#d4c26a","#6fb3a6","#cf8ba6","#9aa86b","#e0b184","#7d9b76","#c46a5a","#88a8b8","#bfa05a","#a3b18a","#d08c60"];
+function mpTerritoryColor(key){
+var h=0,str=String(key||"");
+for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;
+return MP_EV_PALETTE[h%MP_EV_PALETTE.length];
+}
+function mpLabelInfo(feature){
+var g=feature&&feature.geometry;if(!g)return null;
+var polys=g.type==="Polygon"?[g.coordinates]:(g.type==="MultiPolygon"?g.coordinates:[]);
+var best=null,bestArea=-1;
+polys.forEach(function(poly){
+if(!poly.length)return;
+var ring=poly[0],minX=180,minY=90,maxX=-180,maxY=-90;
+ring.forEach(function(pt){minX=Math.min(minX,pt[0]);maxX=Math.max(maxX,pt[0]);minY=Math.min(minY,pt[1]);maxY=Math.max(maxY,pt[1]);});
+var area=(maxX-minX)*(maxY-minY);
+if(area>bestArea){bestArea=area;best={ring:ring,w:maxX-minX,h:maxY-minY,bbox:[minX,minY,maxX,maxY]};}
+});
+if(!best)return null;
+var ring=best.ring,cx=0,cy=0,a=0;
 for(var i=0,j=ring.length-1;i<ring.length;j=i++){
 var xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
-var hit=((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi);
-if(hit)inside=!inside;
+var f=xj*yi-xi*yj;a+=f;cx+=(xj+xi)*f;cy+=(yj+yi)*f;
 }
-return inside;
+if(Math.abs(a)>1e-9){cx/=3*a;cy/=3*a;}
+else{cx=(best.bbox[0]+best.bbox[2])/2;cy=(best.bbox[1]+best.bbox[3])/2;}
+if(cx<best.bbox[0]||cx>best.bbox[2]||cy<best.bbox[1]||cy>best.bbox[3]){cx=(best.bbox[0]+best.bbox[2])/2;cy=(best.bbox[1]+best.bbox[3])/2;}
+return{lon:cx,lat:cy,w:best.w,h:best.h};
 }
-function mpPointInFeature(pt,feature){
-var g=feature&&feature.geometry;if(!g)return false;
-var polys=g.type==="Polygon"?[g.coordinates]:(g.type==="MultiPolygon"?g.coordinates:[]);
-for(var i=0;i<polys.length;i++){
-if(!polys[i].length||!mpPointInRing(pt,polys[i][0]))continue;
-var inHole=false;for(var h=1;h<polys[i].length;h++){if(mpPointInRing(pt,polys[i][h])){inHole=true;break;}}
-if(!inHole)return true;
-}
-return false;
-}
-function mpFeatureBbox(feature){
-var minX=180,minY=90,maxX=-180,maxY=-90,g=feature&&feature.geometry;
-function walk(coords){if(!Array.isArray(coords))return;if(typeof coords[0]==="number"){minX=Math.min(minX,coords[0]);maxX=Math.max(maxX,coords[0]);minY=Math.min(minY,coords[1]);maxY=Math.max(maxY,coords[1]);return;}coords.forEach(walk);}
-if(g)walk(g.coordinates);
-return[minX,minY,maxX,maxY];
-}
-function mpHistPath(feature,centerLon,threshold){
-var g=feature&&feature.geometry;if(!g)return"";
-var polys=g.type==="Polygon"?[g.coordinates]:(g.type==="MultiPolygon"?g.coordinates:[]),out="";
-function shift(lon){return ((lon-centerLon+540)%360)-180+centerLon;}
-polys.forEach(function(poly){poly.forEach(function(ring){
-var last=null,started=false;
-ring.forEach(function(pt){
-var x=shift(pt[0]),y=-pt[1];
-if(last&&Math.abs(x-last[0])<threshold&&Math.abs(y-last[1])<threshold)return;
-out+=(started?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);started=true;last=[x,y];
-});
-if(started)out+="Z";
-});});
-return out;
-}
-function mpHistMatch(features,country,pt){
-var named=features.filter(function(f){return f.properties&&f.properties.NAME;});
-if(pt){var hit=named.filter(function(f){return mpPointInFeature(pt,f);})[0];if(hit)return{feature:hit,kind:"point"};}
-var bases=[country.en,country.enOfficial,country.name].filter(Boolean).map(norm);
-var variants=[];
-bases.forEach(function(b){variants.push(b);["portuguese ","spanish ","french ","dutch ","british ","kingdom of ","empire of ","republic of ","union of ","federation of "].forEach(function(pre){variants.push(pre+b);});variants.push(b+" empire",b+" kingdom",b+" republic");});
-var byName=named.filter(function(f){var n=norm(f.properties.NAME);return variants.indexOf(n)>=0;})[0];
-if(byName)return{feature:byName,kind:"name"};
-if(pt){
-var best=null,bestDist=1e9;
-named.forEach(function(f){var bb=mpFeatureBbox(f);var dx=pt[0]<bb[0]?bb[0]-pt[0]:(pt[0]>bb[2]?pt[0]-bb[2]:0);var dy=pt[1]<bb[1]?bb[1]-pt[1]:(pt[1]>bb[3]?pt[1]-bb[3]:0);var d=dx*dx+dy*dy;if(d<bestDist){bestDist=d;best=f;}});
-if(best&&bestDist<900)return{feature:best,kind:"near"};
-}
-return{feature:null,kind:"none"};
-}
-function mpOldMapYear(title,dateText){
-var years=[];
-String(title||"").replace(/\b(1[0-9]{3}|20[0-2][0-9])\b/g,function(m){years.push(parseInt(m,10));return m;});
-if(!years.length&&!/upload|photo of|jpeg image creation/i.test(String(dateText||""))){
-String(dateText||"").replace(/\b(1[0-9]{3}|20[0-2][0-9])\b/g,function(m){years.push(parseInt(m,10));return m;});
-}
-years=years.filter(function(y){return y>=1000&&y<=1975;});
-return years.length?Math.min.apply(null,years):null;
-}
-async function mpLoadOldMaps(country){
-var key="utilixs:mapa-antigos-v1:"+country.id;
-var saved=mpLsGet(key);
-if(saved&&saved.when&&Date.now()-saved.when<14*864e5&&Array.isArray(saved.items))return saved.items;
-var cats=["Old maps of "+country.en,"Historical maps of "+country.en];
-var found={},items=[];
-for(var ci=0;ci<cats.length;ci++){
-try{
-var u="https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=url%7Csize%7Cmime%7Cextmetadata&iiurlwidth=640&format=json&formatversion=2&origin=*&gcmtitle="+encodeURIComponent("Category:"+cats[ci]);
-var j=await mpFetchRetry(u,22000);
-(j.query&&j.query.pages||[]).forEach(function(pg){
-var ii=(pg.imageinfo||[])[0];if(!ii||!ii.thumburl)return;
-if(!/^image\/(jpeg|png)$/.test(ii.mime||""))return;
-var em=ii.extmetadata||{};
-function val(k){return String((em[k]&&em[k].value)||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();}
-var license=val("LicenseShortName");
-if(!/^(public domain|no restrictions|cc0)/i.test(license))return;
-var title=String(pg.title||"").replace(/^File:/,"");
-if(!/(map|mapa|carte|chart|atlas|karte|plan\b|provincia|província|empire|kingdom|aegyptus|iaponia|japon|brasil|brazil|niger|france|portugal|egypt|japan)/i.test(title))return;
-var year=mpOldMapYear(title,val("DateTimeOriginal"));
-if(!year)return;
-var dedupe=norm(title.replace(/\.(jpe?g|png|tiff?)$/i,""));
-if(found[dedupe])return;found[dedupe]=1;
-items.push({title:title.replace(/\.(jpe?g|png|tiff?)$/i,"").replace(/\s+/g," ").slice(0,110),year:year,thumb:ii.thumburl,url:ii.descriptionurl||("https://commons.wikimedia.org/wiki/"+encodeURIComponent(pg.title.replace(/ /g,"_"))),license:license,artist:val("Artist").slice(0,80)});
-});
-}catch(e){}
-if(items.length>=8)break;
-}
-items.sort(function(a,b){return a.year-b.year;});
-if(items.length>12){
-var picked=[],step=(items.length-1)/11;
-for(var i=0;i<12;i++)picked.push(items[Math.round(i*step)]);
-items=picked.filter(function(x,i,a){return a.indexOf(x)===i;});
-}
-mpLsSet(key,{when:Date.now(),items:items});
-return items;
-}
+function mpYearLabel(y){if(y>=9000)return"Hoje";return y<0?Math.abs(y)+" a.C.":(y===1?"1 d.C.":String(y));}
 function toolMapa(root){
-root.innerHTML=head("mapa","Mapa-múndi e capitais","Toque num país para ver línguas, etnias, moeda, curiosidades, pontos turísticos e como ele evoluiu ao longo dos anos.")+
-'<div class="nt-card"><div class="nt-tabs" id="nt-mtabs"><button type="button" class="nt-tab" data-m="buscar" aria-pressed="true">Países e capitais</button><button type="button" class="nt-tab" data-m="quiz" aria-pressed="false">Quiz de capitais</button></div><div id="nt-mbody"></div></div>';
+root.innerHTML=head("mapa","Mapa-múndi e capitais","Ficha completa de cada país, o mapa-múndi de evolução com deslizador de anos — de 1000 a.C. até hoje — e quiz de capitais.")+
+'<div class="nt-card"><div class="nt-tabs" id="nt-mtabs"><button type="button" class="nt-tab" data-m="buscar" aria-pressed="true">Países e capitais</button><button type="button" class="nt-tab" data-m="evolucao" aria-pressed="false">Evolução do mundo</button><button type="button" class="nt-tab" data-m="quiz" aria-pressed="false">Quiz de capitais</button></div><div id="nt-mbody"></div></div>';
 var body=$(root,"#nt-mbody");
 var countries=MP_COUNTRIES_CACHE||mpFallbackCountries();
 var loadState=MP_COUNTRIES_CACHE?"ok":"loading",loadError="";
 var query="",continent="Todos",shown=80,currentDetail=null,detailTab="ficha",detailData=null,detailLoading=false;
-var sectionCache={},histYearIndex=MP_HIST_YEARS.length-1,histToken=0;
+var sectionCache={},histYearIndex=25,histToken=0,evPlayTimer=null;
+function evStopPlay(){if(evPlayTimer){clearInterval(evPlayTimer);evPlayTimer=null;var b=$(body,"#mp-ev-play");if(b)b.textContent="▶ Ver a evolução";}}
+onCleanup("mapa",function(){evStopPlay();});
 function byId(id){return countries.filter(function(c){return c.id===id;})[0]||null;}
 function flagImg(c,cls){return c.iso2?'<img class="'+cls+'" src="https://flagcdn.com/w320/'+esc(c.iso2.toLowerCase())+'.png" alt="Bandeira de '+esc(c.name)+'" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;mp-flagemoji&quot; aria-hidden=&quot;true&quot;>'+esc(c.flag)+'</span>\'">':'<span class="mp-flagemoji" aria-hidden="true">'+esc(c.flag)+'</span>';}
 function ensureCountries(){
@@ -3942,10 +3949,11 @@ mpLoadCountries().then(function(items){countries=items;loadState="ok";loadError=
 }
 function refresh(){
 var active=$(root,"#nt-mtabs .nt-tab[aria-pressed=\"true\"]");
-if(active&&active.getAttribute("data-m")==="quiz")return;
+if(active&&active.getAttribute("data-m")!=="buscar")return;
 if(currentDetail)renderDetail();else browse(true);
 }
-$$(root,"#nt-mtabs .nt-tab").forEach(function(b){b.addEventListener("click",function(){$$(root,"#nt-mtabs .nt-tab").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});if(b.getAttribute("data-m")==="buscar"){if(currentDetail)renderDetail();else browse();}else quiz();});});
+function setMainTab(m){$$(root,"#nt-mtabs .nt-tab").forEach(function(x){x.setAttribute("aria-pressed",String(x.getAttribute("data-m")===m));});}
+$$(root,"#nt-mtabs .nt-tab").forEach(function(b){b.addEventListener("click",function(){var m=b.getAttribute("data-m");setMainTab(m);if(m!=="evolucao")evStopPlay();if(m==="buscar"){if(currentDetail)renderDetail();else browse();}else if(m==="evolucao")evolucaoMundo();else quiz();});});
 function row(c){
 var meta=[];
 if(c.capital.length)meta.push("Capital: "+c.capital.join(", "));
@@ -3982,7 +3990,7 @@ $$(body,"#nt-mcont .nt-tab").forEach(function(b){b.addEventListener("click",func
 render();ensureCountries();
 }
 function openDetail(c){
-currentDetail=c;detailTab="ficha";detailData=MP_DETAIL_CACHE[c.id]||null;sectionCache={};histYearIndex=MP_HIST_YEARS.length-1;
+currentDetail=c;detailTab="ficha";detailData=MP_DETAIL_CACHE[c.id]||null;sectionCache={};
 renderDetail();
 try{root.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
 if(!detailData&&!detailLoading){
@@ -4000,7 +4008,6 @@ links.push('<a href="https://github.com/mledoze/countries" target="_top">base de
 links.push('<a href="https://github.com/dr5hn/countries-states-cities-database" target="_top">fusos e códigos</a>');
 links.push('<a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_top">Banco Mundial (população)</a>');
 links.push('<a href="https://github.com/aourednik/historical-basemaps" target="_top">fronteiras históricas</a>');
-links.push('<a href="https://commons.wikimedia.org" target="_top">Wikimedia Commons (mapas antigos)</a>');
 return '<p class="mp-sources">Fontes: '+links.join(" · ")+'. População, densidade e fronteiras antigas são valores aproximados, como indicado em cada parte.</p>';
 }
 function detailHeader(c,data){
@@ -4011,7 +4018,7 @@ return '<button type="button" class="btn-glass mp-back" id="mp-back">← Voltar 
 '<div style="flex:1;min-width:0"><h3>'+esc(c.flag+" "+c.name)+'</h3><p>'+esc(sub)+'</p><p><b>Capital:</b> '+esc(c.capital.length?c.capital.join(", "):"sem capital registada")+'</p></div>'+
 (coat?'<img class="mp-coat" src="'+esc(mpCommonsImage(coat,240))+'" alt="Brasão de '+esc(c.name)+'" loading="lazy" onerror="this.remove()">':"")+'</div>'+
 '<div class="mp-tabs" role="tablist" aria-label="Partes da ficha do país">'+
-[["ficha","Ficha"],["povos","Povos e línguas"],["turismo","Turismo e curiosidades"],["evolucao","Evolução no mapa"]].map(function(t){return '<button type="button" class="nt-tab" data-dtab="'+t[0]+'" aria-pressed="'+String(detailTab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div>';
+[["ficha","Ficha"],["povos","Povos e línguas"],["turismo","Turismo e curiosidades"]].map(function(t){return '<button type="button" class="nt-tab" data-dtab="'+t[0]+'" aria-pressed="'+String(detailTab===t[0])+'">'+t[1]+'</button>';}).join("")+'</div>';
 }
 function statsHtml(c){
 var density=c.pop&&c.area?c.pop/c.area:null;
@@ -4144,122 +4151,247 @@ html+=sectionBox("Origem do nome (Wikipédia PT)",vals[1],sectionCache.etimologi
 box.innerHTML=html;
 });
 }
-function evolucaoHtml(c,data){
-var inception=data?mpClaimText(data.claims,"P571"):"";
-var pred=data?mpLabels(data,"P1365"):[],succ=data?mpLabels(data,"P1366"):[];
-var html='<div class="mp-sec"><h4>Como era ao longo dos anos</h4><p>Arraste o deslizador: o mapa mostra as fronteiras reconstruídas de cada época e destaca o território que ocupava a capital atual de '+esc(c.name)+'. É uma reconstrução histórica aproximada, não uma fronteira oficial da época.</p>'+
-'<div class="mp-mapbox"><div id="mp-histmap"><p class="mp-loading">A carregar o mapa histórico…</p></div>'+
-'<div class="mp-year"><button type="button" class="btn-glass" id="mp-year-prev" aria-label="Época anterior">←</button><b id="mp-year-label">'+esc(mpYearLabel(MP_HIST_YEARS[histYearIndex][0]))+'</b><button type="button" class="btn-glass" id="mp-year-next" aria-label="Época seguinte">→</button></div>'+
-'<input class="mp-range" id="mp-year-range" type="range" min="0" max="'+(MP_HIST_YEARS.length-1)+'" step="1" value="'+histYearIndex+'" aria-label="Ano do mapa histórico">'+
-'<p class="nt-small" id="mp-hist-note"></p></div>'+
-'<div class="mp-sec"><h4>Mapas antigos livres</h4><p>Mapas históricos de domínio público do Wikimedia Commons, por época. O destaque marca o mapa livre mais perto do ano do deslizador; nem todo período tem mapa livre.</p><div id="mp-oldmaps"><p class="mp-loading">A procurar mapas antigos livres…</p></div></div></div>';
-if(inception||pred.length||succ.length){
-html+='<div class="mp-sec"><h4>Formação e nomes anteriores</h4><dl class="mp-defs">';
-if(inception)html+=defRow("Criação/formação registada",esc(mpFormatInception(inception))+' <span class="nt-small">(Wikidata; em muitos países é a independência ou a fundação do Estado atual)</span>');
-if(pred.length)html+=defRow("Veio depois de",esc(pred.slice(0,4).join(", ")));
-if(succ.length)html+=defRow("Sucedeu-lhe",esc(succ.join(", ")));
-html+='</dl></div>';
+function evolucaoMundo(){
+ensureCountries();
+var ticks=[-1000,1000,1800,9999];
+function tickPos(y){for(var i=0;i<MP_HIST_YEARS.length;i++)if(MP_HIST_YEARS[i][0]===y)return(i/(MP_HIST_YEARS.length-1)*100).toFixed(1);return 0;}
+body.innerHTML=
+'<div class="mp-ev-top"><div><span class="mp-ev-year" id="mp-ev-year"></span><span class="mp-ev-count" id="mp-ev-count"></span></div>'+
+'<button type="button" class="btn-primary" id="mp-ev-play">▶ Ver a evolução</button></div>'+
+'<p class="mp-ev-era" id="mp-ev-era"></p>'+
+'<div class="mp-ev-stage" id="mp-ev-stage">'+
+'<svg class="mp-ev-svg" id="mp-ev-svg" viewBox="0 0 1000 520" data-zoom="0" role="img" aria-label="Mapa-múndi histórico: arraste para mover, aproxime com pinça ou botões e toque num território para saber o nome dele na época"><g id="mp-ev-g"></g></svg>'+
+'<div class="mp-ev-loading" id="mp-ev-loading" hidden>A carregar o mapa…</div>'+
+'<div class="mp-ev-zoom"><button type="button" id="mp-ev-zin" aria-label="Aproximar o mapa">+</button><button type="button" id="mp-ev-zout" aria-label="Afastar o mapa">−</button><button type="button" class="wide" id="mp-ev-zreset">Mundo todo</button></div>'+
+'<div class="mp-ev-hint" id="mp-ev-hint">Arraste · pinça para aproximar · toque num território</div></div>'+
+'<div class="mp-ev-slider"><button type="button" class="btn-glass" id="mp-ev-prev" aria-label="Época anterior">←</button>'+
+'<input class="mp-range" id="mp-ev-range" type="range" min="0" max="'+(MP_HIST_YEARS.length-1)+'" step="1" value="'+histYearIndex+'" aria-label="Ano do mapa-múndi de evolução">'+
+'<button type="button" class="btn-glass" id="mp-ev-next" aria-label="Época seguinte">→</button></div>'+
+'<div class="mp-ev-ticks" aria-hidden="true">'+ticks.map(function(y){return'<span style="left:'+tickPos(y)+'%">'+esc(mpYearLabel(y))+'</span>';}).join("")+'</div>'+
+'<div id="mp-ev-info" aria-live="polite"></div>'+
+'<p class="mp-sources">Fronteiras reconstruídas pelo projeto livre <a href="https://github.com/aourednik/historical-basemaps" target="_top">Historical Basemaps</a>: são aproximações históricas, não fronteiras oficiais da época. Territórios da mesma cor faziam parte do mesmo império ou reino; áreas claras sem nome são povos locais ou terras sem Estado registado na fonte. A última posição do deslizador, <b>Hoje</b>, usa a camada livre de fronteiras atuais <a href="https://github.com/johan/world.geo.json" target="_top">world.geo.json</a>.</p>';
+var svg=$(body,"#mp-ev-svg"),g=$(body,"#mp-ev-g"),stage=$(body,"#mp-ev-stage");
+var yearEl=$(body,"#mp-ev-year"),countEl=$(body,"#mp-ev-count"),eraEl=$(body,"#mp-ev-era");
+var range=$(body,"#mp-ev-range"),info=$(body,"#mp-ev-info"),loading=$(body,"#mp-ev-loading"),hint=$(body,"#mp-ev-hint");
+var view={k:1,x:0,y:0},features=[],selectedName="",interacted=false,loadTimer=null;
+function evX(lon){return(lon+180)*1000/360;}
+function evY(lat){return(85-Math.max(-68,Math.min(85,lat)))*520/150;}
+function evPath(f){
+var geo=f.geometry;if(!geo)return"";
+var polys=geo.type==="Polygon"?[geo.coordinates]:(geo.type==="MultiPolygon"?geo.coordinates:[]),out="";
+polys.forEach(function(poly){poly.forEach(function(ring){
+var last=null,started=false,prevLon=null;
+ring.forEach(function(pt){
+var lon=pt[0];
+if(prevLon!=null&&Math.abs(lon-prevLon)>180){started=false;last=null;}
+prevLon=lon;
+var x=evX(lon),y=evY(pt[1]);
+if(last&&Math.abs(x-last[0])<0.55&&Math.abs(y-last[1])<0.55)return;
+out+=(started?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);started=true;last=[x,y];
+});
+if(started)out+="Z";
+});});
+return out;
 }
-html+='<div class="mp-sec"><h4>Linha do tempo histórica</h4><div id="mp-timeline"><p class="mp-loading">A montar a linha do tempo a partir das secções de história da Wikipédia PT…</p></div></div>'+sourceLinks(c,data);
-return html;
+function graticule(){
+var d="";
+for(var lon=-150;lon<180;lon+=30)d+="M"+evX(lon).toFixed(1)+" 0V520";
+for(var lat=-60;lat<85;lat+=30)d+="M0 "+evY(lat).toFixed(1)+"H1000";
+return'<path d="'+d+'" fill="none" stroke="var(--border)" stroke-width="0.7" opacity="0.55" vector-effect="non-scaling-stroke" pointer-events="none"/>';
 }
-function renderHistMap(c){
-var box=$(body,"#mp-histmap"),note=$(body,"#mp-hist-note"),label=$(body,"#mp-year-label");
-if(!box)return;
+function paint(){
+var paths="",labels="";
+features.forEach(function(f,i){
+var props=f.properties||{},name=props.NAME||"";
+var d=evPath(f);if(!d)return;
+if(name){
+paths+='<path class="mp-ev-land'+(name===selectedName?" sel":"")+'" data-i="'+i+'" fill="'+mpTerritoryColor(props.SUBJECTO||name)+'" d="'+d+'"><title>'+esc(mpTerritoryPT(name))+'</title></path>';
+var li=mpLabelInfo(f);
+if(li&&li.w>=2.2&&li.lat>-60){
+var pt=mpTerritoryPT(name);
+var tier=li.w>=26?0:(li.w>=13?1:(li.w>=6.5?2:3));
+var fs=Math.max(7,Math.min(21,Math.min(li.w*2.78*0.17,li.w*2.78/(pt.length*0.60))));
+pt=pt.replace(/^povos /,'');
+labels+='<text class="mp-ev-label t'+tier+'" x="'+evX(li.lon).toFixed(1)+'" y="'+evY(li.lat).toFixed(1)+'" font-size="'+fs.toFixed(1)+'">'+esc(pt.toUpperCase())+'</text>';
+}
+}else{
+paths+='<path class="mp-ev-land unnamed" data-i="'+i+'" d="'+d+'"></path>';
+}
+});
+g.innerHTML=graticule()+paths+labels;
+applyView();
+}
+function applyView(){
+view.k=Math.max(1,Math.min(16,view.k));
+view.x=Math.min(0,Math.max(1000-1000*view.k,view.x));
+view.y=Math.min(0,Math.max(520-520*view.k,view.y));
+g.setAttribute("transform","translate("+view.x.toFixed(1)+" "+view.y.toFixed(1)+") scale("+view.k.toFixed(3)+")");
+svg.setAttribute("data-zoom",view.k<1.7?"0":(view.k<3.4?"1":(view.k<7?"2":"3")));
+}
+function zoomAt(cx,cy,factor){
+var k2=Math.max(1,Math.min(16,view.k*factor));
+view.x=cx-(cx-view.x)*(k2/view.k);
+view.y=cy-(cy-view.y)*(k2/view.k);
+view.k=k2;applyView();markInteracted();
+}
+function markInteracted(){if(!interacted){interacted=true;if(hint)hint.style.display="none";}}
+function infoDefault(){
+info.innerHTML='<div class="mp-ev-info"><h4>O mundo inteiro, época a época</h4><p>Arraste o deslizador de anos e veja os impérios nascerem, crescerem e caírem no mapa todo de uma vez. Toque num território para saber o nome dele nesta época, ou toque em <b>▶ Ver a evolução</b> para assistir de 1000 a.C. até hoje.</p></div>';
+}
+function matchCountry(props){
+var aliases={"England":"Reino Unido","Scotland":"Reino Unido","Wales":"Reino Unido","Holland":"Países Baixos","Persia":"Irã","Burma":"Mianmar","Ceylon":"Sri Lanka","Malaya":"Malásia"};
+var cands=[props.NAME,props.SUBJECTO].filter(Boolean);
+for(var ci=0;ci<cands.length;ci++){
+var base=cands[ci].replace(/\s*\([^)]+\)\s*$/,"").replace(/\s+of America$/,"").replace(/^(Portuguese|Spanish|French|Dutch|British|German|Italian|Belgian)\s+/,"").replace(/^(Kingdom|Empire|Republic) of\s+/,"").replace(/\s+(Empire|Kingdom|Republic)$/,"");
+var targets=[norm(base),norm(aliases[base]||"")];
+for(var i=0;i<countries.length;i++){
+var c=countries[i];
+if(targets.indexOf(norm(c.en))>=0||targets.indexOf(norm(c.name))>=0||(c.enOfficial&&targets.indexOf(norm(c.enOfficial))>=0))return c;
+}
+}
+return null;
+}
+function selectFeature(i){
+var f=features[i];if(!f)return;
+var props=f.properties||{},name=props.NAME||"",year=MP_HIST_YEARS[histYearIndex][0];
+selectedName=name;
+$$(g,".mp-ev-land.sel").forEach(function(el){el.classList.remove("sel");});
+var el=$(g,'[data-i="'+i+'"]');if(el)el.classList.add("sel");
+if(!name){
+info.innerHTML='<div class="mp-ev-info"><h4>Sem Estado registado '+(year>=9000?'hoje':'em '+esc(mpYearLabel(year)))+'</h4><p>Nesta reconstrução, esta área não pertencia a nenhum reino ou império registado — em geral era terra de povos locais, caçadores-coletores ou agricultores sem Estado centralizado.</p></div>';
+return;
+}
+var pt=mpTerritoryPT(name);
+var precision=props.BORDERPRECISION===3?"fronteira bem determinada para a época":(props.BORDERPRECISION===2?"fronteira moderadamente precisa":"fronteira aproximada");
+var html='<div class="mp-ev-info"><h4>'+esc(pt)+'</h4>';
+if(pt!==name)html+='<p class="orig">Nome na fonte: '+esc(name)+'</p>';
+html+='<p>'+(year>=9000?'Hoje':'Em <b>'+esc(mpYearLabel(year))+'</b>');
+if(props.SUBJECTO&&props.SUBJECTO!==name)html+=' fazia parte de <b>'+esc(mpTerritoryPT(props.SUBJECTO))+'</b> — por isso tem a mesma cor no mapa';
+else html+=' era um território independente nesta reconstrução';
+html+='. Fronteira: '+esc(precision)+'.</p>';
+var c=matchCountry(props);
+if(c)html+='<button type="button" class="btn-glass" id="mp-ev-ficha">Ver a ficha de hoje: '+esc(c.flag+" "+c.name)+'</button>';
+html+='</div>';
+info.innerHTML=html;
+var btn=$(info,"#mp-ev-ficha");
+if(btn&&c)btn.addEventListener("click",function(){evStopPlay();setMainTab("buscar");openDetail(c);});
+}
+function setYear(i,immediate){
+histYearIndex=Math.max(0,Math.min(MP_HIST_YEARS.length-1,i));
+var year=MP_HIST_YEARS[histYearIndex][0];
+range.value=histYearIndex;
+yearEl.textContent=mpYearLabel(year);
+eraEl.textContent=MP_ERA[String(year)]||"";
+$(body,"#mp-ev-prev").disabled=histYearIndex===0;
+$(body,"#mp-ev-next").disabled=histYearIndex===MP_HIST_YEARS.length-1;
+clearTimeout(loadTimer);
+if(immediate)loadYear();else loadTimer=setTimeout(loadYear,170);
+}
+function loadYear(){
 var year=MP_HIST_YEARS[histYearIndex][0],file=MP_HIST_YEARS[histYearIndex][1];
-if(label)label.textContent=mpYearLabel(year);
 var token=++histToken;
-box.innerHTML='<p class="mp-loading">A carregar fronteiras de '+esc(mpYearLabel(year))+'…</p>';
-if(note)note.textContent="";
-var load=MP_HIST_CACHE[file]?Promise.resolve(MP_HIST_CACHE[file]):mpFetchRetry("https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/"+file,30000).then(function(j){MP_HIST_CACHE[file]=j;return j;});
+loading.hidden=false;
+var url=file==="now"?"https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json":"https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/"+file;
+var load=MP_HIST_CACHE[file]?Promise.resolve(MP_HIST_CACHE[file]):mpFetchRetry(url,30000).then(function(j){
+if(file==="now")j={features:(j.features||[]).map(function(f){var n=f.properties&&f.properties.name||"";return{geometry:f.geometry,properties:{NAME:n,SUBJECTO:n,BORDERPRECISION:3}};})};
+MP_HIST_CACHE[file]=j;return j;});
 load.then(function(geo){
-if(token!==histToken||!document.body.contains(box))return;
-var features=geo.features||[];
-var pt=c.capLng!=null&&c.capLat!=null?[c.capLng,c.capLat]:(c.lng!=null&&c.lat!=null?[c.lng,c.lat]:null);
-var match=mpHistMatch(features,c,pt),matched=match.feature;
-var centerLon=pt?pt[0]:(c.lng||0),centerLat=pt?pt[1]:(c.lat||0);
-if(!pt&&matched){var mbb=mpFeatureBbox(matched);if(mbb[2]-mbb[0]<170){centerLon=(mbb[0]+mbb[2])/2;centerLat=(mbb[1]+mbb[3])/2;}}
-var span=c.area?Math.max(14,Math.min(95,Math.sqrt(c.area)/55)):42;
-if(matched){var bb=mpFeatureBbox(matched);if(bb[2]-bb[0]>0&&bb[2]-bb[0]<170)span=Math.max(span,Math.min(120,(bb[2]-bb[0])*1.45));}
-var latSpan=Math.max(10,Math.min(72,span*.62));
-var view=[centerLon-span/2,-(centerLat+latSpan/2),span,latSpan];
-var threshold=span/520;
-var paths=features.map(function(f){
-var d=mpHistPath(f,centerLon,threshold);if(!d)return"";
-return '<path class="'+(f===matched?"mp-land-hi":"mp-land")+'" d="'+d+'"><title>'+esc(f.properties&&f.properties.NAME||"")+'</title></path>';
-}).join("");
-var marker=pt?'<circle class="mp-marker" cx="'+pt[0].toFixed(2)+'" cy="'+(-pt[1]).toFixed(2)+'" r="'+(span/90).toFixed(2)+'"><title>Capital atual</title></circle>':"";
-box.innerHTML='<svg class="mp-map" viewBox="'+view.map(function(v){return v.toFixed(2);}).join(" ")+'" role="img" aria-label="Mapa aproximado das fronteiras em '+esc(mpYearLabel(year))+' ao redor de '+esc(c.name)+'">'+paths+marker+'</svg>';
-if(note){
-if(matched){
-var props=matched.properties||{};
-var precision=props.BORDERPRECISION===3?"fronteira determinada por lei internacional":(props.BORDERPRECISION===2?"fronteira moderadamente precisa":"fronteira aproximada");
-var where=match.kind==="point"?"no ponto da capital atual ficava":(match.kind==="name"?"o território com este nome no mapa é":"o território nomeado mais próximo da capital atual neste mapa é");
-note.innerHTML="<b>"+esc(mpYearLabel(year))+":</b> "+where+" <b>"+esc(props.NAME||"território sem nome na fonte")+"</b>"+(props.SUBJECTO&&props.SUBJECTO!==props.NAME?" (sob "+esc(props.SUBJECTO)+")":"")+". "+esc(precision)+"; reconstrução do projeto Historical Basemaps.";
-}else note.innerHTML="<b>"+esc(mpYearLabel(year))+":</b> nenhum território registado no ponto da capital atual nesta reconstrução. O ponto vermelho marca a capital de hoje.";
+if(token!==histToken||!document.body.contains(svg))return;
+loading.hidden=true;
+features=geo.features||[];
+var named=features.filter(function(f){return f.properties&&f.properties.NAME;}).length;
+countEl.textContent=named+" territórios e povos nomeados no mundo inteiro";
+paint();
+if(selectedName){
+var idx=-1;
+features.forEach(function(f,i){if(idx<0&&f.properties&&f.properties.NAME===selectedName)idx=i;});
+if(idx>=0)selectFeature(idx);else{selectedName="";infoDefault();}
 }
 }).catch(function(){
-if(token!==histToken||!document.body.contains(box))return;
-box.innerHTML='<div class="mp-err">Não consegui carregar o mapa de '+esc(mpYearLabel(year))+' agora. A linha do tempo abaixo continua disponível.<br><button type="button" class="btn-glass" id="mp-hist-retry" style="margin-top:.55rem">Tentar de novo</button></div>';
-var retry=$(box,"#mp-hist-retry");if(retry)retry.addEventListener("click",function(){renderHistMap(c);});
+if(token!==histToken||!document.body.contains(svg))return;
+loading.hidden=true;
+info.innerHTML='<div class="mp-ev-info"><h4>Não consegui carregar o mapa '+(year>=9000?'de hoje':'de '+esc(mpYearLabel(year)))+'</h4><p>Pode ser a internet. O mapa anterior continua na tela; tente de novo.</p><button type="button" class="btn-glass" id="mp-ev-retry">Tentar de novo</button></div>';
+var retry=$(info,"#mp-ev-retry");if(retry)retry.addEventListener("click",loadYear);
 });
 }
-function fillTimeline(c,data){
-var box=$(body,"#mp-timeline");if(!box)return;
-if(detailLoading){box.innerHTML='<p class="mp-loading">A buscar a história na Wikipédia PT…</p>';return;}
-if(!data||!data.wiki||!data.sections.length){box.innerHTML='<p class="nt-mut">Sem linha do tempo da Wikipédia PT para este país agora.</p>';return;}
-var start=-1,end=data.sections.length;
-data.sections.forEach(function(s,i){if(start<0&&/^historia$/.test(mpSectionName(s)))start=i;else if(start>=0&&Number(s.level)===2&&i>start&&end===data.sections.length)end=i;});
-if(start<0){box.innerHTML='<p class="nt-mut">A Wikipédia PT não traz uma secção de história separada para este país.</p>';return;}
-var subs=data.sections.slice(start+1,end).filter(function(s){return Number(s.level)===3;}).slice(0,9);
-var targets=subs.length?subs:[data.sections[start]];
-Promise.all(targets.map(function(sec){
-return mpWikiSection(data.wiki.title,sec).then(function(wt){
-var paras=mpCleanWiki(wt);
-return{title:sec.line,text:paras.length?mpSentences(paras[0],430):"",anchor:sec.anchor};
-}).catch(function(){return{title:sec.line,text:"",anchor:sec.anchor};});
-})).then(function(items){
-if(!document.body.contains(box))return;
-items=items.filter(function(x){return x.text;});
-if(!items.length){box.innerHTML='<p class="nt-mut">Não consegui ler as secções de história agora.</p>';return;}
-box.innerHTML='<ol class="mp-timeline">'+items.map(function(x){return '<li><b>'+esc(x.title)+'</b><p>'+esc(x.text)+'</p></li>';}).join("")+'</ol><p class="nt-small">Épocas e resumos das secções de história da <a href="'+esc(data.wiki.url)+'" target="_top">Wikipédia PT</a>.</p>';
+range.addEventListener("input",function(){evStopPlay();setYear(Number(range.value));});
+$(body,"#mp-ev-prev").addEventListener("click",function(){evStopPlay();setYear(histYearIndex-1,true);});
+$(body,"#mp-ev-next").addEventListener("click",function(){evStopPlay();setYear(histYearIndex+1,true);});
+var playBtn=$(body,"#mp-ev-play");
+playBtn.addEventListener("click",function(){
+if(evPlayTimer){evStopPlay();return;}
+if(histYearIndex>=MP_HIST_YEARS.length-1)setYear(0,true);
+playBtn.textContent="⏸ Parar";
+evPlayTimer=setInterval(function(){
+if(!document.body.contains(svg)){evStopPlay();return;}
+if(histYearIndex>=MP_HIST_YEARS.length-1){evStopPlay();return;}
+setYear(histYearIndex+1,true);
+if(histYearIndex>=MP_HIST_YEARS.length-1)evStopPlay();
+},1600);
 });
+$(body,"#mp-ev-zin").addEventListener("click",function(){zoomAt(500,260,1.55);});
+$(body,"#mp-ev-zout").addEventListener("click",function(){zoomAt(500,260,1/1.55);});
+$(body,"#mp-ev-zreset").addEventListener("click",function(){view={k:1,x:0,y:0};applyView();});
+var pointers={},pinchDist=0,tapStart=null;
+function toUnits(e){var r=svg.getBoundingClientRect();return[(e.clientX-r.left)*1000/r.width,(e.clientY-r.top)*520/r.height];}
+svg.addEventListener("pointerdown",function(e){
+pointers[e.pointerId]=[e.clientX,e.clientY];
+try{svg.setPointerCapture(e.pointerId);}catch(err){}
+if(Object.keys(pointers).length===1)tapStart={x:e.clientX,y:e.clientY,t:Date.now(),moved:false};
+if(Object.keys(pointers).length===2){
+var pts=Object.keys(pointers).map(function(id){return pointers[id];});
+pinchDist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+if(tapStart)tapStart.moved=true;
 }
-function fillOldMaps(c){
-var box=$(body,"#mp-oldmaps");if(!box)return;
-function paint(items){
-if(!document.body.contains(box))return;
-if(!items.length){box.innerHTML='<p class="nt-mut">Não encontrei mapa antigo em domínio público no Wikimedia Commons para este país. O deslizador de fronteiras acima e a linha do tempo abaixo continuam disponíveis.</p>';return;}
-var year=MP_HIST_YEARS[histYearIndex][0];
-var nearest=items.slice().sort(function(a,b){return Math.abs(a.year-year)-Math.abs(b.year-year);})[0];
-box.innerHTML='<div class="mp-oldgrid">'+items.map(function(m){
-return '<figure class="mp-old'+(m===nearest?" near":"")+'"><a href="'+esc(m.url)+'" target="_top"><img src="'+esc(m.thumb)+'" alt="Mapa antigo: '+esc(m.title)+'" loading="lazy"></a><figcaption><b>'+esc(m.year)+(m===nearest?" · mais perto de "+esc(mpYearLabel(year)):"")+'</b>'+esc(m.title)+'<br>'+esc(m.license)+(m.artist?" · "+esc(m.artist):"")+'<br><a href="'+esc(m.url)+'" target="_top">Ver no Wikimedia Commons</a></figcaption></figure>';
-}).join("")+'</div>';
-}
-if(sectionCache.oldMaps){paint(sectionCache.oldMaps);return;}
-mpLoadOldMaps(c).then(function(items){sectionCache.oldMaps=items;paint(items);}).catch(function(){
-if(document.body.contains(box))box.innerHTML='<p class="nt-mut">Não consegui procurar mapas antigos livres agora. Tente abrir esta aba de novo quando tiver internet.</p>';
 });
+svg.addEventListener("pointermove",function(e){
+if(!pointers[e.pointerId])return;
+var prev=pointers[e.pointerId];
+pointers[e.pointerId]=[e.clientX,e.clientY];
+var ids=Object.keys(pointers);
+if(ids.length===1){
+var r=svg.getBoundingClientRect();
+var dx=(e.clientX-prev[0])*1000/r.width,dy=(e.clientY-prev[1])*520/r.height;
+if(tapStart&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>7)tapStart.moved=true;
+if(view.k>1&&(dx||dy)){view.x+=dx;view.y+=dy;applyView();markInteracted();}
+}else if(ids.length===2){
+var pts=ids.map(function(id){return pointers[id];});
+var dist=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+if(pinchDist>0&&dist>0){
+var mid=toUnits({clientX:(pts[0][0]+pts[1][0])/2,clientY:(pts[0][1]+pts[1][1])/2});
+zoomAt(mid[0],mid[1],dist/pinchDist);
+}
+pinchDist=dist;
+}
+});
+function endPointer(e){
+var wasTap=tapStart&&!tapStart.moved&&Date.now()-tapStart.t<700&&Object.keys(pointers).length===1;
+delete pointers[e.pointerId];
+if(Object.keys(pointers).length<2)pinchDist=0;
+if(wasTap){
+var el=document.elementFromPoint(e.clientX,e.clientY);
+var path=el&&el.closest?el.closest("[data-i]"):null;
+if(path&&svg.contains(path))selectFeature(Number(path.getAttribute("data-i")));
+}
+if(Object.keys(pointers).length===0)tapStart=null;
+}
+svg.addEventListener("pointerup",endPointer);
+svg.addEventListener("pointercancel",endPointer);
+svg.addEventListener("wheel",function(e){e.preventDefault();var p=toUnits(e);zoomAt(p[0],p[1],e.deltaY<0?1.18:1/1.18);},{passive:false});
+svg.addEventListener("dblclick",function(e){var p=toUnits(e);zoomAt(p[0],p[1],1.7);});
+infoDefault();
+setYear(histYearIndex,true);
 }
 function renderDetail(){
 var c=currentDetail;if(!c){browse();return;}
 var data=detailData;
-var content=detailTab==="povos"?povosHtml(c,data):(detailTab==="turismo"?turismoHtml(c,data):(detailTab==="evolucao"?evolucaoHtml(c,data):fichaHtml(c,data)));
+var content=detailTab==="povos"?povosHtml(c,data):(detailTab==="turismo"?turismoHtml(c,data):fichaHtml(c,data));
 body.innerHTML=detailHeader(c,data)+content;
 $(body,"#mp-back").addEventListener("click",function(){currentDetail=null;detailData=null;browse();});
 $$(body,"[data-dtab]").forEach(function(b){b.addEventListener("click",function(){detailTab=b.getAttribute("data-dtab");renderDetail();});});
 $$(body,"[data-neighbor]").forEach(function(b){b.addEventListener("click",function(){var n=byId(b.getAttribute("data-neighbor"));if(n)openDetail(n);});});
 if(detailTab==="povos")fillPovos(c,data);
 if(detailTab==="turismo")fillTurismo(c,data);
-if(detailTab==="evolucao"){
-renderHistMap(c);fillOldMaps(c);fillTimeline(c,data);
-var range=$(body,"#mp-year-range"),timer=null;
-function setYear(i){histYearIndex=Math.max(0,Math.min(MP_HIST_YEARS.length-1,i));if(range)range.value=histYearIndex;var label=$(body,"#mp-year-label");if(label)label.textContent=mpYearLabel(MP_HIST_YEARS[histYearIndex][0]);clearTimeout(timer);timer=setTimeout(function(){renderHistMap(c);fillOldMaps(c);},220);}
-if(range)range.addEventListener("input",function(){setYear(Number(range.value));});
-var prev=$(body,"#mp-year-prev"),next=$(body,"#mp-year-next");
-if(prev)prev.addEventListener("click",function(){setYear(histYearIndex-1);});
-if(next)next.addEventListener("click",function(){setYear(histYearIndex+1);});
-}
 ensureCountries();
 }
 function quiz(){
