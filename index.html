@@ -2004,7 +2004,7 @@ button.jm-cc{cursor:pointer}
 .jm-table th{color:var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .jm-table td b{color:var(--ink)}
 /* dentro do APK não faz sentido pedir download/instalação */
-html.ux-no-apk .ux-apk,html.ux-no-apk #ux-install-btn{display:none!important}
+html.ux-no-apk .ux-apk{display:none!important}
 /* Bluetooth 2 celulares */
 .uxbt-top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.7rem}
 .uxbt-titulo{font-weight:800;color:var(--ink);font-size:16px}
@@ -24557,10 +24557,7 @@ html[data-theme="dark"] .ux-apk-steps li>b{color:#9fb8a5}
 var SITE="https://gracilianojean.github.io/utilixs/";
 var SHARE_TEXT="Utilixs 🌱 — 57 ferramentas gratuitas num só lugar, sem cadastro: QR, código de barras, etiquetas para lojas, treino em casa, detector de fake news, truco, dominó, buraco, memória, stop e damas, livrarias e sebos por perto, loterias, arquivos e PDF, CEP, onde assistir, transcrever áudio, Wikipédia, astronomia, receitas, clima pelo INMET, futebol ao vivo, rádio, cursos gratuitos com certificado e mais.";
 try{localStorage.removeItem("utilixs:recentes");}catch(e){}
-/* ---------- Instalar / compartilhar ---------- */
-var deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();deferredPrompt=ev;});
-window.addEventListener("appinstalled",function(){deferredPrompt=null;paintInstall(true);});
+/* ---------- Compartilhar ---------- */
 function showModal(html){
   var bg=document.createElement("div");
   bg.className="ux-modal-bg";
@@ -24571,24 +24568,6 @@ function showModal(html){
   var closers=bg.querySelectorAll("[data-close]");
   for(var i=0;i<closers.length;i++)closers[i].addEventListener("click",close);
   return bg;
-}
-function installApp(){
-  if(deferredPrompt){
-    var showInstallPrompt=deferredPrompt.prompt.bind(deferredPrompt);
-    showInstallPrompt();
-    if(deferredPrompt.userChoice)deferredPrompt.userChoice.then(function(choice){deferredPrompt=null;if(choice&&choice.outcome==="accepted")paintInstall(true);}).catch(function(){});
-    return;
-  }
-  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  var steps=ios
-    ?"<ol><li>Toque no botão <b>Compartilhar</b> do Safari (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b> — o brotinho do Utilixs aparece na sua tela.</li></ol>"
-    :"<ol><li>Toque no menu <b>⋮</b> do navegador (canto superior direito).</li><li>Escolha <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.</li><li>Confirme — o brotinho do Utilixs aparece na sua tela.</li></ol>";
-  showModal("<h2>Instalar o Utilixs</h2><p>Coloque o Utilixs na tela inicial e abra como um aplicativo, em tela cheia:</p>"+steps
-    +'<div class="row"><button type="button" class="btn-primary" data-close>Entendi</button></div>');
-}
-function paintInstall(installed){
-  var b=document.getElementById("ux-install-btn");
-  if(b&&installed)b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>App instalado';
 }
 function shareSite(){
   var data={title:"Utilixs — ferramentas gratuitas",text:SHARE_TEXT,url:SITE};
@@ -24617,14 +24596,13 @@ function renderHomeExtra(){
   if(dentroDoApk)document.documentElement.classList.add("ux-no-apk");
   slot.innerHTML=
     '<div class="ux-acoes">'
-    +'<button type="button" class="ux-acao" id="ux-install-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>Instalar app</button>'
     +'<button type="button" class="ux-acao" id="ux-share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></svg>Compartilhar</button>'
     +"</div>"
     +(dentroDoApk?"":('<section class="ux-apk" aria-label="Baixar o app Android do Utilixs">'
     +'<div class="ux-apk-top">'
     +'<span class="ux-apk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>'
     +'<div class="ux-apk-txt"><h2>Baixar o app (Android)</h2>'
-    +'<p class="ux-apk-meta">O Utilixs como aplicativo de verdade, em tela cheia, com o ícone do brotinho e <b>funcionando offline</b> nas ferramentas locais. Arquivo APK de <b>1,2&nbsp;MB</b>, para <b>Android&nbsp;7 ou mais novo</b> — diferente do botão “Instalar app” acima, que instala pelo navegador. As ferramentas de dados ao vivo (clima, esportes, rádio e moedas) buscam na internet quando tiver conexão.</p></div>'
+    +'<p class="ux-apk-meta">O Utilixs como aplicativo de verdade, em tela cheia, com o ícone do brotinho e <b>funcionando offline</b> nas ferramentas locais. Arquivo APK de <b>1,2&nbsp;MB</b>, para <b>Android&nbsp;7 ou mais novo</b>. As ferramentas de dados ao vivo (clima, esportes, rádio e moedas) buscam na internet quando tiver conexão.</p></div>'
     +'<a class="ux-apk-btn" id="ux-apk-btn" href="https://github.com/gracilianojean/utilixs/releases/latest/download/utilixs.apk" download="utilixs.apk" target="_top" rel="noopener" aria-label="Baixar o app Android do Utilixs, arquivo APK de 1,2 MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>Baixar o app</a>'
     +"</div>"
     +'<ol class="ux-apk-steps">'
@@ -24636,8 +24614,6 @@ function renderHomeExtra(){
     +'<footer class="ux-rodape">Utilixs <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="ux-sprout" style="display:inline-block;vertical-align:-.22em" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-3.5-2.6-5.5-6.5-5.5 0 4 2.3 6 6.5 5.5Z"/><path d="M12 11c0-3.2 2.4-5 6-5 0 3.7-2.1 5.6-6 5Z"/><path d="M5 21h14"/></svg> · 57 ferramentas gratuitas, sem cadastro'
     +'<span id="ux-visitas"></span><br>'
     +'notas, listas e flashcards salvos neste aparelho</footer>';
-  var installBtn=slot.querySelector("#ux-install-btn");
-  if(installBtn)installBtn.addEventListener("click",installApp);
   slot.querySelector("#ux-share-btn").addEventListener("click",shareSite);
   paintVisitas();
 }
@@ -24668,13 +24644,12 @@ if(root&&window.MutationObserver){
 }
 schedule();
 /* A bridge do app pode aparecer depois do primeiro desenho: se ela
-   surgir, some o card de download e o botão de instalar na hora. */
+   surgir, some o card de download na hora. */
 function uxChecarApk(){
   try{
     if(navigator.userAgent.indexOf("UtilixsApp/")!==-1||window.UtilixsAndroid){
       document.documentElement.classList.add("ux-no-apk");
       var card=document.querySelector(".ux-apk");if(card)card.remove();
-      var inst=document.getElementById("ux-install-btn");if(inst)inst.remove();
     }
   }catch(e){}
 }
