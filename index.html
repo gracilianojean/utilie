@@ -5649,6 +5649,7 @@ return fbSortMatches(matches);
    continua valendo se a pessoa voltar para a tela inicial. */
 var FB_DEFAULT_LEAGUES=["bra.1","bra.2","bra.copa_do_brazil","eng.1","esp.1","ita.1","uefa.champions","conmebol.libertadores"];
 var FB_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+var FB_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
 function fbSortMatches(list){
 return list.slice().sort(function(a,b){
 var ra=a.state==="in"?0:a.state==="pre"?1:2,rb=b.state==="in"?0:b.state==="pre"?1:2;
@@ -5676,6 +5677,27 @@ else f.push({league:m.league,id:String(m.id),home:m.home.name,away:m.away.name,d
 fbLsSet("utilixs:futebol-seguindo",f);
 fbWatchKick();
 return !exists;
+}
+/* Partidas fixadas: ficam no topo da lista, guardadas neste aparelho.
+   Saem sozinhas um dia e meio depois do jogo. */
+function fbPinned(){
+var f=fbLsGet("utilixs:futebol-fixados",[]);
+if(!Array.isArray(f))return [];
+var limite=Date.now()-36*3600*1000;
+return f.filter(function(x){return x&&x.league&&x.id&&(!x.date||new Date(x.date).getTime()>limite);});
+}
+function fbIsPinned(m){return fbPinned().some(function(x){return x.league===m.league&&String(x.id)===String(m.id);});}
+function fbTogglePin(m){
+var f=fbPinned();
+var exists=f.some(function(x){return x.league===m.league&&String(x.id)===String(m.id);});
+if(exists)f=f.filter(function(x){return !(x.league===m.league&&String(x.id)===String(m.id));});
+else f.push({league:m.league,id:String(m.id),home:m.home.name,away:m.away.name,date:m.date,leagueLabel:m.leagueLabel||m.league});
+fbLsSet("utilixs:futebol-fixados",f);
+return !exists;
+}
+function fbUnpin(league,id){
+var f=fbPinned().filter(function(x){return !(x.league===league&&String(x.id)===String(id));});
+fbLsSet("utilixs:futebol-fixados",f);
 }
 function fbPerm(){return ("Notification" in window)?Notification.permission:"unsupported";}
 function fbAskPerm(){
@@ -5883,9 +5905,11 @@ return '<span class="sp-team '+cls+'">'+logoHtml(t.logo,t.name)+
 function matchHtml(m){
 var vitoria=norm(m.home.name)==="vitoria"||norm(m.away.name)==="vitoria";
 var following=fbIsFollowing(m);
-return '<div class="sp-match-wrap"><button type="button" class="sp-match '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+(vitoria?" vitoria":"")+'" data-match="'+esc(m.league)+":"+esc(m.id)+'" aria-label="Detalhes de '+esc(m.home.name)+" × "+esc(m.away.name)+'">'+
+var pinned=fbIsPinned(m);
+return '<div class="sp-match-wrap'+(pinned?" fixada":"")+'"><button type="button" class="sp-match '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+(vitoria?" vitoria":"")+'" data-match="'+esc(m.league)+":"+esc(m.id)+'" aria-label="Detalhes de '+esc(m.home.name)+" × "+esc(m.away.name)+'">'+
 '<span class="sp-match-status">'+statusChip(m)+(m.state==="pre"?'<span class="sp-match-sub">Brasília</span>':m.state==="post"?'<span class="sp-match-sub">'+fbTime(m.date)+'</span>':"")+'</span>'+
 '<span class="sp-teams">'+teamRow(m.home,m)+teamRow(m.away,m)+'</span></button>'+
+'<button type="button" class="sp-pin" data-pin="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+(pinned?"Desafixar ":"Fixar no topo: ")+esc(m.home.name)+" × "+esc(m.away.name)+'" title="'+(pinned?"Desafixar partida":"Fixar partida no topo")+'">'+FB_PIN+'</button>'+
 '<button type="button" class="sp-bell" data-bell="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+following+'" aria-label="'+(following?"Parar de seguir ":"Seguir e receber resultado de ")+esc(m.home.name)+" × "+esc(m.away.name)+'">'+FB_BELL+'</button></div>';
 }
 function leagueSection(code){
@@ -5912,6 +5936,26 @@ if(!found&&(norm(m.home.name)==="vitoria"||norm(m.away.name)==="vitoria"))found=
 });});
 if(!found)return "";
 return '<section class="sp-vitoria"><p class="sp-vitoria-lab">Vitória em destaque · '+esc(found.leagueLabel)+'</p>'+matchHtml(found)+'</section>';
+}
+function pinnedHtml(){
+var pins=fbPinned();
+if(!pins.length)return "";
+var hoje=[],outros=[];
+pins.forEach(function(p){
+var m=(dataByLeague[p.league]||[]).filter(function(x){return String(x.id)===String(p.id);})[0];
+if(m)hoje.push(m);
+else if(stateByLeague[p.league]!=="loading")outros.push(p);
+});
+if(!hoje.length&&!outros.length)return "";
+var inner=fbSortMatches(hoje).map(function(m){
+return '<p class="sp-fixada-liga">'+esc(m.leagueLabel||m.league)+'</p>'+matchHtml(m);
+}).join("");
+var outrosHtml=outros.map(function(p){
+var quando=p.date?dayLabelOf(fbDayOf(p.date))+" · "+fbTime(p.date):"";
+return '<div class="sp-match-wrap fixada"><div class="sp-match sp-fixada-outro"><span class="sp-fixada-txt"><b>'+esc(p.home)+" × "+esc(p.away)+'</b><span>'+esc(p.leagueLabel||p.league)+(quando?" · "+esc(quando):"")+'</span></span></div>'+
+'<button type="button" class="sp-pin" data-unpin="'+esc(p.league)+":"+esc(p.id)+'" aria-pressed="true" aria-label="Desafixar '+esc(p.home)+" × "+esc(p.away)+'" title="Desafixar partida">'+FB_PIN+'</button></div>';
+}).join("");
+return '<section class="sp-fixadas" aria-label="Partidas fixadas"><p class="sp-fixadas-lab">'+FB_PIN+'Partidas fixadas</p>'+inner+outrosHtml+'</section>';
 }
 function notifyHtml(){
 var perm=fbPerm(),all=fbNotifyAll(),following=fbFollowed().length;
@@ -5970,11 +6014,11 @@ return '<span class="sp-league-chip"><button type="button" class="chip" data-lea
 '<button type="button" class="sp-star" data-fav="'+l.code+'" aria-pressed="'+(favorites.indexOf(l.code)>=0)+'" aria-label="Fixar no topo: '+esc(l.label)+'">'+(favorites.indexOf(l.code)>=0?"★":"☆")+'</button></span>';
 }).join("")+'</div>';
 }).join("")+'</div>':"")+
-vitoriaHtml()+progressHtml+emptyHtml+
+pinnedHtml()+vitoriaHtml()+progressHtml+emptyHtml+
 '<div id="nt-fbleagues">'+shown.map(leagueSection).join("")+'</div>'+
 (liveOnly&&liveCount===0&&ordered().every(function(c){return stateByLeague[c]!=="loading";})?'<p class="sp-empty sp-card">Nenhum jogo ao vivo agora nas ligas selecionadas.</p>':"")+
 (search&&ordered().every(function(c){return stateByLeague[c]!=="loading";})&&!ordered().some(function(c){return (dataByLeague[c]||[]).some(function(m){return norm(m.home.name).indexOf(norm(search))>=0||norm(m.away.name).indexOf(norm(search))>=0;});})?'<p class="sp-empty sp-card">Nenhum time com “'+esc(search)+'” joga nesta data nas ligas selecionadas. Experimente outra data ou ligue mais ligas no botão Ligas.</p>':"")+
-'<p class="sp-hint sp-foot">Competições na ordem dos próximos jogos: ao vivo primeiro, depois pelo horário de início; favoritas no topo e competição sem jogo no dia fica fora da lista. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
+'<p class="sp-hint sp-foot">Competições na ordem dos próximos jogos: ao vivo primeiro, depois pelo horário de início; favoritas no topo e competição sem jogo no dia fica fora da lista. Toque no alfinete de um jogo para fixar a partida importante no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
 bindSoccer(body);
 }
 function bindSoccer(body){
@@ -6031,6 +6075,20 @@ else notifyMsg="Permissão não concedida. Toque em Receber resultados e aceite 
 renderSoccer();
 });
 });
+$$(body,"[data-pin]").forEach(function(b){b.addEventListener("click",function(){
+var parts=b.getAttribute("data-pin").split(":");
+var code=parts.slice(0,-1).join(":"),id=parts[parts.length-1];
+var m=(dataByLeague[code]||[]).filter(function(x){return String(x.id)===id;})[0];
+if(!m)return;
+fbTogglePin(m);
+renderSoccer();
+});});
+$$(body,"[data-unpin]").forEach(function(b){b.addEventListener("click",function(){
+var parts=b.getAttribute("data-unpin").split(":");
+var code=parts.slice(0,-1).join(":"),id=parts[parts.length-1];
+fbUnpin(code,id);
+renderSoccer();
+});});
 $$(body,"[data-bell]").forEach(function(b){b.addEventListener("click",function(){
 var parts=b.getAttribute("data-bell").split(":");
 var code=parts.slice(0,-1).join(":"),id=parts[parts.length-1];
@@ -6094,9 +6152,14 @@ gen++;var g=gen;
 view={kind:"list"};
 if(!preserve)dataByLeague={};
 stateByLeague={};
-ordered().forEach(function(c){stateByLeague[c]="loading";});
+var queue=ordered().slice();
+fbPinned().forEach(function(p){
+if(p.date&&fbDayOf(p.date)!==day)return;
+if(fbByCode[p.league]&&queue.indexOf(p.league)<0)queue.push(p.league);
+});
+queue.forEach(function(c){stateByLeague[c]="loading";});
 if(sport==="futebol")renderSoccer();
-var queue=ordered().slice(),running=0;
+var running=0;
 function next(){
 while(running<8&&queue.length){
 running++;
@@ -29118,6 +29181,23 @@ window.__UX_TRADUTOR=function(root){
 .sp-bell{width:40px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--card-border);color:var(--dim);cursor:pointer}
 .sp-bell svg{width:18px;height:18px}
 .sp-bell[aria-pressed="true"]{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
+/* Partidas fixadas no futebol: alfinete ao lado do sino e seção no topo */
+.sp-pin{width:40px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--card-border);color:var(--dim);cursor:pointer}
+.sp-pin svg{width:18px;height:18px}
+.sp-pin[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sp-pin:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sp-match-wrap.fixada .sp-match{border:2px solid var(--accent);background:linear-gradient(140deg,var(--panel),var(--soft))}
+.sp-fixadas{border:2px solid var(--accent);background:linear-gradient(150deg,var(--soft),var(--panel));border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.sp-fixadas-lab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.sp-fixadas-lab svg{width:15px;height:15px}
+.sp-fixada-liga{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:8px 2px 4px}
+.sp-fixada-liga:first-of-type{margin-top:0}
+.sp-fixadas .sp-match-wrap{margin-bottom:6px}
+.sp-fixadas .sp-match-wrap:last-child{margin-bottom:0}
+.sp-fixada-outro{cursor:default;align-items:center}
+.sp-fixada-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sp-fixada-txt b{font-size:14px;color:var(--ink)}
+.sp-fixada-txt span{font-size:12px;color:var(--dim)}
 .sp-vitoria{border:2px solid var(--accent);background:linear-gradient(150deg,var(--soft),var(--panel));border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:var(--card-shadow)}
 .sp-vitoria-lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 .sp-vitoria .sp-match-wrap{margin-bottom:0}
@@ -53459,6 +53539,11 @@ html[data-theme="batida"] [class*="bg-[rgba(16,38,28"]{background-color:rgba(0,0
 @media(hover:hover){#ux-ferramentas-cats .ux-cat:not(.on):hover{color:var(--ink);border-color:var(--dim)}}
 @media(max-width:420px){#ux-ferramentas-cats{gap:5px}#ux-ferramentas-cats .ux-cat{font-size:11px;padding:4px 9px;min-height:25px}}
 @media(prefers-reduced-motion:reduce){#ux-ferramentas-cats .ux-cat{transition:none}}
+/* Natal: fundo verde-escuro pede chip creme com texto escuro;
+   o ativo vai no vermelho do modo, com texto creme. */
+html[data-theme="natal"] #ux-ferramentas-cats .ux-cat{color:#17301f;background:#f6ecd4;border-color:#d9c69a}
+html[data-theme="natal"] #ux-ferramentas-cats .ux-cat.on{background:#b3232a;border-color:#8c1d22;color:#f6ecd4}
+@media(hover:hover){html[data-theme="natal"] #ux-ferramentas-cats .ux-cat:not(.on):hover{color:#17301f;background:#efe3c8;border-color:#c9a84c}}
 </style>
 </body>
 
