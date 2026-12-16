@@ -2165,7 +2165,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");}
 function $(root,sel){return root.querySelector(sel);}
 function $$(root,sel){return Array.prototype.slice.call(root.querySelectorAll(sel));}
-function head(id,title,sub){return '<div class="nt-head"><div class="nt-head-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[id].map(function(d){return '<path d="'+d+'"/>';}).join("")+'</svg></div><div><h2>'+esc(title)+'</h2><p>'+esc(sub)+'</p></div></div>';}
+function head(id,title,sub){return '<div class="nt-head"><div class="nt-head-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[id].map(function(d){return '<path d="'+d+'"/>';}).join("")+'</svg></div><div><h2>'+esc(title)+'</h2>'+(sub?'<p>'+esc(sub)+'</p>':"")+'</div></div>';}
 function copyText(txt,btn){function done(){if(btn){var o=btn.textContent;btn.textContent="Copiado ✓";setTimeout(function(){btn.textContent=o;},1800);}}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){fallback();});}else fallback();
 function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){}ta.remove();}}
@@ -5648,6 +5648,13 @@ return fbSortMatches(matches);
    plano na aba) ou instalado. O vigia roda fora da ferramenta, então
    continua valendo se a pessoa voltar para a tela inicial. */
 var FB_DEFAULT_LEAGUES=["bra.1","bra.2","bra.copa_do_brazil","eng.1","esp.1","ita.1","uefa.champions","conmebol.libertadores"];
+/* Principais ligas, na ordem de importância: têm destaque e vêm primeiro
+   na lista de jogos (e carregam primeiro); depois, as outras competições. */
+var FB_MAIN_LEAGUES=["fifa.world","bra.1","conmebol.libertadores","bra.copa_do_brazil","uefa.champions","eng.1","esp.1","ita.1","ger.1","fra.1","conmebol.sudamericana","bra.2","conmebol.america","uefa.euro","fifa.worldq.conmebol","fifa.cwc","uefa.europa","por.1","ned.1","arg.1","usa.1","mex.1","bra.camp.paulista","bra.camp.carioca","bra.camp.gaucho","bra.camp.mineiro","fifa.wwc","uefa.wchampions"];
+var fbIndex={};FB_LEAGUES.forEach(function(l,i){fbIndex[l.code]=i;});
+var fbMainRank={};FB_MAIN_LEAGUES.forEach(function(c,i){fbMainRank[c]=i;});
+function fbIsMain(code){return fbMainRank[code]!=null;}
+function fbRank(code){return fbIsMain(code)?fbMainRank[code]:1000+(fbIndex[code]||0);}
 var FB_BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
 var FB_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg>';
 function fbSortMatches(list){
@@ -5812,7 +5819,7 @@ var teamDay={},teamSearch="",teamTab="jogos";
 var f1State={status:"idle",data:null,tab:"pilotos"};
 var tenisState={status:"idle",tour:"atp",data:null,tab:"jogos",ranking:null,rankStatus:"idle"};
 var ufcState={status:"idle",data:null};
-root.innerHTML=head("futebol","Esportes ao vivo","Futebol de "+FB_LEAGUES.length+" competições do mundo todo, masculino e feminino, mais vôlei, Fórmula 1, basquete, tênis, UFC, NFL, beisebol e hóquei — placares e tabelas da ESPN, horários de Brasília.")+
+root.innerHTML=head("futebol","Esportes ao vivo","")+
 '<div id="nt-sp"></div>';
 var box=$(root,"#nt-sp");
 function svgIcon(paths,cls){return '<svg class="'+(cls||"sp-ic")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';}
@@ -5867,9 +5874,11 @@ else renderTeamSport(sport);
 
 /* ================= FUTEBOL ================= */
 function ordered(){
-var favs=favorites.filter(function(c){return selected.indexOf(c)>=0;});
-var main=FB_DEFAULT_LEAGUES.filter(function(c){return selected.indexOf(c)>=0&&favs.indexOf(c)<0;});
-var rest=selected.filter(function(c){return favs.indexOf(c)<0&&main.indexOf(c)<0;});
+var favs=favorites.filter(function(c){return selected.indexOf(c)>=0;})
+.sort(function(a,b){return fbRank(a)-fbRank(b);});
+var main=FB_MAIN_LEAGUES.filter(function(c){return selected.indexOf(c)>=0&&favs.indexOf(c)<0;});
+var rest=selected.filter(function(c){return favs.indexOf(c)<0&&main.indexOf(c)<0;})
+.sort(function(a,b){return fbIndex[a]-fbIndex[b];});
 return favs.concat(main).concat(rest);
 }
 function leagueMatches(code){
@@ -5880,18 +5889,22 @@ return true;
 }));
 }
 function displayOrdered(){
-/* favoritas no topo; depois, competições na ordem do próximo jogo
-   (ao vivo primeiro, depois pelo horário de início). Sem jogo, fora. */
+/* Destaque às principais ligas: favoritas (estrela) no topo, depois as
+   principais na ordem de importância, e só então as outras competições
+   pelos próximos jogos (ao vivo primeiro, depois horário de início).
+   Sem jogo no dia (ou fora da busca), a competição fica fora da lista. */
 var first={};
 var codes=ordered().filter(function(c){var ms=leagueMatches(c);if(ms.length)first[c]=ms[0];return ms.length;});
+function tier(c){return favorites.indexOf(c)>=0?0:fbIsMain(c)?1:2;}
 return codes.sort(function(a,b){
-var fa=favorites.indexOf(a)>=0?0:1,fb=favorites.indexOf(b)>=0?0:1;
-if(fa!==fb)return fa-fb;
+var ta=tier(a),tb=tier(b);
+if(ta!==tb)return ta-tb;
+if(ta<2)return fbRank(a)-fbRank(b);
 var ma=first[a],mb=first[b];
 var ra=ma.state==="in"?0:ma.state==="pre"?1:2,rb=mb.state==="in"?0:mb.state==="pre"?1:2;
 if(ra!==rb)return ra-rb;
 if(ma.date!==mb.date)return ma.date<mb.date?-1:1;
-return 0;
+return fbIndex[a]-fbIndex[b];
 });
 }
 function teamRow(t,m){
@@ -5924,10 +5937,23 @@ matches=fbSortMatches(matches);
 if(!matches.length)return "";
 var inner=matches.map(matchHtml).join("");
 var liveN=(dataByLeague[code]||[]).filter(function(m){return m.state==="in";}).length;
-return '<section class="sp-card sp-league"><div class="sp-league-head"><h3>'+(favorites.indexOf(code)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</h3>'+
+return '<section class="sp-card sp-league'+(fbIsMain(code)?" sp-league-main":"")+'"><div class="sp-league-head"><h3>'+(favorites.indexOf(code)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</h3>'+
 (liveN?'<span class="sp-live-count"><span class="fb-dot"></span>'+liveN+' ao vivo</span>':"")+
 (dataByLeague[code]&&dataByLeague[code].length?'<span class="sp-count">'+dataByLeague[code].length+(dataByLeague[code].length===1?" jogo":" jogos")+'</span>':"")+
 '<button type="button" class="sp-table-btn" data-table="'+esc(code)+'">Tabela</button></div>'+inner+'</section>';
+}
+function leaguesHtml(shown){
+/* Rótulos separando o destaque (favoritas + principais) das outras
+   competições — só quando os dois blocos têm jogos no dia. */
+var top=shown.filter(function(c){return favorites.indexOf(c)>=0||fbIsMain(c);});
+var rest=shown.filter(function(c){return top.indexOf(c)<0;});
+if(!top.length||!rest.length)return shown.map(leagueSection).join("");
+return '<p class="sp-group-label">Principais ligas</p>'+top.map(leagueSection).join("")+
+'<p class="sp-group-label">Outras competições</p>'+rest.map(leagueSection).join("");
+}
+function leagueChip(l){
+return '<span class="sp-league-chip"><button type="button" class="chip" data-league="'+l.code+'" aria-pressed="'+(selected.indexOf(l.code)>=0)+'">'+esc(l.label)+'</button>'+
+'<button type="button" class="sp-star" data-fav="'+l.code+'" aria-pressed="'+(favorites.indexOf(l.code)>=0)+'" aria-label="Fixar no topo: '+esc(l.label)+'">'+(favorites.indexOf(l.code)>=0?"★":"☆")+'</button></span>';
 }
 function vitoriaHtml(){
 var found=null;
@@ -5982,13 +6008,15 @@ var groups=["Brasil","Américas","Europa","Copas","Seleções","Ásia e Oceania"
 var loadingN=selected.filter(function(c){return stateByLeague[c]==="loading";}).length;
 var errorN=selected.filter(function(c){return stateByLeague[c]==="error"&&!(dataByLeague[c]||[]).length;}).length;
 var shown=displayOrdered();
-var progressHtml=(loadingN?loadingHtml("Buscando jogos em "+selected.length+" competições… "+(selected.length-loadingN)+" prontas, os jogos aparecem na ordem dos próximos."):"")+
+var panelGroups=[{name:"Principais ligas",leagues:FB_MAIN_LEAGUES.map(function(c){return fbByCode[c];})
+.filter(function(l){return l&&norm(l.label).indexOf(norm(leagueSearch))>=0;})}]
+.concat(groups.map(function(g){return{name:g,leagues:FB_LEAGUES
+.filter(function(l){return l.group===g&&norm(l.label).indexOf(norm(leagueSearch))>=0;})
+.sort(function(a,b){return fbRank(a.code)-fbRank(b.code);})};}));
+var progressHtml=(loadingN?loadingHtml("Buscando jogos em "+selected.length+" competições… "+(selected.length-loadingN)+" prontas — as principais ligas aparecem primeiro."):"")+
 (!loadingN&&errorN?errHtml(errorN+(errorN===1?" competição não respondeu":" competições não responderam")+" agora; as outras estão na lista.",'id="nt-fbretryall"'):"");
 var emptyHtml=(!loadingN&&!total&&!search&&!liveOnly?'<p class="sp-empty sp-card">Sem jogos nesta data nas competições selecionadas. Experimente outro dia nas setas acima — competição sem jogo não aparece na lista.</p>':"");
 var body=shell(
-'<div class="sp-hero"><div><p class="sp-hero-lab">Futebol · '+esc(dayLabelOf(day))+'</p>'+
-'<p class="sp-hero-big">'+(liveCount?liveCount+(liveCount===1?" jogo ao vivo agora":" jogos ao vivo agora"):total?total+(total===1?" jogo nas ligas escolhidas":" jogos nas ligas escolhidas"):"Placares e tabelas")+'</p>'+
-'<p class="sp-hero-sub">'+FB_LEAGUES.length+' competições de todos os continentes · toque num jogo para gols, estatísticas e escalações</p></div></div>'+
 '<div class="sp-controls"><div class="sp-date" role="group" aria-label="Escolher data">'+
 '<button type="button" class="chip" data-day="-1" aria-label="Dia anterior">←</button>'+
 '<button type="button" class="chip" data-setday="'+fbShift(fbToday(),-1)+'" aria-pressed="'+(day===fbShift(fbToday(),-1))+'">Ontem</button>'+
@@ -6003,22 +6031,18 @@ var body=shell(
 '<button type="button" class="btn-glass sp-refresh" id="nt-fbrefresh">Atualizar</button></div></div>'+
 (showNotify?notifyHtml():"")+
 (showPanel?'<div class="sp-card sp-panel"><input type="search" class="sp-input" id="nt-fbleaguesearch" style="width:100%" placeholder="Buscar liga, país ou competição…" aria-label="Buscar liga" value="'+esc(leagueSearch)+'">'+
- '<p class="sp-hint">São todas as '+FB_LEAGUES.length+' competições que a ESPN entrega, masculino e feminino de todos os continentes. O Brasileirão feminino e a Libertadores feminina não estão na fonte, por isso não aparecem. Toque numa competição para mostrar ou esconder; a estrela fixa no topo. Competição sem jogo no dia não aparece na lista.</p>'+
+ '<p class="sp-hint">São todas as '+FB_LEAGUES.length+' competições que a ESPN entrega, masculino e feminino de todos os continentes. Na lista de jogos, as principais ligas têm destaque e vêm primeiro; depois, as outras competições. O Brasileirão feminino e a Libertadores feminina não estão na fonte, por isso não aparecem. Toque numa competição para mostrar ou esconder; a estrela fixa no topo. Competição sem jogo no dia não aparece na lista.</p>'+
 '<div class="sp-bar"><button type="button" class="chip" id="nt-fball" aria-pressed="'+(selected.length===FB_LEAGUES.length)+'">Mostrar todas ('+FB_LEAGUES.length+')</button>'+
 '<button type="button" class="chip" id="nt-fbmain">Só as principais</button></div>'+
-groups.map(function(g){
-var leagues=FB_LEAGUES.filter(function(l){return l.group===g&&norm(l.label).indexOf(norm(leagueSearch))>=0;});
-if(!leagues.length)return "";
-return '<p class="sp-group-label">'+g+' · '+leagues.length+'</p><div class="sp-leagues">'+leagues.map(function(l){
-return '<span class="sp-league-chip"><button type="button" class="chip" data-league="'+l.code+'" aria-pressed="'+(selected.indexOf(l.code)>=0)+'">'+esc(l.label)+'</button>'+
-'<button type="button" class="sp-star" data-fav="'+l.code+'" aria-pressed="'+(favorites.indexOf(l.code)>=0)+'" aria-label="Fixar no topo: '+esc(l.label)+'">'+(favorites.indexOf(l.code)>=0?"★":"☆")+'</button></span>';
-}).join("")+'</div>';
+panelGroups.map(function(g){
+if(!g.leagues.length)return "";
+return '<p class="sp-group-label">'+g.name+' · '+g.leagues.length+'</p><div class="sp-leagues">'+g.leagues.map(leagueChip).join("")+'</div>';
 }).join("")+'</div>':"")+
 pinnedHtml()+vitoriaHtml()+progressHtml+emptyHtml+
-'<div id="nt-fbleagues">'+shown.map(leagueSection).join("")+'</div>'+
+'<div id="nt-fbleagues">'+leaguesHtml(shown)+'</div>'+
 (liveOnly&&liveCount===0&&ordered().every(function(c){return stateByLeague[c]!=="loading";})?'<p class="sp-empty sp-card">Nenhum jogo ao vivo agora nas ligas selecionadas.</p>':"")+
 (search&&ordered().every(function(c){return stateByLeague[c]!=="loading";})&&!ordered().some(function(c){return (dataByLeague[c]||[]).some(function(m){return norm(m.home.name).indexOf(norm(search))>=0||norm(m.away.name).indexOf(norm(search))>=0;});})?'<p class="sp-empty sp-card">Nenhum time com “'+esc(search)+'” joga nesta data nas ligas selecionadas. Experimente outra data ou ligue mais ligas no botão Ligas.</p>':"")+
-'<p class="sp-hint sp-foot">Competições na ordem dos próximos jogos: ao vivo primeiro, depois pelo horário de início; favoritas no topo e competição sem jogo no dia fica fora da lista. Toque no alfinete de um jogo para fixar a partida importante no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
+'<p class="sp-hint sp-foot">As principais ligas vêm primeiro, em destaque e na ordem de importância; depois as outras competições, pelos próximos jogos (ao vivo primeiro). Favoritas com estrela ficam no topo e competição sem jogo no dia fica fora da lista. Toque no alfinete de um jogo para fixar a partida importante no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
 bindSoccer(body);
 }
 function bindSoccer(body){
@@ -6053,7 +6077,7 @@ fbLsSet("utilixs:futebol-ligas",selected);fbWatchKick();loadAll();
 });
 var mainBtn=$(body,"#nt-fbmain");
 if(mainBtn)mainBtn.addEventListener("click",function(){
-selected=FB_DEFAULT_LEAGUES.slice();
+selected=FB_MAIN_LEAGUES.slice();
 favorites.forEach(function(c){if(selected.indexOf(c)<0)selected.push(c);});
 fbLsSet("utilixs:futebol-ligas",selected);fbWatchKick();loadAll();
 });
@@ -29123,13 +29147,13 @@ window.__UX_TRADUTOR=function(root){
 <style id="utilixs-esportes">
 /* ===== Esportes ao vivo: layout novo, só variáveis de tema ===== */
 .sp-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.sp-nav-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:.45rem .85rem;border-radius:999px;border:1px solid var(--card-border);background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:var(--card-shadow)}
+.sp-nav-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:.35rem .75rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--card-border) 75%,transparent);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
 .sp-nav-btn .sp-ic{width:18px;height:18px;color:var(--accent)}
 .sp-nav-btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--strong-2),var(--strong));color:var(--on-strong);border-color:var(--strong)}
 .sp-nav-btn[aria-pressed="true"] .sp-ic{color:var(--on-strong)}
-.sp-hero{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--on-strong) 5%,transparent) 0 44px,transparent 44px 88px),linear-gradient(150deg,var(--strong-2),var(--strong) 62%);color:var(--on-strong);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--btn-shadow)}
-.sp-hero-lab{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--on-strong-dim)}
-.sp-hero-big{font-size:21px;font-weight:800;line-height:1.2;margin-top:4px}
+.sp-hero{background:linear-gradient(150deg,var(--strong-2),var(--strong) 62%);color:var(--on-strong);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.sp-hero-lab{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--on-strong-dim)}
+.sp-hero-big{font-size:18px;font-weight:700;line-height:1.2;margin-top:4px}
 .sp-hero-sub{font-size:12.5px;color:var(--on-strong-dim);margin-top:5px;line-height:1.45}
 .sp-controls{margin-bottom:12px}
 .sp-date,.sp-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -29138,14 +29162,17 @@ window.__UX_TRADUTOR=function(root){
 .sp-search{flex:1 1 150px;min-width:0}
 .sp-date-input{flex:0 1 auto}
 .sp-refresh{min-height:38px;padding:.35rem .9rem}
-.sp-card{background:var(--panel);border:1px solid var(--card-border);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--card-shadow);color:var(--ink)}
-.sp-league{padding:10px 12px 12px}
-.sp-league-head{display:flex;align-items:center;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
-.sp-league-head h3{font-size:15.5px;font-weight:800;color:var(--ink);flex:1;min-width:0}
+.sp-card{background:var(--panel);border:1px solid color-mix(in srgb,var(--card-border) 75%,transparent);border-radius:14px;padding:12px;margin-bottom:8px;color:var(--ink)}
+.sp-league{padding:8px 10px 10px}
+/* Principais ligas primeiro, com destaque discreto: só a borda levemente na cor do modo */
+.sp-league-main{border-color:color-mix(in srgb,var(--accent) 35%,var(--card-border))}
+.sp-league-main .sp-league-head h3{font-size:15.5px}
+.sp-league-head{display:flex;align-items:center;gap:8px;margin:0 0 6px;flex-wrap:wrap}
+.sp-league-head h3{font-size:15px;font-weight:700;color:var(--ink);flex:1;min-width:0}
 .sp-star-on{color:var(--star)}
-.sp-count{font-size:11px;font-weight:700;background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sp-count{font-size:11.5px;font-weight:600;color:var(--dim);white-space:nowrap}
 .sp-live-count{display:inline-flex;align-items:center;font-size:11px;font-weight:800;background:var(--live);color:#fff;border-radius:999px;padding:2px 8px;white-space:nowrap}
-.sp-table-btn{font-size:12.5px;font-weight:700;color:var(--accent);background:var(--soft);border:1px solid var(--card-border);border-radius:999px;padding:5px 12px;cursor:pointer}
+.sp-table-btn{font-size:12.5px;font-weight:600;color:var(--accent);background:none;border:none;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .sp-empty{font-size:13px;color:var(--dim);background:var(--soft);border:1px dashed var(--card-border);border-radius:14px;padding:10px 12px;line-height:1.45}
 .sp-loading{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dim);padding:8px 2px}
 .sp-spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--soft-2);border-top-color:var(--accent);animation:sp-spin .8s linear infinite;flex-shrink:0}
@@ -29154,41 +29181,40 @@ window.__UX_TRADUTOR=function(root){
 .sp-err{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--err-bg);border:1px solid color-mix(in srgb,var(--err-ink) 35%,transparent);color:var(--err-ink);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45}
 .sp-err span{flex:1 1 200px}
 .sp-retry{min-height:36px;padding:.3rem .9rem}
-.sp-match-wrap{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}
-.sp-match{flex:1;min-width:0;display:flex;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--card-border);border-radius:16px;padding:9px 11px;cursor:pointer;color:inherit;font:inherit}
+.sp-match-wrap{display:flex;gap:4px;align-items:stretch;margin-bottom:4px}
+.sp-match{flex:1;min-width:0;display:flex;gap:8px;text-align:left;background:transparent;border:1px solid color-mix(in srgb,var(--card-border) 65%,transparent);border-radius:12px;padding:7px 10px;cursor:pointer;color:inherit;font:inherit}
 .sp-match:active{transform:scale(.995)}
-.sp-match.live{border-color:color-mix(in srgb,var(--live) 55%,var(--card-border));background:linear-gradient(140deg,var(--panel),var(--err-bg))}
-.sp-match.vitoria{border:2px solid var(--accent);background:linear-gradient(140deg,var(--panel),var(--soft))}
-.sp-match-status{width:62px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:1px solid var(--border);padding-right:8px;text-align:center}
+.sp-match.live{border-color:color-mix(in srgb,var(--live) 40%,var(--card-border));background:color-mix(in srgb,var(--err-bg) 55%,transparent)}
+.sp-match.vitoria{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.sp-match-status{width:56px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:1px solid var(--border);padding-right:7px;text-align:center}
 .sp-match-sub{font-size:10.5px;color:var(--dim);line-height:1.2}
-.sp-chip-time,.sp-chip-end,.sp-chip-live{display:inline-flex;align-items:center;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
-.sp-chip-time{background:var(--soft);color:var(--ink)}
-.sp-chip-end{background:var(--soft);color:var(--dim)}
-.sp-chip-live{background:var(--live);color:#fff}
-.sp-teams{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.sp-chip-time,.sp-chip-end{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;white-space:nowrap;color:var(--ink)}
+.sp-chip-end{color:var(--dim);font-weight:600}
+.sp-chip-live{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px;white-space:nowrap;background:var(--live);color:#fff}
+.sp-teams{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
 .sp-team{display:flex;align-items:center;gap:8px;min-width:0}
-.sp-logo{width:23px;height:23px;object-fit:contain;flex-shrink:0}
+.sp-logo{width:21px;height:21px;object-fit:contain;flex-shrink:0}
 .sp-logo-sm{width:20px;height:20px;object-fit:contain;flex-shrink:0}
 .sp-logo-lg{width:52px;height:52px}
-.sp-logo-fallback{width:23px;height:23px;border-radius:50%;background:var(--soft-2);color:var(--ink);font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.sp-team-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:500;color:var(--ink)}
-.sp-team.winner .sp-team-name{font-weight:800}
+.sp-logo-fallback{width:21px;height:21px;border-radius:50%;background:var(--soft-2);color:var(--ink);font-size:9px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.sp-team-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500;color:var(--ink)}
+.sp-team.winner .sp-team-name{font-weight:700}
 .sp-team.loser .sp-team-name{color:var(--dim)}
 .sp-record{font-size:11px;color:var(--dim);font-weight:600}
-.sp-score{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--soft);border-radius:9px;min-width:30px;text-align:center;padding:1px 6px}
-.sp-score.live{background:var(--err-bg);color:var(--live)}
-.sp-scorers{font-size:11px;color:var(--dim);margin-left:31px;line-height:1.35}
-.sp-bell{width:40px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--card-border);color:var(--dim);cursor:pointer}
-.sp-bell svg{width:18px;height:18px}
+.sp-score{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);min-width:16px;text-align:right}
+.sp-score.live{color:var(--live)}
+.sp-scorers{font-size:11px;color:var(--dim);margin-left:29px;line-height:1.35}
+.sp-bell{width:34px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--dim);cursor:pointer}
+.sp-bell svg{width:17px;height:17px}
 .sp-bell[aria-pressed="true"]{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
 /* Partidas fixadas no futebol: alfinete ao lado do sino e seção no topo */
-.sp-pin{width:40px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--card-border);color:var(--dim);cursor:pointer}
-.sp-pin svg{width:18px;height:18px}
+.sp-pin{width:34px;flex-shrink:0;border-radius:10px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;color:var(--dim);cursor:pointer}
+.sp-pin svg{width:17px;height:17px}
 .sp-pin[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .sp-pin:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.sp-match-wrap.fixada .sp-match{border:2px solid var(--accent);background:linear-gradient(140deg,var(--panel),var(--soft))}
-.sp-fixadas{border:2px solid var(--accent);background:linear-gradient(150deg,var(--soft),var(--panel));border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:var(--card-shadow)}
-.sp-fixadas-lab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.sp-match-wrap.fixada .sp-match{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--soft) 55%,transparent)}
+.sp-fixadas{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--card-border));background:var(--panel);border-radius:14px;padding:10px;margin-bottom:8px}
+.sp-fixadas-lab{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
 .sp-fixadas-lab svg{width:15px;height:15px}
 .sp-fixada-liga{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);margin:8px 2px 4px}
 .sp-fixada-liga:first-of-type{margin-top:0}
@@ -29198,10 +29224,10 @@ window.__UX_TRADUTOR=function(root){
 .sp-fixada-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sp-fixada-txt b{font-size:14px;color:var(--ink)}
 .sp-fixada-txt span{font-size:12px;color:var(--dim)}
-.sp-vitoria{border:2px solid var(--accent);background:linear-gradient(150deg,var(--soft),var(--panel));border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:var(--card-shadow)}
-.sp-vitoria-lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.sp-vitoria{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--card-border));background:var(--panel);border-radius:14px;padding:10px;margin-bottom:8px}
+.sp-vitoria-lab{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
 .sp-vitoria .sp-match-wrap{margin-bottom:0}
-.sp-notify{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(140deg,var(--soft),var(--soft-2));border:1px solid var(--card-border);border-radius:18px;padding:12px;margin-bottom:12px}
+.sp-notify{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--soft);border:1px solid color-mix(in srgb,var(--card-border) 75%,transparent);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .sp-notify-txt{flex:1 1 230px;min-width:0}
 .sp-notify-txt b{font-size:14px;color:var(--ink)}
 .sp-notify-txt p{font-size:12.5px;color:var(--dim);line-height:1.45;margin-top:3px}
@@ -29218,19 +29244,19 @@ window.__UX_TRADUTOR=function(root){
 .sp-back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--accent);background:none;border:none;cursor:pointer;padding:6px 2px;font-size:14px;margin-bottom:8px}
 .sp-sec-title{font-size:15.5px;font-weight:800;color:var(--ink);margin:12px 0 8px}
 .sp-sec-title:first-child{margin-top:0}
-.sp-match-hero{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--on-strong) 5%,transparent) 0 44px,transparent 44px 88px),linear-gradient(150deg,var(--strong-2),var(--strong) 62%);color:var(--on-strong);border-radius:22px;padding:16px 12px;text-align:center;margin-bottom:12px;box-shadow:var(--btn-shadow)}
+.sp-match-hero{background:linear-gradient(150deg,var(--strong-2),var(--strong) 62%);color:var(--on-strong);border-radius:16px;padding:14px 12px;text-align:center;margin-bottom:10px}
 .sp-hero-teams{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin-top:12px}
 .sp-hero-team{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:14px;font-weight:700;line-height:1.25}
 .sp-hero-team img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:14px;padding:5px}
 .sp-hero-team small{font-weight:600;color:var(--on-strong-dim)}
-.sp-hero-score{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;padding:8px 12px;white-space:nowrap;background:color-mix(in srgb,var(--on-strong) 13%,transparent);border-radius:16px}
+.sp-hero-score{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;padding:8px 12px;white-space:nowrap;background:color-mix(in srgb,var(--on-strong) 13%,transparent);border-radius:16px}
 .sp-hero-status{display:inline-flex;align-items:center;margin-top:12px;font-size:13px;font-weight:800;background:color-mix(in srgb,var(--on-strong) 15%,transparent);border-radius:999px;padding:4px 13px}
 .sp-hero-status.live{background:var(--live);color:#fff}
 .sp-hero-meta{margin-top:9px;font-size:12px;color:var(--on-strong-dim);line-height:1.5}
 .sp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .sp-event{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid var(--border);align-items:flex-start}
 .sp-event:last-child{border-bottom:none}
-.sp-min{min-width:44px;flex-shrink:0;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--soft);border-radius:9px;padding:2px 6px;font-size:12.5px}
+.sp-min{min-width:40px;flex-shrink:0;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim);padding:2px 0;font-size:12.5px}
 .sp-event-body{flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .sp-event-kind{font-weight:800}
 .sp-event-detail{color:var(--dim);font-size:12.5px}
@@ -29262,9 +29288,9 @@ window.__UX_TRADUTOR=function(root){
 .sp-row-vit{background:var(--soft);font-weight:700}
 .sp-zone{display:inline-block;width:4px;height:18px;border-radius:999px;margin-right:5px;vertical-align:-4px}
 @media(max-width:480px){.sp-hide-sm{display:none}.sp-hero-score{font-size:27px}.sp-match-status{width:54px}}
-.sp-next{background:linear-gradient(150deg,var(--soft),var(--panel));border:2px solid color-mix(in srgb,var(--accent) 55%,var(--card-border))}
+.sp-next{border-color:color-mix(in srgb,var(--accent) 35%,var(--card-border))}
 .sp-next-lab{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-.sp-next-title{font-size:20px;font-weight:800;color:var(--ink);margin-top:4px;line-height:1.25}
+.sp-next-title{font-size:17px;font-weight:700;color:var(--ink);margin-top:4px;line-height:1.25}
 .sp-next-sub{font-size:12.5px;color:var(--dim);margin-top:3px}
 .sp-next-when{font-size:13.5px;color:var(--ink);margin:8px 0 4px}
 .sp-rows{display:flex;flex-direction:column}
@@ -29286,11 +29312,11 @@ window.__UX_TRADUTOR=function(root){
 .sp-pts-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
 .sp-pts{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sp-winner-tag{font-size:10.5px;font-weight:800;background:var(--ok-bg);color:var(--ok-ink);border-radius:999px;padding:2px 8px;white-space:nowrap}
-.sp-tenis-match{display:flex;gap:10px;border:1px solid var(--card-border);border-radius:16px;padding:9px 11px;margin-bottom:6px;background:var(--panel)}
+.sp-tenis-match{display:flex;gap:8px;border:1px solid color-mix(in srgb,var(--card-border) 65%,transparent);border-radius:12px;padding:7px 10px;margin-bottom:4px;background:transparent}
 .sp-tenis-meta{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .sp-sets{display:inline-flex;gap:4px;flex-shrink:0}
-.sp-set{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--dim);border-radius:8px;min-width:24px;text-align:center;padding:2px 5px}
-.sp-set.won{color:var(--ink);background:var(--soft-2)}
+.sp-set{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim);min-width:20px;text-align:center;padding:2px 3px}
+.sp-set.won{color:var(--ink);font-weight:800}
 .sp-set sup{font-size:9px}
 /* Pastel: nenhuma folha verde — brotinho, folha e fundo seguem rosa/lilás */
 html[data-theme="pastel"]{--sage:#8a6bb8;--sage-dim:#a98bc4;--cream:#f7d9e8}
