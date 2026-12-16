@@ -3039,7 +3039,7 @@ load(false);
 }
 
 /* ---------- 5) Rádio online (cartões, favoritas e player fixo) ---------- */
-var radio={audio:null,current:null,connecting:false,err:"",triedFallback:false,playTimer:null,mounted:false,paint:null};
+var radio={audio:null,current:null,connecting:false,err:"",triedFallback:false,playTimer:null,mounted:false,paint:null,wantPlaying:false,resumeTimer:null,resumeTries:0,hiddenAt:0,nativeKey:null};
 var RD_FAV_KEY="utilixs:radio-favoritas";
 var RD_VOL_KEY="utilixs:radio-volume";
 function rdLoadFavs(){
@@ -3081,14 +3081,73 @@ return '<span class="rd-eq'+(on?" on":"")+'" aria-hidden="true"><i></i><i></i><i
    ferramenta NAO para a radio. Fora da radio, um mini-player flutuante
    no rodape mostra a estacao com play/pause e fechar (x); tocar nele
    volta para a ferramenta Radio online. Dentro da radio, o player de
-   sempre continua, sincronizado com o mesmo audio. */
+   sempre continua, sincronizado com o mesmo audio.
+
+   Segundo plano (sair do APK / apagar a tela): radio.wantPlaying guarda
+   a intencao do usuario. Se o sistema pausar o audio com a pagina
+   escondida, tentamos retomar com espera crescente; ao voltar para o
+   app, se ainda estiver pausado, reconectamos no ponto ao vivo. Pausa
+   pedida pelo usuario (botao, mini-player ou controle do sistema)
+   desliga wantPlaying e nada retoma sozinho.
+
+   Ponte nativa do APK (window.UtilixsAndroid): ao tocar, chamamos
+   radioPlaying(nome,url) e, ao pausar/parar, radioStopped(). O lado
+   Android usa isso para manter um servico em primeiro plano de
+   reproducao de midia (notificacao com a estacao) e NAO chamar
+   webView.onPause() enquanto a radio toca — era esse onPause que
+   parava a radio ao sair do app. No navegador, sem a ponte, vale a
+   retomada automatica acima. */
+function rdNativeSync(){
+var bridge=window.UtilixsAndroid;
+if(!bridge)return;
+var key=(radio.wantPlaying&&radio.current)?String(radio.current.name).trim()+"|"+(radio.current.url_resolved||radio.current.url||""):"";
+if(key===radio.nativeKey)return;
+radio.nativeKey=key;
+try{
+if(key&&bridge.radioPlaying)bridge.radioPlaying(String(radio.current.name).trim(),radio.current.url_resolved||radio.current.url||"");
+else if(!key&&bridge.radioStopped)bridge.radioStopped();
+}catch(e){}
+}
+function rdResume(reconnect){
+if(!radio.current||!radio.wantPlaying||!radio.audio)return;
+if(!radio.audio.paused&&!reconnect)return;
+radio.connecting=true;rdSyncAll();
+if(reconnect){try{radio.audio.src=radio.current.url_resolved||radio.current.url;}catch(e){}}
+var p=null;
+try{p=radio.audio.play();}catch(e){p=null;}
+if(p&&p.then)p.then(function(){radio.resumeTries=0;radio.connecting=false;rdSyncAll();}).catch(function(e){
+if(e&&e.name==="AbortError")return;
+rdScheduleResume();
+});
+rdArmTimer();
+}
+function rdScheduleResume(){
+if(!radio.current||!radio.wantPlaying)return;
+if(radio.resumeTries>=5){rdStationFailed();return;}
+radio.resumeTries++;
+clearTimeout(radio.resumeTimer);
+var wait=Math.min(15000,700*Math.pow(2,radio.resumeTries-1));
+radio.resumeTimer=setTimeout(function(){rdResume(true);},wait);
+}
 function rdEnsureAudio(){
 if(radio.audio)return radio.audio;
-var a=new Audio();a.preload="none";radio.audio=a;
-a.addEventListener("playing",function(){clearTimeout(radio.playTimer);radio.connecting=false;radio.err="";rdSyncAll();});
+var a=new Audio();a.preload="none";a.setAttribute("playsinline","");
+a.id="utilixs-radio-audio";a.setAttribute("aria-hidden","true");a.style.display="none";
+if(document.body)document.body.appendChild(a);
+radio.audio=a;
+a.addEventListener("playing",function(){clearTimeout(radio.playTimer);clearTimeout(radio.resumeTimer);radio.resumeTries=0;radio.connecting=false;radio.err="";rdSyncAll();});
 a.addEventListener("waiting",function(){if(radio.current&&!a.paused){radio.connecting=true;rdSyncAll();}});
-a.addEventListener("pause",function(){if(radio.current&&!radio.err&&!radio.connecting)rdSyncAll();});
+a.addEventListener("pause",function(){
+if(radio.current&&radio.wantPlaying&&document.hidden)rdScheduleResume();
+else if(radio.current&&!radio.err&&!radio.connecting)rdSyncAll();
+});
+a.addEventListener("ended",function(){if(radio.current&&radio.wantPlaying)rdScheduleResume();});
 a.addEventListener("error",function(){if(radio.current&&!a.paused)rdStationFailed();});
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){radio.hiddenAt=Date.now();return;}
+var fora=radio.hiddenAt?Date.now()-radio.hiddenAt:0;radio.hiddenAt=0;
+if(radio.current&&radio.wantPlaying&&radio.audio&&radio.audio.paused){radio.resumeTries=0;rdResume(fora>20000);}
+});
 if("mediaSession" in navigator){
 try{
 navigator.mediaSession.setActionHandler("play",function(){if(radio.current&&a.paused)rdToggle();});
@@ -3099,6 +3158,7 @@ navigator.mediaSession.setActionHandler("stop",function(){rdStop();});
 return a;
 }
 function rdSyncAll(){
+rdNativeSync();
 if(radio.paint)radio.paint(radio.err);
 rdSyncMini();
 if("mediaSession" in navigator){
@@ -3107,7 +3167,7 @@ if(radio.current){
 navigator.mediaSession.metadata=new MediaMetadata({
 title:String(radio.current.name).trim(),artist:"Rádio online · Utilixs",
 artwork:(radio.current.favicon&&/^https:/.test(radio.current.favicon))?[{src:radio.current.favicon}]:[]});
-navigator.mediaSession.playbackState=(radio.audio&&!radio.audio.paused&&!radio.connecting)?"playing":"paused";
+navigator.mediaSession.playbackState=(radio.wantPlaying&&!radio.err)?"playing":"paused";
 }else navigator.mediaSession.metadata=null;
 }catch(e){}
 }
@@ -3130,6 +3190,7 @@ if(p&&p.then)p.then(function(){radio.err="";rdSyncAll();}).catch(function(e){if(
 rdArmTimer();
 return;
 }
+radio.wantPlaying=false;clearTimeout(radio.resumeTimer);
 try{radio.audio.pause();}catch(e){}
 radio.err="Esta estação não tocou (pode estar fora do ar ou bloquear a reprodução). Toque em outra da lista — as demais continuam funcionando.";
 rdSyncAll();
@@ -3137,6 +3198,7 @@ rdSyncAll();
 function rdPlayStation(st){
 rdEnsureAudio();
 radio.current=st;radio.triedFallback=false;radio.err="";radio.connecting=true;
+radio.wantPlaying=true;radio.resumeTries=0;clearTimeout(radio.resumeTimer);
 rdSyncAll();
 try{radio.audio.pause();}catch(e){}
 radio.audio.src=st.url_resolved||st.url;
@@ -3150,14 +3212,16 @@ if(!radio.current)return;
 rdEnsureAudio();
 if(radio.audio.paused){
 if(radio.err){radio.err="";radio.triedFallback=false;radio.audio.src=radio.current.url_resolved||radio.current.url;}
+radio.wantPlaying=true;radio.resumeTries=0;clearTimeout(radio.resumeTimer);
 radio.connecting=true;rdSyncAll();
 var p=radio.audio.play();
 if(p&&p.then)p.then(function(){radio.connecting=false;rdSyncAll();}).catch(function(e){if(e&&e.name==="AbortError")return;rdStationFailed();});
 rdArmTimer();
-}else{radio.connecting=false;clearTimeout(radio.playTimer);radio.audio.pause();rdSyncAll();}
+}else{radio.wantPlaying=false;radio.connecting=false;clearTimeout(radio.playTimer);clearTimeout(radio.resumeTimer);radio.audio.pause();rdSyncAll();}
 }
 function rdStop(){
-clearTimeout(radio.playTimer);radio.connecting=false;radio.err="";radio.current=null;
+clearTimeout(radio.playTimer);clearTimeout(radio.resumeTimer);
+radio.wantPlaying=false;radio.connecting=false;radio.err="";radio.current=null;
 if(radio.audio){try{radio.audio.pause();}catch(e){}radio.audio.removeAttribute("src");try{radio.audio.load();}catch(e){}}
 rdSyncAll();
 }
@@ -3246,7 +3310,7 @@ return '<button type="button" class="nt-tab'+(f.id==="favoritas"?" rd-fav-chip":
 '<p class="nt-small rd-count" id="rd-count" aria-live="polite"></p>'+
 '<div id="nt-rlist"></div>'+
 '<div id="rd-more"></div>'+
-'<p class="nt-small rd-note">Estações do catálogo público Radio Browser, filtradas para transmissões seguras (https) em formatos que o navegador toca (MP3/AAC/OGG). A busca pelo nome procura no mundo todo, e “Mostrar mais” carrega outras estações em lotes, sem travar o celular. Suas favoritas ★ ficam salvas neste aparelho. Se uma estação estiver fora do ar, a lista continua funcionando — toque na próxima. Ao sair daqui, a rádio continua tocando: o mini-player no rodapé pausa, volta para cá ou para de vez no ✕.</p>'+
+'<p class="nt-small rd-note">Estações do catálogo público Radio Browser, filtradas para transmissões seguras (https) em formatos que o navegador toca (MP3/AAC/OGG). A busca pelo nome procura no mundo todo, e “Mostrar mais” carrega outras estações em lotes, sem travar o celular. Suas favoritas ★ ficam salvas neste aparelho. Se uma estação estiver fora do ar, a lista continua funcionando — toque na próxima. Ao sair daqui — ou do app — a rádio continua tocando: o mini-player no rodapé pausa, volta para cá ou para de vez no ✕.</p>'+
 '<div class="rd-spacer" aria-hidden="true"></div></div>'+
 '<div class="rd-player" id="rd-player" aria-label="Player de rádio">'+
 '<div class="rd-p-logo" id="rd-plogo" aria-hidden="true"><span>♪</span></div>'+
