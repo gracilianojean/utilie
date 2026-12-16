@@ -5794,7 +5794,47 @@ var opts={body:body,tag:tag,renotify:true};
 try{new Notification(title,opts);return;}catch(e){}
 try{if(navigator.serviceWorker&&navigator.serviceWorker.ready){navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,opts);}).catch(function(){});}}catch(e){}
 }
-var fbWatch={timer:null,base:{},running:false};
+var fbWatch={timer:null,base:{},running:false,escCheck:{}};
+/* Avisos já enviados (escalação/início/fim), guardados neste aparelho
+   para não repetir ao recarregar a página. Saem sozinhos em 36h. */
+function fbAvisados(){
+var a=fbLsGet("utilixs:futebol-avisados",{});
+if(!a||typeof a!=="object"||Array.isArray(a))a={};
+var limite=Date.now()-36*3600*1000,out={};
+Object.keys(a).forEach(function(k){if(a[k]>limite)out[k]=a[k];});
+return out;
+}
+function fbJaAvisou(key,tipo){return !!fbAvisados()[tipo+":"+key];}
+function fbMarcarAvisado(key,tipo){
+var a=fbAvisados();a[tipo+":"+key]=Date.now();
+fbLsSet("utilixs:futebol-avisados",a);
+}
+/* Escalação: a lista de jogos não traz os titulares; quem traz é o
+   resumo do jogo. Só confere perto do apito (até 2h antes) e no
+   máximo a cada 2,5 min por jogo, para não pesar. */
+async function fbChecarEscalacao(m){
+var key=m.league+":"+m.id;
+if(fbJaAvisou(key,"escalacao"))return;
+var agora=Date.now();
+if(fbWatch.escCheck[key]&&agora-fbWatch.escCheck[key]<150000)return;
+fbWatch.escCheck[key]=agora;
+var data=null;
+try{data=await fetchJSON("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.league+"/summary?event="+m.id,10000);}
+catch(e){return;}
+var rosters=(data&&data.rosters)||[];
+var formacoes=[],titulares=0;
+rosters.forEach(function(r){
+var t=(r.roster||[]).filter(function(x){return x&&x.starter===true;}).length;
+titulares+=t;
+if(t>=8&&r.formation)formacoes.push((r.team?r.team.displayName||"":"")+" "+r.formation);
+});
+if(titulares<8)return;
+fbMarcarAvisado(key,"escalacao");
+fbSendNotify("Escalação divulgada",
+m.home.name+" × "+m.away.name+" · começa às "+fbTime(m.date)+" · "+m.leagueLabel+
+(formacoes.length?" · "+formacoes.join(" · "):""),
+"fb-escalacao-"+key);
+}
 function fbWatchLeagues(){
 var map={};
 function add(code,day){if(!fbByCode[code])return;if(!map[code])map[code]={};map[code][day]=true;}
@@ -5813,6 +5853,7 @@ if(fbWatch.running||fbPerm()!=="granted")return;
 var leagues=fbWatchLeagues(),codes=Object.keys(leagues);
 if(!codes.length)return;
 fbWatch.running=true;
+var candidatos=[];
 try{
 for(var i=0;i<codes.length;i++){
 var days=Object.keys(leagues[codes[i]]);
@@ -5820,19 +5861,42 @@ for(var j=0;j<days.length;j++){
 var matches=[];
 try{matches=await fbFetchLeague(codes[i],days[j]);}catch(e){matches=[];}
 matches.forEach(function(m){
-if(!fbNotifyAll()&&!fbIsFollowing(m))return;
+var seguindo=fbIsFollowing(m);
+if(!fbNotifyAll()&&!seguindo)return;
 var key=m.league+":"+m.id;
 var hs=parseInt(m.home.score,10)||0,as=parseInt(m.away.score,10)||0;
 var prev=fbWatch.base[key];
 fbWatch.base[key]={h:hs,a:as,state:m.state};
-if(!prev)return;
 var placar=m.home.name+" "+hs+" × "+as+" "+m.away.name;
-if(m.state==="post"&&prev.state!=="post")fbSendNotify("Fim de jogo",placar+" · "+m.leagueLabel,"fb-fim-"+key);
-else if(hs+as>prev.h+prev.a)fbSendNotify("Gol!",placar+(m.clock?" · "+m.clock:"")+" · "+m.leagueLabel,"fb-gol-"+key+"-"+hs+"-"+as);
+var apito=new Date(m.date).getTime();
+/* escalação: só antes do jogo, perto do apito */
+if(m.state==="pre"&&apito-Date.now()<=2*3600*1000&&apito-Date.now()>-10*60*1000)candidatos.push(m);
+if(!prev){
+/* abriu o app logo depois do apito de um jogo seguido: avisa o início */
+if(seguindo&&m.state==="in"&&Date.now()-apito<20*60*1000&&!fbJaAvisou(key,"inicio")){
+fbMarcarAvisado(key,"inicio");
+fbSendNotify("Começou!",placar+(m.clock?" · "+m.clock:"")+" · "+m.leagueLabel,"fb-inicio-"+key);
+}
+return;
+}
+if(prev.state==="pre"&&m.state==="in"&&!fbJaAvisou(key,"inicio")){
+fbMarcarAvisado(key,"inicio");
+fbSendNotify("Começou!",m.home.name+" × "+m.away.name+" · "+m.leagueLabel,"fb-inicio-"+key);
+}
+if(hs+as>prev.h+prev.a){
+var autores=(hs>prev.h?m.home.scorers:m.away.scorers)||[];
+var autor=autores.length?autores[autores.length-1]:"";
+fbSendNotify("Gol!",placar+(autor?" · "+autor:"")+(m.clock?" · "+m.clock:"")+" · "+m.leagueLabel,"fb-gol-"+key+"-"+hs+"-"+as);
+}
 else if(hs+as<prev.h+prev.a)fbSendNotify("Gol anulado",placar+" · "+m.leagueLabel,"fb-anulado-"+key+"-"+hs+"-"+as);
+if(m.state==="post"&&prev.state!=="post"&&!fbJaAvisou(key,"fim")){
+fbMarcarAvisado(key,"fim");
+fbSendNotify("Fim de jogo",placar+" · "+m.leagueLabel,"fb-fim-"+key);
+}
 });
 }
 }
+for(var k=0;k<candidatos.length;k++)await fbChecarEscalacao(candidatos[k]);
 }catch(e){}
 fbWatch.running=false;
 }
@@ -5864,19 +5928,13 @@ hoquei:{label:"Hóquei no gelo",leagues:[{code:"hockey/nhl",label:"NHL"}],period
 };
 var sport="futebol";
 var day=fbToday();
-var savedLeagues=fbLsGet("utilixs:futebol-ligas",null);
-var selected;
-if(fbLsGet("utilixs:futebol-todas-v1",false)!==true){
-selected=FB_LEAGUES.map(function(l){return l.code;});
-fbLsSet("utilixs:futebol-todas-v1",true);
+/* Sem o botão Ligas: todas as competições entram sempre; o filtro
+   Futebol feminino é quem recorta a lista quando a pessoa quer. */
+var selected=FB_LEAGUES.map(function(l){return l.code;});
 fbLsSet("utilixs:futebol-ligas",selected);
-}else{
-selected=(Array.isArray(savedLeagues)&&savedLeagues.length?savedLeagues.filter(function(c){return fbByCode[c];}):FB_LEAGUES.map(function(l){return l.code;}));
-if(!selected.length)selected=FB_LEAGUES.map(function(l){return l.code;});
-}
 var savedFavs=fbLsGet("utilixs:esportes-ligas-favoritas",null);
 var favorites=(Array.isArray(savedFavs)?savedFavs.filter(function(c){return fbByCode[c];}):["bra.1"]);
-var notifyMsg="",liveOnly=false,search="",showPanel=false,leagueSearch="",showNotify=false;
+var notifyMsg="",liveOnly=false,womenOnly=false,search="",showPanel=false,leagueSearch="",showNotify=false;
 var dataByLeague={},stateByLeague={},gen=0,timer=null,view={kind:"list"};
 var teamState={},teamLeague={basquete:"basketball/nba",volei:"volleyball/womens-college-volleyball",nfl:"football/nfl",beisebol:"baseball/mlb",hoquei:"hockey/nhl"};
 var teamDay={},teamSearch="",teamTab="jogos";
@@ -5937,11 +5995,16 @@ else renderTeamSport(sport);
 }
 
 /* ================= FUTEBOL ================= */
+function isWomenLeague(code){
+var l=fbByCode[code];
+return !!l&&(l.group==="Feminino"||code==="fifa.wwc");
+}
 function ordered(){
-var favs=favorites.filter(function(c){return selected.indexOf(c)>=0;})
+var pool=womenOnly?selected.filter(isWomenLeague):selected;
+var favs=favorites.filter(function(c){return pool.indexOf(c)>=0;})
 .sort(function(a,b){return fbRank(a)-fbRank(b);});
-var main=FB_MAIN_LEAGUES.filter(function(c){return selected.indexOf(c)>=0&&favs.indexOf(c)<0;});
-var rest=selected.filter(function(c){return favs.indexOf(c)<0&&main.indexOf(c)<0;})
+var main=FB_MAIN_LEAGUES.filter(function(c){return pool.indexOf(c)>=0&&favs.indexOf(c)<0;});
+var rest=pool.filter(function(c){return favs.indexOf(c)<0&&main.indexOf(c)<0;})
 .sort(function(a,b){return fbIndex[a]-fbIndex[b];});
 return favs.concat(main).concat(rest);
 }
@@ -5987,7 +6050,7 @@ return '<div class="sp-match-wrap'+(pinned?" fixada":"")+'"><button type="button
 '<span class="sp-match-status">'+statusChip(m)+(m.state==="pre"?'<span class="sp-match-sub">Brasília</span>':m.state==="post"?'<span class="sp-match-sub">'+fbTime(m.date)+'</span>':"")+'</span>'+
 '<span class="sp-teams">'+teamRow(m.home,m)+teamRow(m.away,m)+'</span></button>'+
 '<button type="button" class="sp-pin" data-pin="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+(pinned?"Desafixar ":"Fixar no topo: ")+esc(m.home.name)+" × "+esc(m.away.name)+'" title="'+(pinned?"Desafixar partida":"Fixar partida no topo")+'">'+FB_PIN+'</button>'+
-'<button type="button" class="sp-bell" data-bell="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+following+'" aria-label="'+(following?"Parar de seguir ":"Seguir e receber resultado de ")+esc(m.home.name)+" × "+esc(m.away.name)+'">'+FB_BELL+'</button></div>';
+'<button type="button" class="sp-bell" data-bell="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+following+'" aria-label="'+(following?"Parar de seguir ":"Seguir e receber escalação, início, gol e fim de jogo de ")+esc(m.home.name)+" × "+esc(m.away.name)+'">'+FB_BELL+'</button></div>';
 }
 function leagueSection(code){
 var label=(fbByCode[code]||{}).label||code;
@@ -6020,6 +6083,7 @@ return '<span class="sp-league-chip"><button type="button" class="chip" data-lea
 '<button type="button" class="sp-star" data-fav="'+l.code+'" aria-pressed="'+(favorites.indexOf(l.code)>=0)+'" aria-label="Fixar no topo: '+esc(l.label)+'">'+(favorites.indexOf(l.code)>=0?"★":"☆")+'</button></span>';
 }
 function vitoriaHtml(){
+if(womenOnly)return "";
 var found=null;
 ordered().forEach(function(c){(dataByLeague[c]||[]).forEach(function(m){
 if(!found&&(norm(m.home.name)==="vitoria"||norm(m.away.name)==="vitoria"))found=m;
@@ -6028,7 +6092,7 @@ if(!found)return "";
 return '<section class="sp-vitoria"><p class="sp-vitoria-lab">Vitória em destaque · '+esc(found.leagueLabel)+'</p>'+matchHtml(found)+'</section>';
 }
 function pinnedHtml(){
-var pins=fbPinned();
+var pins=fbPinned().filter(function(p){return !womenOnly||isWomenLeague(p.league);});
 if(!pins.length)return "";
 var hoje=[],outros=[];
 pins.forEach(function(p){
@@ -6067,7 +6131,7 @@ return '<div class="sp-notify"><div class="sp-notify-txt"><b>Resultados no seu a
 }
 function renderSoccer(){
 var liveCount=0,total=0;
-selected.forEach(function(c){(dataByLeague[c]||[]).forEach(function(m){total++;if(m.state==="in")liveCount++;});});
+ordered().forEach(function(c){(dataByLeague[c]||[]).forEach(function(m){total++;if(m.state==="in")liveCount++;});});
 var groups=["Brasil","Américas","Europa","Copas","Seleções","Ásia e Oceania","África","Feminino"];
 var loadingN=selected.filter(function(c){return stateByLeague[c]==="loading";}).length;
 var errorN=selected.filter(function(c){return stateByLeague[c]==="error"&&!(dataByLeague[c]||[]).length;}).length;
@@ -6079,21 +6143,18 @@ var panelGroups=[{name:"Principais ligas",leagues:FB_MAIN_LEAGUES.map(function(c
 .sort(function(a,b){return fbRank(a.code)-fbRank(b.code);})};}));
 var progressHtml=(loadingN?loadingHtml("Buscando jogos em "+selected.length+" competições… "+(selected.length-loadingN)+" prontas — as principais ligas aparecem primeiro."):"")+
 (!loadingN&&errorN?errHtml(errorN+(errorN===1?" competição não respondeu":" competições não responderam")+" agora; as outras estão na lista.",'id="nt-fbretryall"'):"");
-var emptyHtml=(!loadingN&&!total&&!search&&!liveOnly?'<p class="sp-empty sp-card">Sem jogos nesta data nas competições selecionadas. Experimente outro dia nas setas acima — competição sem jogo não aparece na lista.</p>':"");
+var emptyHtml=(!loadingN&&!total&&!search&&!liveOnly?'<p class="sp-empty sp-card">'+(womenOnly?"Sem jogos de futebol feminino nesta data. Experimente Ontem ou Amanhã, ou desligue o filtro Futebol feminino.":"Sem jogos nesta data. Experimente Ontem ou Amanhã — competição sem jogo não aparece na lista.")+'</p>':"");
 var body=shell(
-'<div class="sp-controls"><div class="sp-date" role="group" aria-label="Escolher data">'+
-'<button type="button" class="chip" data-day="-1" aria-label="Dia anterior">←</button>'+
-'<button type="button" class="chip" data-setday="'+fbShift(fbToday(),-1)+'" aria-pressed="'+(day===fbShift(fbToday(),-1))+'">Ontem</button>'+
-'<button type="button" class="chip" data-setday="'+fbToday()+'" aria-pressed="'+(day===fbToday())+'">Hoje</button>'+
-'<button type="button" class="chip" data-setday="'+fbShift(fbToday(),1)+'" aria-pressed="'+(day===fbShift(fbToday(),1))+'">Amanhã</button>'+
-'<button type="button" class="chip" data-day="1" aria-label="Próximo dia">→</button>'+
-'<input type="date" class="sp-input sp-date-input" id="nt-fbdate" aria-label="Escolher uma data" value="'+day+'"></div>'+
+'<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data">'+
+'<button type="button" class="chip sp-chip-mini" data-setday="'+fbShift(fbToday(),-1)+'" aria-pressed="'+(day===fbShift(fbToday(),-1))+'">Ontem</button>'+
+'<button type="button" class="chip sp-chip-mini" data-setday="'+fbToday()+'" aria-pressed="'+(day===fbToday())+'">Hoje</button>'+
+'<button type="button" class="chip sp-chip-mini" data-setday="'+fbShift(fbToday(),1)+'" aria-pressed="'+(day===fbShift(fbToday(),1))+'">Amanhã</button>'+
+'<span class="sp-mini-actions">'+
+'<button type="button" class="sp-bell-mini" id="nt-fbnotify-mini" aria-pressed="'+(fbNotifyAll()&&fbPerm()==="granted")+'" aria-label="Avisos de escalação, início, gol e fim de jogo das principais ligas" title="Avisos: escalação, início, gol e fim de jogo (principais ligas)">'+FB_BELL+'</button>'+
+'<button type="button" class="sp-refresh-mini" id="nt-fbrefresh" aria-label="Atualizar os jogos" title="Atualizar">↻ Atualizar</button></span></div>'+
 '<div class="sp-bar"><input type="search" class="sp-input sp-search" id="nt-fbsearch" placeholder="Buscar time…" aria-label="Buscar time" value="'+esc(search)+'">'+
 '<button type="button" class="chip" id="nt-fblive" aria-pressed="'+liveOnly+'">'+(liveCount?"Ao vivo ("+liveCount+")":"Ao vivo")+'</button>'+
-'<button type="button" class="chip" id="nt-fbpanel" aria-pressed="'+showPanel+'" aria-expanded="'+showPanel+'">Ligas ('+selected.length+"/"+FB_LEAGUES.length+')</button>'+
-'<button type="button" class="chip" id="nt-fbnotify-toggle" aria-pressed="'+showNotify+'" aria-expanded="'+showNotify+'">Avisos</button>'+
-'<button type="button" class="btn-glass sp-refresh" id="nt-fbrefresh">Atualizar</button></div></div>'+
-(showNotify?notifyHtml():"")+
+'<button type="button" class="chip" id="nt-fbwomen" aria-pressed="'+womenOnly+'">Futebol feminino</button></div></div>'+
 (showPanel?'<div class="sp-card sp-panel"><input type="search" class="sp-input" id="nt-fbleaguesearch" style="width:100%" placeholder="Buscar liga, país ou competição…" aria-label="Buscar liga" value="'+esc(leagueSearch)+'">'+
  '<p class="sp-hint">São todas as '+FB_LEAGUES.length+' competições que a ESPN entrega, masculino e feminino de todos os continentes. Na lista de jogos, as principais ligas têm destaque e vêm primeiro; depois, as outras competições. O Brasileirão feminino e a Libertadores feminina não estão na fonte, por isso não aparecem. Toque numa competição para mostrar ou esconder; a estrela fixa no topo. Competição sem jogo no dia não aparece na lista.</p>'+
 '<div class="sp-bar"><button type="button" class="chip" id="nt-fball" aria-pressed="'+(selected.length===FB_LEAGUES.length)+'">Mostrar todas ('+FB_LEAGUES.length+')</button>'+
@@ -6104,9 +6165,9 @@ return '<p class="sp-group-label">'+g.name+' · '+g.leagues.length+'</p><div cla
 }).join("")+'</div>':"")+
 pinnedHtml()+vitoriaHtml()+progressHtml+emptyHtml+
 '<div id="nt-fbleagues">'+leaguesHtml(shown)+'</div>'+
-(liveOnly&&liveCount===0&&ordered().every(function(c){return stateByLeague[c]!=="loading";})?'<p class="sp-empty sp-card">Nenhum jogo ao vivo agora nas ligas selecionadas.</p>':"")+
-(search&&ordered().every(function(c){return stateByLeague[c]!=="loading";})&&!ordered().some(function(c){return (dataByLeague[c]||[]).some(function(m){return norm(m.home.name).indexOf(norm(search))>=0||norm(m.away.name).indexOf(norm(search))>=0;});})?'<p class="sp-empty sp-card">Nenhum time com “'+esc(search)+'” joga nesta data nas ligas selecionadas. Experimente outra data ou ligue mais ligas no botão Ligas.</p>':"")+
-'<p class="sp-hint sp-foot">As principais ligas vêm primeiro, em destaque e na ordem de importância; depois as outras competições, pelos próximos jogos (ao vivo primeiro). Favoritas com estrela ficam no topo e competição sem jogo no dia fica fora da lista. Toque no alfinete de um jogo para fixar a partida importante no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
+(liveOnly&&liveCount===0&&ordered().every(function(c){return stateByLeague[c]!=="loading";})?'<p class="sp-empty sp-card">Nenhum jogo ao vivo agora'+(womenOnly?" no futebol feminino":"")+'</p>':"")+
+(search&&ordered().every(function(c){return stateByLeague[c]!=="loading";})&&!ordered().some(function(c){return (dataByLeague[c]||[]).some(function(m){return norm(m.home.name).indexOf(norm(search))>=0||norm(m.away.name).indexOf(norm(search))>=0;});})?'<p class="sp-empty sp-card">Nenhum time com “'+esc(search)+'” joga nesta data. Experimente Ontem ou Amanhã.</p>':"")+
+'<p class="sp-hint sp-foot">As principais ligas vêm primeiro; depois as outras competições, pelos próximos jogos (ao vivo primeiro). Competição sem jogo no dia fica fora da lista. Toque no sino de um jogo para receber escalação, início, gol e fim de jogo dele, e no alfinete para fixar a partida no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
 bindSoccer(body);
 }
 function bindSoccer(body){
@@ -6121,6 +6182,26 @@ var s2=$(box,"#nt-fbsearch");if(s2){s2.focus();try{s2.setSelectionRange(pos,pos)
 });
 var live=$(body,"#nt-fblive");
 if(live)live.addEventListener("click",function(){liveOnly=!liveOnly;renderSoccer();});
+var womenBtn=$(body,"#nt-fbwomen");
+if(womenBtn)womenBtn.addEventListener("click",function(){womenOnly=!womenOnly;renderSoccer();});
+var bellMini=$(body,"#nt-fbnotify-mini");
+if(bellMini)bellMini.addEventListener("click",function(){
+if(fbPerm()==="unsupported"){fbToast("Avisos indisponíveis","Este navegador não mostra notificações. Abra o Utilixs no Chrome ou instale o app.");return;}
+if(fbNotifyAll()&&fbPerm()==="granted"){
+fbLsSet("utilixs:futebol-notificacoes",false);
+fbToast("Avisos desligados","Os jogos seguidos pelo sino de cada partida continuam avisando.");
+renderSoccer();return;
+}
+fbAskPerm().then(function(perm){
+if(perm==="granted"){
+fbLsSet("utilixs:futebol-notificacoes",true);
+fbToast("Avisos ligados","Escalação, início, gol e fim de jogo das principais ligas, com o Utilixs aberto.");
+fbWatchKick();
+}else if(perm==="denied")fbToast("Notificação bloqueada","Libere nas configurações do navegador e toque no sininho de novo.");
+else fbToast("Permissão não concedida","Toque no sininho e aceite a notificação para receber os avisos.");
+renderSoccer();
+});
+});
 var panel=$(body,"#nt-fbpanel");
 if(panel)panel.addEventListener("click",function(){showPanel=!showPanel;renderSoccer();});
 var nt=$(body,"#nt-fbnotify-toggle");
@@ -6183,15 +6264,16 @@ var code=parts.slice(0,-1).join(":"),id=parts[parts.length-1];
 var m=(dataByLeague[code]||[]).filter(function(x){return x.id===id;})[0];
 if(!m)return;
 var nome=m.home.name+" × "+m.away.name;
-var nowFollowing=fbToggleFollow(m);showNotify=true;
-if(!nowFollowing){notifyMsg="Você parou de seguir "+nome+".";renderSoccer();return;}
-if(fbPerm()==="granted"){notifyMsg="Seguindo "+nome+": aviso de gol e de fim de jogo com o Utilixs aberto.";renderSoccer();}
+var nowFollowing=fbToggleFollow(m);
+if(!nowFollowing){fbToast("Você parou de seguir",nome);renderSoccer();return;}
+if(fbPerm()==="granted"){fbToast("Seguindo "+nome,"Aviso de escalação, início, gol e fim de jogo, com o Utilixs aberto.");fbWatchKick();renderSoccer();}
 else if(fbPerm()==="default"){
 fbAskPerm().then(function(perm){
-notifyMsg=perm==="granted"?"Seguindo "+nome+": aviso de gol e de fim de jogo com o Utilixs aberto.":"Você está seguindo "+nome+", mas falta liberar a notificação para o aviso chegar.";
+if(perm==="granted")fbToast("Seguindo "+nome,"Aviso de escalação, início, gol e fim de jogo, com o Utilixs aberto.");
+else fbToast("Seguindo "+nome,"Falta liberar a notificação para o aviso chegar.");
 fbWatchKick();renderSoccer();
 });
-}else{notifyMsg="Você está seguindo "+nome+", mas as notificações estão bloqueadas neste navegador.";renderSoccer();}
+}else{fbToast("Seguindo "+nome,"As notificações estão bloqueadas neste navegador.");renderSoccer();}
 });});
 $$(body,"[data-league]").forEach(function(b){b.addEventListener("click",function(){
 var code=b.getAttribute("data-league");
@@ -6584,15 +6666,13 @@ inner+='<div class="sp-tabs" role="group" aria-label="Liga">'+cfg.leagues.map(fu
 return '<button type="button" class="chip" data-team-league="'+l.code+'" aria-pressed="'+(code===l.code)+'">'+esc(l.label)+'</button>';
 }).join("")+'</div>';
 }
-inner+='<div class="sp-controls"><div class="sp-date" role="group" aria-label="Escolher data">'+
-'<button type="button" class="chip" data-tday="-1" aria-label="Dia anterior">←</button>'+
-'<button type="button" class="chip" data-tsetday="'+fbShift(fbToday(),-1)+'" aria-pressed="'+(d===fbShift(fbToday(),-1))+'">Ontem</button>'+
-'<button type="button" class="chip" data-tsetday="'+fbToday()+'" aria-pressed="'+(d===fbToday())+'">Hoje</button>'+
-'<button type="button" class="chip" data-tsetday="'+fbShift(fbToday(),1)+'" aria-pressed="'+(d===fbShift(fbToday(),1))+'">Amanhã</button>'+
-'<button type="button" class="chip" data-tday="1" aria-label="Próximo dia">→</button>'+
-'<input type="date" class="sp-input sp-date-input" id="nt-spdate" aria-label="Escolher uma data" value="'+d+'"></div>'+
+inner+='<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data">'+
+'<button type="button" class="chip sp-chip-mini" data-tsetday="'+fbShift(fbToday(),-1)+'" aria-pressed="'+(d===fbShift(fbToday(),-1))+'">Ontem</button>'+
+'<button type="button" class="chip sp-chip-mini" data-tsetday="'+fbToday()+'" aria-pressed="'+(d===fbToday())+'">Hoje</button>'+
+'<button type="button" class="chip sp-chip-mini" data-tsetday="'+fbShift(fbToday(),1)+'" aria-pressed="'+(d===fbShift(fbToday(),1))+'">Amanhã</button>'+
+'<span class="sp-mini-actions"><button type="button" class="sp-refresh-mini" id="nt-sprefresh" aria-label="Atualizar os jogos" title="Atualizar">↻ Atualizar</button></span></div>'+
 '<div class="sp-bar"><input type="search" class="sp-input sp-search" id="nt-spsearch" placeholder="Buscar time…" aria-label="Buscar time" value="'+esc(teamSearch)+'">'+
-'<button type="button" class="btn-glass sp-refresh" id="nt-sprefresh">Atualizar</button></div></div>'+
+'</div></div>'+
 '<div class="sp-tabs" role="group" aria-label="Jogos ou classificação">'+
 '<button type="button" class="chip" data-team-tab="jogos" aria-pressed="'+(teamTab==="jogos")+'">Jogos</button>'+
 '<button type="button" class="chip" data-team-tab="tabela" aria-pressed="'+(teamTab==="tabela")+'">Classificação</button></div>';
@@ -53975,6 +54055,35 @@ html[data-theme="cromatica"] [class*="bg-[rgba(16,38,28"]{background-color:rgba(
 html[data-theme="natal"] #ux-ferramentas-cats .ux-cat{color:#17301f;background:#f6ecd4;border-color:#d9c69a}
 html[data-theme="natal"] #ux-ferramentas-cats .ux-cat.on{background:#b3232a;border-color:#8c1d22;color:#f6ecd4}
 @media(hover:hover){html[data-theme="natal"] #ux-ferramentas-cats .ux-cat:not(.on):hover{color:#17301f;background:#efe3c8;border-color:#c9a84c}}
+</style>
+<style id="utilixs-esportes-discreto">
+/* ===== Esportes ao vivo: ontem/hoje/amanhã bem discretos, atualizar
+   pequeno no canto, sininho de avisos sem card e filtro do futebol
+   feminino. Cores das variáveis de cada modo. ===== */
+.sp-date-mini{gap:4px;margin-bottom:6px}
+.sp-chip-mini{min-height:26px;padding:.18rem .6rem;font-size:11.5px;font-weight:550;opacity:.92}
+.sp-mini-actions{margin-left:auto;display:inline-flex;align-items:center;gap:2px}
+.sp-refresh-mini{font:inherit;font-size:11px;font-weight:550;line-height:1;color:var(--dim);background:none;border:none;padding:6px 4px;cursor:pointer;border-radius:999px;-webkit-tap-highlight-color:transparent}
+.sp-refresh-mini:active{color:var(--ink);transform:scale(.96)}
+.sp-refresh-mini:focus-visible,.sp-bell-mini:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sp-bell-mini{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;color:var(--dim);background:none;border:none;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sp-bell-mini svg{width:15px;height:15px}
+.sp-bell-mini[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sp-bell-mini:active{transform:scale(.93)}
+/* ===== Rádio tocando: o deck (com o Modos) e o botão de modo do
+   topo não somem — o deck não desliza para fora e o player fica
+   acima dele, sem sobrepor. ===== */
+body.rd-mini-on .ux-deck,
+body:has(.rd-player .rd-eq.on) .ux-deck{
+  transform:translateX(-50%);opacity:1;visibility:visible;pointer-events:auto;
+}
+body.ux-deck-oculto.rd-mini-on .rd-mini,
+body.ux-deck-oculto:has(.rd-player .rd-eq.on) .rd-player{
+  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+html.ux-no-apk body.ux-deck-oculto.rd-mini-on .rd-mini,
+html.ux-no-apk body.ux-deck-oculto:has(.rd-player .rd-eq.on) .rd-player{bottom:92px}
+.ux-topbar .ux-theme-btn{display:inline-flex;visibility:visible;opacity:1}
 </style>
 </body>
 
