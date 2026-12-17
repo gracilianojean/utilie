@@ -51121,7 +51121,7 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     if(sheetOpen)renderList();
     if(announce){
       toast(added
-        ?"★ "+names[t]+" nos favoritos · toque em Temas para ver a lista"
+        ?"★ "+names[t]+" nos favoritos · toque no tema, no topo, para ver a lista"
         :names[t]+" saiu dos favoritos");
     }
     return added;
@@ -51160,15 +51160,22 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     });
   }
   armLongPress(star);
-  /* toque em Temas (botão do topo ou do deck) abre a lista completa
-     com prévia dos 107 temas; tocar num tema aplica na hora */
+  /* botão de tema do topo: toque abre a lista completa com prévia
+     de todos os temas; tocar num tema aplica na hora.
+     Temas do deck: cada toque troca para o próximo tema, sem lista. */
   var lastLongPress=0;
   document.addEventListener("click",function(e){
     var alvo=e.target&&e.target.closest?e.target.closest('.ux-theme-btn,.ux-deck-btn[aria-label="Temas"]'):null;
     if(!alvo)return;
     if(Date.now()-lastLongPress<700)return;
     e.preventDefault();e.stopPropagation();
-    openSheet();
+    if(alvo.classList.contains("ux-deck-btn")){
+      var next=order[(order.indexOf(current())+1)%order.length];
+      apply(next);
+      toast("Tema: "+names[next]);
+    }else{
+      openSheet();
+    }
   },true);
   /* o clique que fecha o segurar não pode ciclar o modo */
   document.addEventListener("click",function(e){
@@ -51339,10 +51346,11 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     var btn=themeBtn();
     if(!btn||!btn.parentNode)return;
     if(!btn.__uxModesLongPress){btn.__uxModesLongPress=true;armLongPress(btn);}
-    /* segurar o Modos do deck também abre a lista; o toque rápido
-       continua ciclando pelo deck, como sempre */
+    /* Temas do deck: toque troca de tema (a lista é no botão do topo) */
     var deckBtn=document.querySelector('.ux-deck-btn[aria-label="Temas"]');
-    if(deckBtn&&!deckBtn.__uxModesLongPress){deckBtn.__uxModesLongPress=true;armLongPress(deckBtn);}
+    if(deckBtn&&deckBtn.title!=="Temas — toque para trocar de tema"){
+      deckBtn.title="Temas — toque para trocar de tema";
+    }
     if(star.parentNode!==btn.parentNode||star.nextSibling!==btn){
       btn.parentNode.insertBefore(star,btn);
     }
@@ -62050,7 +62058,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="5.0";
+var UTILIXS_VERSAO="5.1";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
