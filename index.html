@@ -766,7 +766,6 @@ html[data-theme="dark"] .fb-standings tr.vitoria{background:#2C3A30}
 .ux-vocab-peca{background:#e7f6f2;border:1px solid #bfe0d8;border-radius:14px;padding:.42rem .65rem;font-size:12.5px;color:#315f5c;line-height:1.3}
 .ux-vocab-peca b{display:block;font-size:15px;color:#173b3a}
 .ux-vocab-seen{text-align:center;color:#5d7370;font-size:12.5px;font-weight:700;margin-top:.7rem}
-@media(max-width:560px){.jmp-grid .jmp-card.destaque{grid-column:span 1}.jmp-grid .jmp-card.destaque:first-child{grid-column:span 2}.jmp-grid .jmp-card.destaque .jmp-capa{aspect-ratio:4/3}.jmp-grid .jmp-card.destaque:first-child .jmp-capa{aspect-ratio:16/8.2}}
 .ux-vocab .nx-card{background:rgba(255,255,255,.72)!important;border-color:#bfe0d8!important}
 .ux-vocab .field{background:#fff!important;color:#173b3a!important;border-color:#bfe0d8!important}
 /* Vocabulário: fonte limpa e legível em tudo (pedido do dono) */
@@ -2627,9 +2626,7 @@ html.ux-no-apk .ux-apk{display:none!important}
 .jmp-card{border:0;padding:0;background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;text-align:left;font:inherit;box-shadow:0 9px 20px rgba(7,80,90,.18);display:flex;flex-direction:column;transition:transform .16s ease,box-shadow .16s ease}
 .jmp-card:hover,.jmp-card:focus-visible{transform:translateY(-3px);box-shadow:0 15px 28px rgba(7,80,90,.26);outline:none}
 .jmp-card:focus-visible{box-shadow:0 0 0 3px #0b3b4d,0 15px 28px rgba(7,80,90,.26)}
-.jmp-card.destaque{grid-column:span 2}
 .jmp-capa{position:relative;display:block;aspect-ratio:4/3;overflow:hidden}
-.jmp-card.destaque .jmp-capa{aspect-ratio:8/3.4}
 .jmp-capa svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jmp-badge{position:absolute;top:.5rem;left:.5rem;background:#ffd21f;color:#5c4300;font-size:11px;font-weight:950;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:.2rem .55rem;box-shadow:0 3px 8px rgba(0,0,0,.22);z-index:2}
 .jmp-jogadores{position:absolute;top:.5rem;right:.5rem;background:rgba(6,40,54,.72);color:#fff;font-size:11px;font-weight:850;border-radius:999px;padding:.22rem .55rem;z-index:2}
@@ -2647,8 +2644,6 @@ html.ux-no-apk .ux-apk{display:none!important}
   .jmp-top{flex-direction:column}
   .jmp-search{flex:none}
   .jmp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
-  .jmp-card.destaque{grid-column:span 2}
-  .jmp-card.destaque .jmp-capa{aspect-ratio:16/8.2}
   .jmp-card-info b{font-size:15px}
   .jmp-cat{font-size:12.5px;padding:.42rem .7rem .42rem .45rem;min-height:42px}
   .jmp-cat i{width:28px;height:28px;font-size:15px}
@@ -25197,10 +25192,10 @@ function toolFakeNews(root){
 }
 /* ---------- Jogos: portal de tabuleiro ---------- */
 var JM_JOGOS=[
- {id:"xadrez",nome:"Xadrez",desc:"Contra o computador em 3 níveis, 2 jogadores ou Bluetooth — tabuleiro moderno.",cats:["tabuleiro","dois","sozinho"],jog:"1–2 jog.",novo:true,destaque:true},
- {id:"ludo",nome:"Ludo",desc:"Role o dado, saia da base, capture e chegue ao centro.",cats:["tabuleiro","dados","dois"],jog:"2–4 jog.",novo:true,destaque:true},
- {id:"domino",nome:"Dominó",desc:"Combine os pontos e feche o jogo antes do rival.",cats:["tabuleiro","dois"],jog:"2 jog.",destaque:true},
- {id:"damas",nome:"Damas",desc:"Captura obrigatória e dama voadora.",cats:["tabuleiro","dois"],jog:"2 jog.",destaque:true},
+ {id:"xadrez",nome:"Xadrez",desc:"Contra o computador em 3 níveis, 2 jogadores ou Bluetooth — tabuleiro moderno.",cats:["tabuleiro","dois","sozinho"],jog:"1–2 jog.",novo:true},
+ {id:"ludo",nome:"Ludo",desc:"Role o dado, saia da base, capture e chegue ao centro.",cats:["tabuleiro","dados","dois"],jog:"2–4 jog.",novo:true},
+ {id:"domino",nome:"Dominó",desc:"Combine os pontos e feche o jogo antes do rival.",cats:["tabuleiro","dois"],jog:"2 jog."},
+ {id:"damas",nome:"Damas",desc:"Captura obrigatória e dama voadora.",cats:["tabuleiro","dois"],jog:"2 jog."},
  {id:"naval",nome:"Batalha Naval",desc:"Esconda a frota e afunde os navios do rival.",cats:["tabuleiro","dois"],jog:"2 jog.",novo:true},
  {id:"cobras",nome:"Cobras e Escadas",desc:"Suba pelas escadas, fuja das cobras até o 100.",cats:["tabuleiro","dados","dois"],jog:"2 jog.",novo:true},
  {id:"lig4",nome:"Lig 4",desc:"Quatro fichas em linha vencem.",cats:["tabuleiro","dois"],jog:"2 jog.",novo:true},
@@ -25320,7 +25315,7 @@ function toolJogosClassicos(root){
       h+='<div class="jmp-vazio">Nenhum jogo encontrado para “'+esc(busca)+'”.<br><button type="button" class="jmp-voltar" id="jmp-limpar" style="margin-top:.7rem">Ver todos os jogos</button></div>';
     }else{
       h+='<div class="jmp-grid">'+lista.map(function(j){
-        return '<button type="button" class="jmp-card'+(j.destaque&&categoria==="todos"&&!q?" destaque":"")+'" data-jm-jogo="'+j.id+'" aria-label="Jogar '+esc(j.nome)+'">'+
+        return '<button type="button" class="jmp-card" data-jm-jogo="'+j.id+'" aria-label="Jogar '+esc(j.nome)+'">'+
         '<span class="jmp-capa">'+jmCapaSvg(j.id)+(j.novo?'<span class="jmp-badge">Novo</span>':"")+'<span class="jmp-jogadores">'+esc(j.jog)+'</span></span>'+
         '<span class="jmp-card-info"><b>'+esc(j.nome)+'</b><span>'+esc(j.desc)+'</span></span></button>';
       }).join("")+'</div>';
@@ -62228,7 +62223,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="5.4";
+var UTILIXS_VERSAO="5.5";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
