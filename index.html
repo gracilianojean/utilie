@@ -1070,28 +1070,74 @@ button.ux-hum-node:hover{border-color:var(--accent)}
 .ux-hum-node .ux-evo-img-fallback{margin-bottom:.65rem;min-height:170px}
 .ux-evo-strip .ux-evo-img-fallback{border-radius:0;height:150px;min-height:150px;padding:.5rem}
 .ux-evo-strip .ux-evo-img-fallback small{display:none}
-.ux-map-center{margin:.9rem auto .2rem;width:fit-content;max-width:100%;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:.6rem 1.3rem;font-size:17px;font-weight:850;text-align:center;box-shadow:0 8px 22px rgba(20,40,35,.14)}
-.ux-map{margin-top:.4rem}
-.ux-map-node{margin:.5rem 0}
-.ux-map-node>summary{list-style:none;cursor:pointer;position:relative;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--border));background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--ink);border-radius:16px;padding:.65rem 2.5rem .65rem .9rem;min-height:44px}
-.ux-map-node>summary::-webkit-details-marker{display:none}
-.ux-map-node>summary:hover{border-color:var(--accent)}
-.ux-map-node>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ux-map-node>summary::after{content:"+";position:absolute;right:.7rem;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 22%,var(--panel));color:var(--ink);font-size:17px;font-weight:800;line-height:1}
-.ux-map-node[open]>summary::after{content:"–"}
-.ux-map-node.d1>summary{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
-.ux-map-t{display:block;font-size:15.5px;font-weight:800;line-height:1.3}
-.ux-map-node.d0>.ux-map-t,.ux-map-node.d0>summary .ux-map-t{font-size:16.5px}
-.ux-map-d{display:block;margin-top:.15rem;font-size:13px;line-height:1.5;color:var(--dim)}
-.ux-map-kids{margin:.35rem 0 .15rem .65rem;padding-left:.85rem;border-left:2px solid color-mix(in srgb,var(--accent) 32%,var(--border))}
-.ux-map-leaf{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:14px;padding:.55rem .85rem;margin:.4rem 0}
-.ux-map-leaf b{display:block;font-size:14.5px;line-height:1.35}
-.ux-map-leaf span{display:block;margin-top:.12rem;font-size:13px;line-height:1.55;color:var(--dim)}
-button.ux-map-sp{cursor:pointer;min-height:44px}
-button.ux-map-sp:hover{border-color:var(--accent)}
-button.ux-map-sp b{color:var(--accent)}
-.ux-map-chip{margin-top:.5rem;min-height:36px;padding:.35rem .8rem;font-size:12.5px}
-@media(prefers-reduced-motion:reduce){.ux-map-node>summary{transition:none}}
+/* Mapa mental da Evolução no layout da foto de referência do dono:
+   título grande, nó central preto à esquerda, espinha vertical, ramos
+   bege, sub-ramos cinza-claros e folhas em texto pequeno à direita,
+   sobre fundo creme (cores fixas, iguais em todos os temas). */
+.ux-mm{background:#f7f5ef;color:#22201c;border:1px solid #e3ded2;border-radius:8px;padding:18px 10px 24px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.ux-mm-title{font-size:clamp(38px,11vw,78px);line-height:.95;margin:0;color:#1c1b18;font-weight:850;letter-spacing:-.035em}
+.ux-mm-hint{margin:.55rem 0 0;font-size:12.5px;color:#6b665c;line-height:1.55;max-width:56ch}
+.ux-mm-controls{display:flex;gap:.45rem;margin:.85rem 0 1.2rem;flex-wrap:wrap}
+.ux-mm-controls button{background:#fff;border:1px solid #d8d2c4;color:#33302a;border-radius:999px;padding:.38rem .85rem;font-size:12.5px;font-weight:650;cursor:pointer;min-height:36px;font-family:inherit}
+.ux-mm-controls button:hover{border-color:#b08d6d}
+.ux-mm-tree{display:flex;align-items:stretch;--mm-c:58px;--mm-main:82px;--mm-sub:72px;--mm-g:10px;--mm-half:5px;--mm-main-y:31px;--mm-sub-y:25px;--mm-leaf-y:12px;--mm-main-cy:22px;--mm-sub-cy:19px;--mm-line:#8a857a}
+.ux-mm-center-col{flex:0 0 var(--mm-c);position:relative}
+.ux-mm-center{position:sticky;top:40vh;background:#171713;color:#fff;font-weight:800;font-size:9.5px;letter-spacing:-.02em;line-height:1.3;padding:10px 6px;overflow-wrap:break-word;hyphens:auto}
+.ux-mm-center::after{content:"";position:absolute;right:calc(var(--mm-half) * -1);top:50%;width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-branches{flex:1;min-width:0;padding-left:var(--mm-g)}
+.ux-mm-main{position:relative;display:flex;padding:9px 0}
+.ux-mm-main::before{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:0;bottom:0;width:1px;background:var(--mm-line)}
+.ux-mm-main:first-child::before{top:var(--mm-main-y)}
+.ux-mm-main:last-child::before{bottom:calc(100% - var(--mm-main-y))}
+.ux-mm-main::after{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:var(--mm-main-y);width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-main-head{flex:0 0 var(--mm-main);min-width:0}
+.ux-mm-main-box{position:relative;width:100%;text-align:left;background:#c09a7a;color:#fff;border:0;border-radius:2px;padding:8px 10px 8px 6px;font-family:inherit;font-size:9.5px;letter-spacing:-.01em;font-weight:750;line-height:1.3;cursor:pointer;min-height:44px;overflow-wrap:break-word;hyphens:auto}
+.ux-mm-main-box:hover{background:#b18a68}
+.ux-mm-sub-box{position:relative;width:100%;text-align:left;background:#e9e5dc;color:#2c2a25;border:0;border-radius:2px;padding:7px 10px 7px 6px;font-family:inherit;font-size:9.5px;letter-spacing:-.01em;font-weight:650;line-height:1.3;cursor:pointer;min-height:38px;overflow-wrap:break-word;hyphens:auto}
+.ux-mm-sub-box:hover{background:#ded8cc}
+.ux-mm-main-box:focus-visible,.ux-mm-sub-box:focus-visible,.ux-mm-leaf:focus-visible,.ux-mm-controls button:focus-visible{outline:2px solid #171713;outline-offset:2px}
+.ux-mm-tog{position:absolute;right:4px;top:4px;font-size:11px;font-weight:800;opacity:.85;line-height:1}
+.ux-mm-desc{display:none;margin:5px 1px 0;font-size:11px;line-height:1.5;color:#7a7468}
+.ux-mm-subs{flex:1;min-width:0;padding-left:var(--mm-g);position:relative}
+.ux-mm-subs::after,.ux-mm-main>.ux-mm-leaves::after{content:"";position:absolute;left:0;top:var(--mm-main-cy);width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-sub{position:relative;display:flex;padding:6px 0}
+.ux-mm-sub::before{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:0;bottom:0;width:1px;background:var(--mm-line)}
+.ux-mm-sub:first-child::before{top:var(--mm-sub-y)}
+.ux-mm-sub:last-child::before{bottom:calc(100% - var(--mm-sub-y))}
+.ux-mm-sub::after{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:var(--mm-sub-y);width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-sub-head{flex:0 0 var(--mm-sub);min-width:0}
+.ux-mm-leaves{flex:1;min-width:0;padding-left:var(--mm-g);position:relative}
+.ux-mm-sub .ux-mm-leaves::after{content:"";position:absolute;left:0;top:var(--mm-sub-cy);width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-leaf{position:relative;display:block;width:100%;text-align:left;background:none;border:0;padding:4px 0 4px 2px;font-family:inherit;color:#3d3a33;overflow-wrap:anywhere}
+button.ux-mm-leaf{cursor:pointer;min-height:36px}
+.ux-mm-leaf::before{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:0;bottom:0;width:1px;background:var(--mm-line)}
+.ux-mm-leaf:first-child::before{top:var(--mm-leaf-y)}
+.ux-mm-leaf:last-child::before{bottom:calc(100% - var(--mm-leaf-y))}
+.ux-mm-leaf::after{content:"";position:absolute;left:calc(var(--mm-half) * -1);top:var(--mm-leaf-y);width:var(--mm-half);height:1px;background:var(--mm-line)}
+.ux-mm-leaf b{display:block;font-size:11.5px;font-weight:700;line-height:1.35;color:#2c2a25}
+.ux-mm-leaf span{display:block;font-size:10.5px;line-height:1.5;color:#6f6a5f;margin-top:1px}
+button.ux-mm-leaf b{text-decoration:underline dotted #b08d6d;text-underline-offset:3px}
+button.ux-mm-leaf:hover b{color:#8a5a33}
+.ux-mm-main.closed>.ux-mm-subs,.ux-mm-main.closed>.ux-mm-leaves,.ux-mm-sub.closed>.ux-mm-leaves{display:none}
+@media(min-width:640px){
+.ux-mm{padding:28px 26px 34px}
+.ux-mm-desc{display:block}
+.ux-mm-tree{--mm-c:132px;--mm-main:158px;--mm-sub:168px;--mm-g:26px;--mm-half:13px;--mm-main-y:40px;--mm-sub-y:31px;--mm-leaf-y:14px;--mm-main-cy:26px;--mm-sub-cy:23px}
+.ux-mm-center{font-size:16px;padding:16px 14px}
+.ux-mm-main{padding:14px 0}
+.ux-mm-main-box{font-size:14px;padding:12px 20px 12px 12px;min-height:52px}
+.ux-mm-sub{padding:8px 0}
+.ux-mm-sub-box{font-size:13.5px;padding:10px 20px 10px 12px;min-height:46px}
+.ux-mm-leaf{padding:5px 0 5px 2px}
+.ux-mm-leaf b{font-size:13px}
+.ux-mm-leaf span{font-size:12px}
+}
+@media(min-width:960px){
+.ux-mm-tree{--mm-c:160px;--mm-main:190px;--mm-sub:205px}
+.ux-mm-leaf b{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){.ux-mm *{transition:none}}
+
 </style>
 
 <style id="ux-polish">
@@ -30996,36 +31042,50 @@ node("Homo sapiens","Há 300 mil anos até hoje","Nós: linguagem complexa, cult
 '<p class="ux-hum-intro">Repare na ordem das mudanças: primeiro veio <b>andar ereto</b> (australopitecos), depois <b>ferramentas</b> (Homo habilis), depois <b>fogo e viagens</b> (Homo erectus) — e o cérebro grande foi crescendo ao longo de todo esse caminho, não de uma vez. A imagem clássica do “macaco curvado virando homem em fila” está errada porque sugere uma fila única; o certo é a árvore acima, com primos vivos e extintos lado a lado.</p></div>';
 }
 function mapaHTML(){
- function spLeaf(name){
-  var i=byName(name);if(i<0)return "";
-  var sp=EVOL_SPECIES[i];
-  return '<button type="button" class="ux-map-leaf ux-map-sp" data-evo-open="'+i+'"><b>'+esc(sp[0])+'</b>'+
-   '<span><i>'+esc(sp[1])+'</i> · '+esc(sp[3])+'</span></button>';
- }
- function nodeHTML(node,depth){
-  if(typeof node==="string")return spLeaf(node.slice(1));
-  var title=node[0],desc=node[1],kids=node[2];
-  if(!kids||typeof kids==="string"){
-   var chip="";
-   if(typeof kids==="string"){
-    var i=byName(kids.slice(1));
-    if(i>=0)chip='<button type="button" class="ux-evo-chip ux-map-chip" data-evo-open="'+i+'">Ver a ficha: '+esc(EVOL_SPECIES[i][0])+'</button>';
-   }
-   return '<div class="ux-map-leaf"><b>'+esc(title)+'</b><span>'+esc(desc)+'</span>'+chip+'</div>';
+ function leafHTML(node){
+  if(typeof node==="string"){
+   var i=byName(node.slice(1));if(i<0)return "";
+   var sp=EVOL_SPECIES[i];
+   return '<button type="button" class="ux-mm-leaf" data-evo-open="'+i+'"><b>'+esc(sp[0])+'</b>'+
+    '<span><i>'+esc(sp[1])+'</i> · '+esc(sp[3])+'</span></button>';
   }
-  return '<details class="ux-map-node d'+depth+'"'+(depth===0?" open":"")+'><summary>'+
-   '<span class="ux-map-t">'+esc(title)+'</span>'+
-   (desc?'<span class="ux-map-d">'+esc(desc)+'</span>':"")+'</summary>'+
-   '<div class="ux-map-kids">'+kids.map(function(k){return nodeHTML(k,depth+1);}).join("")+'</div></details>';
+  var title=node[0],note=node[1],link=node[2];
+  if(typeof link==="string"){
+   var j=byName(link.slice(1));
+   if(j>=0)return '<button type="button" class="ux-mm-leaf" data-evo-open="'+j+'"><b>'+esc(title)+'</b>'+
+    '<span>'+esc(note)+' Toque para ver a ficha: '+esc(EVOL_SPECIES[j][0])+'.</span></button>';
+  }
+  return '<div class="ux-mm-leaf"><b>'+esc(title)+'</b><span>'+esc(note)+'</span></div>';
  }
- return '<div class="nx-card"><h3 class="nt-h3">Mapa mental da evolução</h3>'+
-  '<p class="nt-mut">O mapa inteiro num lugar só: toque num ramo para abrir ou fechar. Nas espécies, o toque abre a ficha completa, com foto.</p>'+
-  '<div class="ux-map-center">Evolução das Espécies</div>'+
-  '<div class="nx-row" style="justify-content:center;margin:.7rem 0 .2rem">'+
-  '<button type="button" class="nx-btn sec" id="evo-map-all">Abrir tudo</button>'+
-  '<button type="button" class="nx-btn sec" id="evo-map-main">Só os ramos principais</button></div>'+
-  '<div class="ux-map">'+EVOL_MAP.map(function(n){return nodeHTML(n,0);}).join("")+'</div></div>';
+ function subHTML(node){
+  return '<div class="ux-mm-sub"><div class="ux-mm-sub-head">'+
+   '<button type="button" class="ux-mm-sub-box" data-mm-toggle aria-expanded="true">'+esc(node[0])+
+   '<span class="ux-mm-tog" aria-hidden="true">–</span></button>'+
+   (node[1]?'<p class="ux-mm-desc">'+esc(node[1])+'</p>':"")+'</div>'+
+   '<div class="ux-mm-leaves">'+node[2].map(leafHTML).join("")+'</div></div>';
+ }
+ function mainHTML(node){
+  var kids=node[2];
+  var hasSubs=kids.some(function(k){return Array.isArray(k)&&Array.isArray(k[2]);});
+  var body=hasSubs
+   ? '<div class="ux-mm-subs">'+kids.map(subHTML).join("")+'</div>'
+   : '<div class="ux-mm-leaves">'+kids.map(leafHTML).join("")+'</div>';
+  return '<div class="ux-mm-main"><div class="ux-mm-main-head">'+
+   '<button type="button" class="ux-mm-main-box" data-mm-toggle aria-expanded="true">'+esc(node[0])+
+   '<span class="ux-mm-tog" aria-hidden="true">–</span></button>'+
+   (node[1]?'<p class="ux-mm-desc">'+esc(node[1])+'</p>':"")+'</div>'+body+'</div>';
+ }
+ return '<div class="ux-mm"><h3 class="ux-mm-title">MAPA MENTAL</h3>'+
+  '<p class="ux-mm-hint">Toque num ramo bege ou cinza para abrir e fechar. Nas espécies sublinhadas, o toque abre a ficha completa, com foto.</p>'+
+  '<div class="ux-mm-controls">'+
+  '<button type="button" id="evo-map-all">Abrir tudo</button>'+
+  '<button type="button" id="evo-map-main">Só os ramos principais</button></div>'+
+  '<div class="ux-mm-tree">'+
+  '<div class="ux-mm-center-col"><div class="ux-mm-center">Evolução das Espécies</div></div>'+
+  '<div class="ux-mm-branches">'+EVOL_MAP.map(mainHTML).join("")+'</div>'+
+  '</div></div>';
 }
+
 function timelineHTML(){
  return '<div class="nx-card"><h3 class="nt-h3">Linha do tempo da vida</h3>'+
   '<p class="nt-mut" style="margin-bottom:1rem">Do primeiro micróbio a nós: '+EVOL_TIMELINE.length+' marcos em 4,5 bilhões de anos. Toque numa espécie para abrir a ficha dela.</p>'+
@@ -31110,11 +31170,21 @@ function simStep(n){
 function wire(keepFocus){
  $$(root,"[data-evo-open]").forEach(function(b){
   b.addEventListener("click",function(){openSpecies(Number(b.getAttribute("data-evo-open")));});});
+ function mmSet(btn,open){
+  var node=btn.parentNode.parentNode;
+  node.classList.toggle("closed",!open);
+  btn.setAttribute("aria-expanded",String(open));
+  var tog=btn.querySelector(".ux-mm-tog");if(tog)tog.textContent=open?"–":"+";
+ }
+ $$(root,"[data-mm-toggle]").forEach(function(b){
+  b.addEventListener("click",function(){
+   mmSet(b,b.parentNode.parentNode.classList.contains("closed"));});});
  var mapAll=$(root,"#evo-map-all"),mapMain=$(root,"#evo-map-main");
  if(mapAll)mapAll.addEventListener("click",function(){
-  $$(root,".ux-map-node").forEach(function(d){d.open=true;});});
+  $$(root,"[data-mm-toggle]").forEach(function(b){mmSet(b,true);});});
  if(mapMain)mapMain.addEventListener("click",function(){
-  $$(root,".ux-map-node").forEach(function(d){d.open=d.classList.contains("d0");});});
+  $$(root,"[data-mm-toggle]").forEach(function(b){
+   mmSet(b,b.classList.contains("ux-mm-main-box"));});});
  var q=$(root,"#evo-q");
  if(q){
   q.addEventListener("input",function(){
@@ -63171,7 +63241,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.0";
+var UTILIXS_VERSAO="6.1";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
