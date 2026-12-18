@@ -8413,6 +8413,8 @@ box.innerHTML=navHtml()+'<div id="sp-body">'+inner+'</div>';
 $$(box,"[data-sport]").forEach(function(b){b.addEventListener("click",function(){
 sport=b.getAttribute("data-sport");view={kind:"list"};teamTab="jogos";render();
 });});
+var navEl=$(box,".sp-nav"),selBtn=$(box,'[data-sport="'+sport+'"]');
+if(navEl&&selBtn){navEl.scrollLeft=Math.max(0,selBtn.offsetLeft-(navEl.clientWidth-selBtn.offsetWidth)/2);}
 return $(box,"#sp-body");
 }
 function dayLabelOf(d){
@@ -65952,7 +65954,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.7";
+var UTILIXS_VERSAO="6.8";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -67169,6 +67171,33 @@ html[data-theme] body .jmp-stage .jm-vs{color:#40506B}
 html[data-theme] body .jmp-stage>.jm-regras summary{color:#14213D}
 /* filtro por livro da amostra quebra linha no celular, sem rolar de lado */
 #jg-books{flex-wrap:wrap;overflow:visible}
+</style>
+
+<style id="utilixs-esportes-rolagem">
+/* ===== Esportes: modalidades numa fileira só, com rolagem pro lado
+   (pedido do Jean, 18/12/2026). Chips em pílula com ícone e nome,
+   nas cores de cada modo; a escolhida fica preenchida. ===== */
+.sp-nav{position:relative;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;
+  margin:0 0 12px;padding:2px 2px 4px;border:none;border-radius:0;background:none}
+.sp-nav::-webkit-scrollbar{display:none}
+.sp-nav-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:37px;
+  padding:.35rem .85rem;border:1px solid color-mix(in srgb,var(--card-border) 80%,transparent);
+  border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;
+  font-weight:550;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sp-nav-btn .sp-ic{width:16px;height:16px;flex-shrink:0;color:var(--dim)}
+.sp-nav-lab{flex:none;white-space:nowrap;overflow:visible}
+.sp-nav-chev{display:none}
+.sp-nav-btn:active{background:var(--soft);transform:scale(.97)}
+.sp-nav-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sp-nav-btn[aria-pressed="true"]{background:var(--strong);border-color:var(--strong);
+  color:var(--on-strong);font-weight:700}
+.sp-nav-btn[aria-pressed="true"] .sp-ic{color:var(--on-strong)}
+/* Os ajustes de contraste antigos pintavam o nome da modalidade com a
+   cor do painel (fundo escuro da página); no chip o fundo é o painel,
+   então o nome segue a cor do próprio botão em todos os modos. */
+html[data-theme] .sp-nav .sp-nav-lab{color:inherit!important}
+@media(prefers-reduced-motion:reduce){.sp-nav-btn:active{transform:none}}
 </style>
 </body>
 
