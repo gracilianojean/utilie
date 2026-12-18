@@ -8415,6 +8415,9 @@ sport=b.getAttribute("data-sport");view={kind:"list"};teamTab="jogos";render();
 });});
 var navEl=$(box,".sp-nav"),selBtn=$(box,'[data-sport="'+sport+'"]');
 if(navEl&&selBtn){navEl.scrollLeft=Math.max(0,selBtn.offsetLeft-(navEl.clientWidth-selBtn.offsetWidth)/2);}
+/* Dias roláveis: o dia escolhido fica visível na fileira, como a modalidade. */
+var daysEl=$(box,".sp-days-scroll"),selDay=daysEl?$(daysEl,'.sp-chip-mini[aria-pressed="true"]'):null;
+if(daysEl&&selDay){daysEl.scrollLeft=Math.max(0,selDay.offsetLeft-(daysEl.clientWidth-selDay.offsetWidth)/2);}
 return $(box,"#sp-body");
 }
 function dayLabelOf(d){
@@ -8725,9 +8728,9 @@ var progressHtml=(loadingN?loadingHtml("Buscando jogos em "+selected.length+" co
 (!loadingN&&errorN?errHtml(errorN+(errorN===1?" competição não respondeu":" competições não responderam")+" agora; as outras estão na lista.",'id="nt-fbretryall"'):"");
 var emptyHtml=(!loadingN&&!total&&!search&&!liveOnly?'<p class="sp-empty sp-card">'+(womenOnly?"Sem jogos de futebol feminino nesta data. Experimente Ontem ou Amanhã, ou desligue o filtro Futebol feminino.":"Sem jogos nesta data. Experimente Ontem ou Amanhã — competição sem jogo não aparece na lista.")+'</p>':"");
 var body=shell(
-'<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data">'+
+'<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data"><span class="sp-days-scroll">'+
 dayChipsHtml("data-setday",day)+
-'<span class="sp-mini-actions">'+
+'</span><span class="sp-mini-actions">'+
 '<button type="button" class="sp-bell-mini" id="nt-fbnotify-mini" aria-pressed="'+(fbNotifyAll()&&fbPerm()==="granted")+'" aria-label="Avisos de escalação, início, gol e fim de jogo das principais ligas" title="Avisos: escalação, início, gol e fim de jogo (principais ligas)">'+FB_BELL+'</button>'+
 '<button type="button" class="sp-refresh-mini" id="nt-fbrefresh" aria-label="Atualizar os jogos" title="Atualizar">↻ Atualizar</button></span></div>'+
 '<div class="sp-bar"><input type="search" class="sp-input sp-search" id="nt-fbsearch" placeholder="Buscar time em qualquer dia…" aria-label="Buscar time em qualquer dia" value="'+esc(search)+'">'+
@@ -9400,9 +9403,9 @@ inner+='<div class="sp-tabs" role="group" aria-label="Liga">'+cfg.leagues.map(fu
 return '<button type="button" class="chip" data-team-league="'+l.code+'" aria-pressed="'+(code===l.code)+'">'+esc(l.label)+'</button>';
 }).join("")+'</div>';
 }
-inner+='<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data">'+
+inner+='<div class="sp-controls"><div class="sp-date sp-date-mini" role="group" aria-label="Escolher data"><span class="sp-days-scroll">'+
 dayChipsHtml("data-tsetday",d)+
-'<span class="sp-mini-actions"><button type="button" class="sp-refresh-mini" id="nt-sprefresh" aria-label="Atualizar os jogos" title="Atualizar">↻ Atualizar</button></span></div>'+
+'</span><span class="sp-mini-actions"><button type="button" class="sp-refresh-mini" id="nt-sprefresh" aria-label="Atualizar os jogos" title="Atualizar">↻ Atualizar</button></span></div>'+
 '<div class="sp-bar"><input type="search" class="sp-input sp-search" id="nt-spsearch" placeholder="Buscar time…" aria-label="Buscar time" value="'+esc(teamSearch)+'">'+
 '</div></div>'+
 '<div class="sp-tabs" role="group" aria-label="Jogos ou classificação">'+
@@ -65954,7 +65957,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.8";
+var UTILIXS_VERSAO="6.9";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -67198,6 +67201,20 @@ html[data-theme] body .jmp-stage>.jm-regras summary{color:#14213D}
    então o nome segue a cor do próprio botão em todos os modos. */
 html[data-theme] .sp-nav .sp-nav-lab{color:inherit!important}
 @media(prefers-reduced-motion:reduce){.sp-nav-btn:active{transform:none}}
+/* ===== Esportes: dias também numa fileira só, com rolagem pro lado
+   (pedido do Jean, 18/12/2026), no futebol e nos outros esportes
+   com escolha de dia. O sininho e o Atualizar ficam fora da rolagem,
+   sempre visíveis à direita. ===== */
+.sp-date-mini{flex-wrap:nowrap;align-items:center}
+.sp-days-scroll{position:relative;display:flex;gap:4px;flex:1 1 auto;min-width:0;
+  overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;overscroll-behavior-x:contain;padding:3px 2px}
+.sp-days-scroll::-webkit-scrollbar{display:none}
+.sp-days-scroll .sp-chip-mini{flex:0 0 auto;white-space:nowrap}
+.sp-date-mini .sp-mini-actions{flex:0 0 auto;margin-left:2px}
+html[data-theme] .sp-days-scroll .sp-chip-mini[aria-pressed="true"]{
+  background:var(--strong)!important;color:var(--on-strong)!important;
+  border-color:var(--strong)!important;font-weight:700}
 </style>
 </body>
 
