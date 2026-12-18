@@ -1054,6 +1054,46 @@ button.ux-hum-node:hover{border-color:var(--accent)}
 
 </style>
 
+<style id="ux-2026-12-17d">
+/* Utiliê 6.0 — mapa mental interativo na Evolução das espécies e fotos das
+   espécies com reserva (Wikimedia -> arquivo local -> cartão), para nunca
+   ficar espaço vazio no site publicado. */
+.ux-evo .nt-tabs{grid-template-columns:1fr 1fr}
+@media(min-width:640px){.ux-evo .nt-tabs{grid-template-columns:repeat(3,1fr)}}
+.ux-evo-img-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:150px;padding:1rem;text-align:center;border-radius:14px;background:color-mix(in srgb,var(--accent) 13%,var(--panel-2));color:var(--dim)}
+.ux-evo-img-fallback svg{color:var(--accent)}
+.ux-evo-img-fallback small{font-size:12.5px;line-height:1.45;max-width:34ch}
+.ux-evo-card-img{max-width:none}
+.ux-evo-img-fallback.ux-evo-card-img{border-radius:20px 20px 0 0}
+.ux-evo-fig .ux-evo-img-fallback{border-radius:0;min-height:190px}
+.ux-evo-vs .ux-evo-img-fallback{margin-bottom:.6rem;min-height:130px}
+.ux-hum-node .ux-evo-img-fallback{margin-bottom:.65rem;min-height:170px}
+.ux-evo-strip .ux-evo-img-fallback{border-radius:0;height:150px;min-height:150px;padding:.5rem}
+.ux-evo-strip .ux-evo-img-fallback small{display:none}
+.ux-map-center{margin:.9rem auto .2rem;width:fit-content;max-width:100%;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:.6rem 1.3rem;font-size:17px;font-weight:850;text-align:center;box-shadow:0 8px 22px rgba(20,40,35,.14)}
+.ux-map{margin-top:.4rem}
+.ux-map-node{margin:.5rem 0}
+.ux-map-node>summary{list-style:none;cursor:pointer;position:relative;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--border));background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--ink);border-radius:16px;padding:.65rem 2.5rem .65rem .9rem;min-height:44px}
+.ux-map-node>summary::-webkit-details-marker{display:none}
+.ux-map-node>summary:hover{border-color:var(--accent)}
+.ux-map-node>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ux-map-node>summary::after{content:"+";position:absolute;right:.7rem;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent) 22%,var(--panel));color:var(--ink);font-size:17px;font-weight:800;line-height:1}
+.ux-map-node[open]>summary::after{content:"–"}
+.ux-map-node.d1>summary{background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.ux-map-t{display:block;font-size:15.5px;font-weight:800;line-height:1.3}
+.ux-map-node.d0>.ux-map-t,.ux-map-node.d0>summary .ux-map-t{font-size:16.5px}
+.ux-map-d{display:block;margin-top:.15rem;font-size:13px;line-height:1.5;color:var(--dim)}
+.ux-map-kids{margin:.35rem 0 .15rem .65rem;padding-left:.85rem;border-left:2px solid color-mix(in srgb,var(--accent) 32%,var(--border))}
+.ux-map-leaf{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--panel);color:var(--ink);border-radius:14px;padding:.55rem .85rem;margin:.4rem 0}
+.ux-map-leaf b{display:block;font-size:14.5px;line-height:1.35}
+.ux-map-leaf span{display:block;margin-top:.12rem;font-size:13px;line-height:1.55;color:var(--dim)}
+button.ux-map-sp{cursor:pointer;min-height:44px}
+button.ux-map-sp:hover{border-color:var(--accent)}
+button.ux-map-sp b{color:var(--accent)}
+.ux-map-chip{margin-top:.5rem;min-height:36px;padding:.35rem .8rem;font-size:12.5px}
+@media(prefers-reduced-motion:reduce){.ux-map-node>summary{transition:none}}
+</style>
+
 <style id="ux-polish">
 /* Refinamento visual geral — usa as variáveis de cada tema,
    então os 107 temas mantêm suas cores e identidade. */
@@ -30574,57 +30614,61 @@ var EVOL_SPECIES=[
 ["Pombos ancestrais","Dodô","Extinção em 1681"],["Pinguim-imperador","Ema"],0.001]
 ];
 /* Imagens livres (Wikimedia Commons) de cada espécie: [arquivo, legenda, crédito] */
+/* Foto de cada espécie: [arquivo local em assets/especies, legenda, crédito,
+   miniatura estável do Wikimedia Commons]. A miniatura é a fonte principal
+   (o site publicado é um arquivo só, sem a pasta assets); se ela falhar,
+   entra o arquivo local; se os dois falharem, um cartão de reserva. */
 var EVOL_IMG={
-"Cianobactérias":["cianobacterias","Cianobactérias vistas ao microscópio","Foto: Willem van Aken, CSIRO · CC BY 3.0 · Wikimedia Commons"],
-"Bactérias":["bacterias","Bactérias Escherichia coli em microscopia eletrônica","Domínio público · NIAID · Wikimedia Commons"],
-"Ameba":["ameba","Amoeba proteus com seus “pés falsos” (pseudópodes)","Foto: SmallRex · CC BY-SA 4.0 · Wikimedia Commons"],
-"Levedura":["levedura","Células de levedura (Saccharomyces cerevisiae) ao microscópio","Foto: Mogana Das Murtey e Patchamuthu Ramasamy · CC BY 3.0 · Wikimedia Commons"],
-"Algas verdes":["algas-verdes","Alface-do-mar (Ulva), uma alga verde","Foto: W.carter · CC0 · Wikimedia Commons"],
-"Musgos":["musgos","Tapete de musgos sobre o solo da floresta","Foto: IvoShandor · CC BY 2.5 · Wikimedia Commons"],
-"Samambaias":["samambaias","Broto de samambaia se desenrolando","Foto: Bernard Spragg · CC0 · Wikimedia Commons"],
-"Pinheiros":["pinheiros","Um pinheiro adulto","Foto: Vlad e Marina Butsky · CC BY 2.0 · Wikimedia Commons"],
-"Orquídeas":["orquideas","Flor de orquídea","Foto: Rohit Naniwadekar · CC BY-SA 4.0 · Wikimedia Commons"],
-"Esponjas-do-mar":["esponjas-do-mar","Esponjas-do-mar num recife de coral","Domínio público · Twilight Zone Expedition Team 2007, NOAA-OE · Wikimedia Commons"],
-"Águas-vivas":["aguas-vivas","Uma água-viva nadando","Foto: Derek Keats · CC BY-SA 2.0 · Wikimedia Commons"],
-"Trilobitas":["trilobitas","Fóssil de trilobita","Foto: Juan Carlos Fonseca Mata · CC BY-SA 4.0 · Wikimedia Commons"],
-"Abelhas":["abelhas","Abelha-europeia (Apis mellifera) numa flor","Foto: Andreas Trepte · CC BY-SA 2.5 · Wikimedia Commons"],
-"Borboleta-monarca":["borboleta-monarca","Borboleta-monarca (Danaus plexippus)","Foto: Derek Ramsey · GFDL 1.2 · Wikimedia Commons"],
-"Polvo":["polvo","Um polvo sobre o fundo do mar","Foto: albert kok · CC BY-SA 3.0 · Wikimedia Commons"],
-"Tubarão-branco":["tubarao-branco","Tubarão-branco nadando","Foto: Pterantula (Terry Goss) · CC BY 2.5 · Wikimedia Commons"],
-"Celacanto":["celacanto","Celacanto fotografado no oceano Índico","Foto: Bruce A.S. Henderson · CC BY 4.0 · Wikimedia Commons"],
-"Piramboia":["piramboia","Piramboia, o peixe-pulmonado sul-americano","Foto: autor não identificado no Wikimedia Commons · CC BY-SA 2.5 · Wikimedia Commons"],
-"Cavalo-marinho":["cavalo-marinho","Cavalo-marinho agarrado a uma alga com a cauda","Foto: Hans Hillewaert · CC BY-SA 4.0 · Wikimedia Commons"],
-"Sapos":["sapos","Sapo-cururu (Rhinella marina)","Foto: Benjamint444 · GFDL 1.2 · Wikimedia Commons"],
-"Axolote":["axolote","Axolote com suas brânquias externas","Foto: LoKiLeCh · CC BY-SA 3.0 · Wikimedia Commons"],
-"Tartaruga-verde":["tartaruga-verde","Tartaruga-verde (Chelonia mydas) nadando","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons"],
-"Jacaré-açu":["jacare-acu","Jacaré-açu (Melanosuchus niger)","Foto: Rigelus · CC BY-SA 3.0 · Wikimedia Commons"],
-"Camaleão":["camaleao","Camaleão-pantera sobre um galho","Foto: Rod Waddington · CC BY-SA 2.0 · Wikimedia Commons"],
-"Jiboia":["jiboia","Jiboia (Boa constrictor) enrolada num galho","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons"],
-"Tiranossauro":["tiranossauro","Esqueleto fóssil montado de Tyrannosaurus rex","Foto: ScottRobertAnselmo · CC BY-SA 3.0 · Wikimedia Commons"],
-"Tricerátops":["triceratops","Esqueleto fóssil montado de Triceratops","Foto: IJReid · CC BY 4.0 · Wikimedia Commons"],
-"Arqueopterix":["arqueopterix","O fóssil de Berlim do Archaeopteryx, com as penas marcadas na pedra","Foto: H. Raab · CC BY-SA 3.0 · Wikimedia Commons"],
-"Pinguim-imperador":["pinguim-imperador","Pinguins-imperadores adultos com um filhote na Antártida","Foto: Ian Duffy from UK · CC BY 2.0 · Wikimedia Commons"],
-"Beija-flor":["beija-flor","Beija-flor-tesoura (Eupetomena macroura), comum no Brasil","Foto: Dario Sanches · CC BY-SA 2.0 · Wikimedia Commons"],
-"Ema":["ema","Ema (Rhea americana), a maior ave das Américas","Foto: Rufus46 · CC BY-SA 3.0 · Wikimedia Commons"],
-"Ornitorrinco":["ornitorrinco","Ornitorrinco nadando","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons"],
-"Canguru-vermelho":["canguru-vermelho","Canguru-vermelho (Osphranter rufus)","Foto: fir0002 · GFDL 1.2 · Wikimedia Commons"],
-"Morcegos":["morcegos","Morcego em voo, com as asas de pele esticadas","Domínio público · US Fish and Wildlife Service · Wikimedia Commons"],
-"Baleia-azul":["baleia-azul","Baleia-azul vista de cima, ao lado de um barco","Domínio público · NOAA Photo Library · Wikimedia Commons"],
-"Elefante-africano":["elefante-africano","Elefante-africano-da-savana (Loxodonta africana)","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons"],
-"Onça-pintada":["onca-pintada","Onça-pintada (Panthera onca)","Domínio público · USFWS · Wikimedia Commons"],
-"Capivara":["capivara","Capivara (Hydrochoerus hydrochaeris) à beira da água","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons"],
-"Preguiça":["preguica","Preguiça-de-três-dedos agarrada a uma árvore","Domínio público · Stefan Laube · Wikimedia Commons"],
-"Tamanduá-bandeira":["tamandua-bandeira","Tamanduá-bandeira (Myrmecophaga tridactyla)","Foto: Malene Thyssen · CC BY-SA 3.0 · Wikimedia Commons"],
-"Cachorro":["cachorro","Um cachorro doméstico (Canis lupus familiaris)","Foto: Crkuberan · CC BY-SA 4.0 · Wikimedia Commons"],
-"Lêmure-de-cauda-anelada":["lemure-de-cauda-anelada","Lêmure-de-cauda-anelada (Lemur catta) em Madagascar","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons"],
-"Chimpanzé":["chimpanze","Chimpanzé (Pan troglodytes) — nosso primo vivo mais próximo","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons"],
-"Australopitecos":["australopitecos","Esqueleto reconstruído de “Lucy”, Australopithecus afarensis de 3,2 milhões de anos","Foto: 120 (Wikimedia Commons) · CC BY 2.5 · Wikimedia Commons"],
-"Homo habilis":["homo-habilis","Reconstrução facial forense do Homo habilis a partir de fósseis","Foto: Cicero Moraes · CC BY-SA 4.0 · Wikimedia Commons"],
-"Homo erectus":["homo-erectus","Fósseis do Homo erectus: calota craniana do “Homem de Java” e um fêmur","Foto: Eduard Pop et al · CC BY 4.0 · Wikimedia Commons"],
-"Neandertal":["neandertal","Esqueleto montado de neandertal em museu","Foto: Ryan Schwark · CC0 · Wikimedia Commons"],
-"Homo sapiens":["homo-sapiens","Humanos atuais (Homo sapiens)","Foto: Weltenbummler84 · CC BY-SA 2.0 de · Wikimedia Commons"],
-"Mamute":["mamute","Esqueleto montado de mamute-lanoso (Mammuthus primigenius)","Domínio público · Lou.gruber · Wikimedia Commons"],
-"Dodô":["dodo","Modelo e esqueleto de dodô em museu — nenhum exemplar completo restou","Foto: BazzaDaRambler · CC BY 2.0 · Wikimedia Commons"],
+"Cianobactérias":["cianobacterias","Cianobactérias vistas ao microscópio","Foto: Willem van Aken, CSIRO · CC BY 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/CSIRO_ScienceImage_4203_A_bluegreen_algae_species_Cylindrospermum_sp_under_magnification.jpg/500px-CSIRO_ScienceImage_4203_A_bluegreen_algae_species_Cylindrospermum_sp_under_magnification.jpg"],
+"Bactérias":["bacterias","Bactérias Escherichia coli em microscopia eletrônica","Domínio público · NIAID · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/E._coli_Bacteria_%287316101966%29.jpg/500px-E._coli_Bacteria_%287316101966%29.jpg"],
+"Ameba":["ameba","Amoeba proteus com seus “pés falsos” (pseudópodes)","Foto: SmallRex · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Amoeba_proteus_with_many_pseudopodia.jpg/500px-Amoeba_proteus_with_many_pseudopodia.jpg"],
+"Levedura":["levedura","Células de levedura (Saccharomyces cerevisiae) ao microscópio","Foto: Mogana Das Murtey e Patchamuthu Ramasamy · CC BY 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Saccharomyces_cerevisiae_SEM.jpg/500px-Saccharomyces_cerevisiae_SEM.jpg"],
+"Algas verdes":["algas-verdes","Montagem de algas verdes","Montagem: Snoteleks · CC0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Green_algae.png/500px-Green_algae.png"],
+"Musgos":["musgos","Tapete de musgos sobre o solo da floresta","Foto: IvoShandor · CC BY 2.5 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Tionesta-ac-moss2.jpg/500px-Tionesta-ac-moss2.jpg"],
+"Samambaias":["samambaias","Broto de samambaia se desenrolando","Foto: Bernard Spragg · CC0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Fern_frond._%289572140631%29.jpg/500px-Fern_frond._%289572140631%29.jpg"],
+"Pinheiros":["pinheiros","Um pinheiro adulto","Foto: Vlad e Marina Butsky · CC BY 2.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Pinus_jeffreyi_at_Lassen_Volcanic_National_Park.jpg/500px-Pinus_jeffreyi_at_Lassen_Volcanic_National_Park.jpg"],
+"Orquídeas":["orquideas","Flor de orquídea","Foto: Rohit Naniwadekar · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Plant_Orchid_Cymbidium_aloifolium_P1110661_05_-_cropped.jpg/500px-Plant_Orchid_Cymbidium_aloifolium_P1110661_05_-_cropped.jpg"],
+"Esponjas-do-mar":["esponjas-do-mar","Esponjas-do-mar num recife de coral","Domínio público · Twilight Zone Expedition Team 2007, NOAA-OE · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Sponges_in_Caribbean_Sea%2C_Cayman_Islands.jpg/500px-Sponges_in_Caribbean_Sea%2C_Cayman_Islands.jpg"],
+"Águas-vivas":["aguas-vivas","Uma água-viva nadando","Foto: Dan90266 · CC BY-SA 2.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Jelly_cc11.jpg/500px-Jelly_cc11.jpg"],
+"Trilobitas":["trilobitas","Fósseis de vários trilobitas","Montagem: PaleoNeolitic · CC BY 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Trilobita_Diversity.png/500px-Trilobita_Diversity.png"],
+"Abelhas":["abelhas","Abelha-europeia (Apis mellifera) numa flor","Foto: Andreas Trepte · CC BY-SA 2.5 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Apis_mellifera_Western_honey_bee.jpg/500px-Apis_mellifera_Western_honey_bee.jpg"],
+"Borboleta-monarca":["borboleta-monarca","Borboleta-monarca (Danaus plexippus)","Foto: Derek Ramsey · GFDL 1.2 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg/500px-Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg"],
+"Polvo":["polvo","Um polvo sobre o fundo do mar","Foto: albert kok · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Octopus2.jpg/500px-Octopus2.jpg"],
+"Tubarão-branco":["tubarao-branco","Tubarão-branco nadando","Foto: Pterantula (Terry Goss) · CC BY 2.5 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/White_shark.jpg/500px-White_shark.jpg"],
+"Celacanto":["celacanto","Celacanto fotografado no oceano Índico","Foto: Bruce A.S. Henderson · CC BY 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Coelacanth_off_Pumula_on_the_KwaZulu-Natal_South_Coast%2C_South_Africa%2C_on_22_November_2019.png/500px-Coelacanth_off_Pumula_on_the_KwaZulu-Natal_South_Coast%2C_South_Africa%2C_on_22_November_2019.png"],
+"Piramboia":["piramboia","Piramboia, o peixe-pulmonado sul-americano","Foto: autor não identificado no Wikimedia Commons · CC BY-SA 2.5 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Lepidosiren_paradoxa.jpg/500px-Lepidosiren_paradoxa.jpg"],
+"Cavalo-marinho":["cavalo-marinho","Cavalo-marinho agarrado a uma alga com a cauda","Foto: Hans Hillewaert · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg/500px-Hippocampus_hippocampus_%28on_Ascophyllum_nodosum%29.jpg"],
+"Sapos":["sapos","Sapo-cururu (Rhinella marina)","Foto: Benjamint444 · GFDL 1.2 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Canetoadmale.jpg/500px-Canetoadmale.jpg"],
+"Axolote":["axolote","Axolote com suas brânquias externas","Foto: LoKiLeCh · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Axolotl_ganz.jpg/500px-Axolotl_ganz.jpg"],
+"Tartaruga-verde":["tartaruga-verde","Tartaruga-verde (Chelonia mydas) nadando","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg/500px-Green_sea_turtle_%28Chelonia_mydas%29_Moorea.jpg"],
+"Jacaré-açu":["jacare-acu","Jacaré-açu (Melanosuchus niger)","Foto: Rigelus · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Melanosuchus_niger_in_Moscow_zoo.jpg/500px-Melanosuchus_niger_in_Moscow_zoo.jpg"],
+"Camaleão":["camaleao","Camaleão-pantera sobre um galho","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Panther_chameleon_%28Furcifer_pardalis%29_male_Nosy_Be.jpg/500px-Panther_chameleon_%28Furcifer_pardalis%29_male_Nosy_Be.jpg"],
+"Jiboia":["jiboia","Jiboia (Boa constrictor) enrolada num galho","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Red-tailed_boa_%28Boa_constrictor_constrictor%29_Rio_Napo.jpg/500px-Red-tailed_boa_%28Boa_constrictor_constrictor%29_Rio_Napo.jpg"],
+"Tiranossauro":["tiranossauro","Esqueleto fóssil montado de Tyrannosaurus rex","Foto: ScottRobertAnselmo · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Tyrannosaurus_Rex_Holotype.jpg/500px-Tyrannosaurus_Rex_Holotype.jpg"],
+"Tricerátops":["triceratops","Esqueleto fóssil montado de Triceratops","Foto: IJReid · CC BY 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Triceratops_herd_AM.jpg/500px-Triceratops_herd_AM.jpg"],
+"Arqueopterix":["arqueopterix","O fóssil de Berlim do Archaeopteryx, com as penas marcadas na pedra","Foto: H. Raab · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Archaeopteryx_lithographica_%28Berlin_specimen%29.jpg/500px-Archaeopteryx_lithographica_%28Berlin_specimen%29.jpg"],
+"Pinguim-imperador":["pinguim-imperador","Pinguins-imperadores adultos com um filhote na Antártida","Foto: Ian Duffy from UK · CC BY 2.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg/500px-Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg"],
+"Beija-flor":["beija-flor","Beija-flor-tesoura (Eupetomena macroura), comum no Brasil","Foto: Dario Sanches · CC BY-SA 2.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Eupetomena_macroura_-Piraju%2C_Sao_Paulo%2C_Brazil-8.jpg/500px-Eupetomena_macroura_-Piraju%2C_Sao_Paulo%2C_Brazil-8.jpg"],
+"Ema":["ema","Ema (Rhea americana), a maior ave das Américas","Foto: Rufus46 · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Nandu_Rhea_americana_Tierpark_Hellabrunn-1.jpg/500px-Nandu_Rhea_americana_Tierpark_Hellabrunn-1.jpg"],
+"Ornitorrinco":["ornitorrinco","Ornitorrinco nadando","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg/500px-Duck-billed_platypus_%28Ornithorhynchus_anatinus%29_Scottsdale.jpg"],
+"Canguru-vermelho":["canguru-vermelho","Canguru-vermelho (Osphranter rufus)","Foto: fir0002 · GFDL 1.2 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Red_kangaroo_-_melbourne_zoo.jpg/500px-Red_kangaroo_-_melbourne_zoo.jpg"],
+"Morcegos":["morcegos","Morcego em voo, com as asas de pele esticadas","Domínio público · US Fish and Wildlife Service · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Big-eared-townsend-fledermaus.jpg/500px-Big-eared-townsend-fledermaus.jpg"],
+"Baleia-azul":["baleia-azul","Baleia-azul vista de cima, ao lado de um barco","Domínio público · NOAA Photo Library · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg/500px-Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg"],
+"Elefante-africano":["elefante-africano","Elefante-africano-da-savana (Loxodonta africana)","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/500px-178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg"],
+"Onça-pintada":["onca-pintada","Onça-pintada (Panthera onca)","Domínio público · USFWS · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Standing_jaguar.jpg/500px-Standing_jaguar.jpg"],
+"Capivara":["capivara","Capivara (Hydrochoerus hydrochaeris) à beira da água","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Capybaracropped.jpg/500px-Capybaracropped.jpg"],
+"Preguiça":["preguica","Preguiça-de-três-dedos agarrada a uma árvore","Domínio público · Stefan Laube · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Bradypus.jpg/500px-Bradypus.jpg"],
+"Tamanduá-bandeira":["tamandua-bandeira","Tamanduá-bandeira (Myrmecophaga tridactyla)","Foto: Malene Thyssen · CC BY-SA 3.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Myresluger2.jpg/500px-Myresluger2.jpg"],
+"Cachorro":["cachorro","Um cachorro doméstico (Canis lupus familiaris)","Foto: Crkuberan · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Lengthy_body_Kanni.jpg/500px-Lengthy_body_Kanni.jpg"],
+"Lêmure-de-cauda-anelada":["lemure-de-cauda-anelada","Lêmure-de-cauda-anelada (Lemur catta) em Madagascar","Foto: Charles J. Sharp · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Ring-tailed_lemur_%28Lemur_catta%29.jpg/500px-Ring-tailed_lemur_%28Lemur_catta%29.jpg"],
+"Chimpanzé":["chimpanze","Chimpanzé (Pan troglodytes) — nosso primo vivo mais próximo","Foto: Giles Laurent · CC BY-SA 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg/500px-015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg"],
+"Australopitecos":["australopitecos","Esqueleto reconstruído de “Lucy”, Australopithecus afarensis de 3,2 milhões de anos","Foto: 120 (Wikimedia Commons) · CC BY 2.5 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Reconstruction_of_the_fossil_skeleton_of_%22Lucy%22_the_Australopithecus_afarensis.jpg/500px-Reconstruction_of_the_fossil_skeleton_of_%22Lucy%22_the_Australopithecus_afarensis.jpg"],
+"Homo habilis":["homo-habilis","Crânio fóssil do Homo habilis (KNM-ER 1813)","Foto: John Hawks e equipe · CC BY 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/KNM_ER_1813_%28H._habilis%29.png/500px-KNM_ER_1813_%28H._habilis%29.png"],
+"Homo erectus":["homo-erectus","Fósseis do Homo erectus: calota craniana do “Homem de Java” e um fêmur","Foto: Eduard Pop et al · CC BY 4.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Java_Man_holotype.jpg/500px-Java_Man_holotype.jpg"],
+"Neandertal":["neandertal","Esqueleto montado de neandertal em museu","Foto: Ryan Schwark · CC0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Neanderthal_at_AMNH.jpg/500px-Neanderthal_at_AMNH.jpg"],
+"Homo sapiens":["homo-sapiens","Humanos atuais (Homo sapiens)","Foto: Weltenbummler84 · CC BY-SA 2.0 de · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Akha_cropped_hires.JPG/500px-Akha_cropped_hires.JPG"],
+"Mamute":["mamute","Esqueleto montado de mamute-lanoso (Mammuthus primigenius)","Domínio público · Lou.gruber · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Siegsdorfer_Mammut.jpg/500px-Siegsdorfer_Mammut.jpg"],
+"Dodô":["dodo","Modelo e esqueleto de dodô em museu — nenhum exemplar completo restou","Foto: BazzaDaRambler · CC BY 2.0 · Wikimedia Commons","https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Oxford_Dodo_display.jpg/500px-Oxford_Dodo_display.jpg"],
 };
 /* Detalhes extras por espécie: [reprodução e ciclo de vida, conservação e observação] */
 var EVOL_MORE={
@@ -30726,12 +30770,116 @@ var EVOL_QUIZ=[
 ["Quem foi “Lucy”, de 3,2 milhões de anos?",["Uma Homo sapiens","Uma australopiteca que já andava ereta","Uma neandertal","Uma chimpanzé ancestral"],1,"Lucy era uma Australopithecus afarensis: andava sobre duas pernas, com cérebro ainda pequeno."],
 ["Qual humano foi o primeiro a sair da África e dominar o fogo?",["Homo sapiens","Neandertal","Homo erectus","Australopiteco"],2,"O Homo erectus se espalhou pela Ásia há cerca de 1,9 milhão de anos e usava fogo controlado."]
 ];
+/* Mapa mental da evolução (aba Mapa mental), seguindo o mapa do NotebookLM
+   que o Jean enviou, com os ramos que estavam fechados completados.
+   Ramo: [título, descrição, [filhos]] · folha: [título, nota] ou
+   [título, nota, "@Espécie"] · "@Espécie" = botão que abre a ficha. */
+var EVOL_MAP=[
+["Conceitos Fundamentais","A ideia central: todos os seres vivos são parentes, descendentes de ancestrais comuns.",[
+ ["Árvore de Parentesco","Evolução é uma árvore de galhos, não uma escada com o humano no topo.",[
+  ["Ancestral comum","Espécies parecidas herdaram características de um mesmo ancestral: braço humano, asa de morcego e nadadeira de baleia têm os mesmos ossos, remodelados."],
+  ["Primos, não pais","O chimpanzé não é nosso ancestral: é nosso primo. Cada galho evoluiu pelo seu caminho desde a separação."],
+  ["Provas que se cruzam","Fósseis mostram formas antigas e transições (arqueopterix, baleias com patas); o DNA confirma o parentesco — quanto mais parecido, mais próximo."],
+  ["LUCA","O último ancestral comum de tudo que vive: uma célula simples, há cerca de 3,8 bilhões de anos."]]],
+ ["Ideias Principais","Os mecanismos que fazem a árvore crescer.",[
+  ["Descendência com modificação","Filhos nascem um pouco diferentes dos pais; as diferenças se acumulam por gerações."],
+  ["Mutação","Erros ao copiar o DNA criam variantes novas — a matéria-prima da evolução."],
+  ["Especiação","Populações isoladas por um rio, uma montanha ou um oceano acumulam diferenças até virarem espécies distintas, como os tentilhões de Darwin."],
+  ["Coevolução","Espécies que convivem moldam uma à outra: flores e beija-flores, onça e capivara, nós e o cachorro."],
+  ["Evolução convergente","Problemas parecidos geram soluções parecidas: tubarão, golfinho e pinguim têm corpo de torpedo sem serem parentes próximos."],
+  ["Extinção","Mais de 99% das espécies que já existiram sumiram. Extinções abrem espaço para novas formas — a dos dinossauros abriu caminho para nós."]]]]],
+["Seleção Natural","O filtro que Darwin descreveu: quem deixa mais descendentes passa suas características adiante.",[
+ ["Ingredientes Básicos","Quatro peças que, juntas, fazem a evolução acontecer.",[
+  ["Variação: indivíduos nascem diferentes por mutação","Nenhuma ninhada é idêntica: a mutação e a mistura de genes na reprodução sexuada criam as diferenças."],
+  ["Herança: diferenças passam aos descendentes","O DNA copia as características de pais para filhos — inclusive as variantes novas."],
+  ["Seleção: variantes com mais descendentes por ambiente","Não é o “mais forte”: é quem, naquele ambiente, sobrevive e reproduz mais."],
+  ["Tempo: filtro acumulado ao longo de gerações","Mudanças pequenas, somadas por milhares ou milhões de gerações, viram espécies novas."]]],
+ ["Exemplos e Mecanismos","A seleção natural vista em ação — e os mecanismos parceiros dela.",[
+  ["Mariposas e fuligem","Na Inglaterra industrial, mariposas escuras se escondiam melhor nas árvores fuliginosas e dominaram. Teste no simulador da aba Como evolui."],
+  ["Bactérias e antibióticos","Mutações de resistência são selecionadas em dias: é evolução em tempo real, dentro do hospital."],
+  ["Tentilhões de Darwin","Um bico para cada ilha de Galápagos: a seleção moldando a ferramenta de comer."],
+  ["Seleção sexual","Características que atraem parceiros também passam adiante, mesmo custando caro — como a cauda do pavão."],
+  ["Seleção artificial","Nós fazemos o filtro: o cachorro descende do lobo, moldado em poucos séculos."],
+  ["Deriva genética","Nem tudo é seleção: em populações pequenas, o acaso também muda as frequências dos genes."]]]]],
+["Linha do Tempo da Vida","4,5 bilhões de anos em poucos marcos — os detalhes estão na aba Linha do tempo.",[
+ ["Há 4,5 bilhões de anos — nasce a Terra","Os oceanos surgem e, neles, a química que um dia viraria vida."],
+ ["Há 3,8 bilhões — primeiras células","O LUCA, ancestral comum de tudo que vive."],
+ ["Há 2,4 bilhões — revolução do oxigênio","As cianobactérias enchem a atmosfera de oxigênio."],
+ ["Há 2 bilhões — células com núcleo","Uma bactéria vira a mitocôndria: nascem amebas, fungos, plantas e animais."],
+ ["Há 541 milhões — explosão cambriana","Surgem quase todos os planos de corpo animal: olhos, pernas, carapaças."],
+ ["Há 470 milhões — plantas na terra firme","Musgos e parentes saem da água; depois vêm os animais."],
+ ["Há 375 milhões — peixes viram tetrápodes","Nadadeiras lobadas viram patas: surgem os animais de quatro patas."],
+ ["Há 252 milhões — a maior extinção","Cerca de 90% das espécies marinhas somem; sobra espaço para os dinossauros."],
+ ["Há 130 milhões — flores e polinizadores","Plantas com flores coevoluem com abelhas e borboletas."],
+ ["Há 66 milhões — o asteroide","Os dinossauros não-avianos se extinguem; mamíferos e aves herdam o planeta."],
+ ["Há 7 milhões — nossa linhagem se separa","O ancestral comum de humanos e chimpanzés vive na África."],
+ ["Há 300 mil anos — Homo sapiens","Surgimos na África, com linguagem e cultura."],
+ ["Hoje — a evolução continua","Resistência a antibióticos, adaptação às cidades e ao clima."]]],
+["As 50 Espécies e Linhagens","Toque numa espécie para abrir a ficha completa, com foto e detalhes.",[
+ ["Microrganismos","Os primeiros seres vivos — e, até hoje, os mais numerosos.",[
+  "@Bactérias",
+  ["Cianobactéria: Synechococcus sp.","Uma das cianobactérias que encheram o planeta de oxigênio.","@Cianobactérias"],
+  ["Arqueia metanogênica: Methanocaldococcus jannaschii","As arqueias são um ramo próprio da vida, primo das bactérias: vivem em fontes termais no fundo do mar e produzem metano. Não tem ficha nas 50."],
+  "@Ameba",
+  ["Alga verde colonial: Volvox carteri","Uma colônia de células que já divide tarefas — um passo rumo aos seres multicelulares.","@Algas verdes"],
+  "@Levedura"]],
+ ["Primeiros Animais","Animais antes de ossos, cérebro e patas — e os invertebrados de hoje.",[
+  "@Esponjas-do-mar","@Águas-vivas","@Trilobitas","@Polvo","@Abelhas","@Borboleta-monarca"]],
+ ["Plantas e Peixes","O verde conquista a terra; os peixes inventam a mandíbula e as nadadeiras lobadas.",[
+  "@Algas verdes","@Musgos","@Samambaias","@Pinheiros","@Orquídeas",
+  "@Tubarão-branco","@Celacanto","@Piramboia","@Cavalo-marinho"]],
+ ["Vida em Terra Firme","Anfíbios e répteis: o ovo com casca liberta a reprodução da água.",[
+  "@Sapos","@Axolote","@Tartaruga-verde","@Jacaré-açu","@Camaleão","@Jiboia"]],
+ ["Dinossauros e Mamíferos","A era dos gigantes — e dos pequenos mamíferos à sombra deles. As aves são dinossauros vivos.",[
+  ["Pinheiro-silvestre: Pinus sylvestris","Gimnosperma clássica do hemisfério norte; a ficha dos pinheiros conta a história do grupo.","@Pinheiros"],
+  ["Listrossauro: Lystrosaurus murrayi","Parente distante dos mamíferos que sobreviveu à maior extinção da história, há 252 milhões de anos. Não tem ficha nas 50."],
+  ["Dinossauro primitivo: Eoraptor lunensis","Um dos primeiros dinossauros, do tamanho de um cachorro, há cerca de 230 milhões de anos. Não tem ficha nas 50."],
+  ["Mamífero primitivo: Hadrocodium wui","Mamífero minúsculo e noturno da era dos dinossauros, com cérebro já grande para o corpo. Não tem ficha nas 50."],
+  ["Ictiossauro: Ichthyosaurus communis","Réptil marinho com corpo de golfinho — evolução convergente. Não era dinossauro nem peixe. Não tem ficha nas 50."],
+  "@Arqueopterix",
+  ["Planta com flor: Archaefructus liaoningensis","Uma das primeiras plantas com flores conhecidas, há cerca de 125 milhões de anos.","@Orquídeas"],
+  ["Abelha-europeia: Apis mellifera","A abelha do mel, polinizadora de cultivos no mundo inteiro.","@Abelhas"],
+  "@Tiranossauro","@Tricerátops","@Pinguim-imperador","@Beija-flor","@Ema","@Dodô"]],
+ ["Mamíferos Atuais","Depois do asteroide, os mamíferos ocupam o planeta — inclusive voltando para a água e para o ar.",[
+  "@Ornitorrinco","@Canguru-vermelho","@Morcegos","@Baleia-azul","@Elefante-africano",
+  "@Onça-pintada","@Capivara","@Preguiça","@Tamanduá-bandeira","@Cachorro",
+  ["Mamute: Mammuthus primigenius","Extinto há só 4 mil anos — as pirâmides do Egito já existiam.","@Mamute"]]]]],
+["Linhagem Humana e Primatas","Nossa família: primos vivos e ancestrais extintos, sem a fila do “macaco que virou gente”.",[
+ ["Primatas Não Humanos","Nossos parentes vivos — cada um evoluiu pelo seu caminho.",[
+  "@Lêmure-de-cauda-anelada","@Chimpanzé",
+  ["Bonobo, gorila e orangotango","Os outros grandes primatas: primos mais distantes que o chimpanzé, todos ameaçados pela perda de floresta. Não têm ficha nas 50."]]],
+ ["Hominíneos e Ancestrais","Primeiro andar ereto, depois ferramentas e fogo — e o cérebro crescendo no caminho.",[
+  ["Ancestral comum (há 7 milhões de anos)","Um primata africano, nem chimpanzé nem humano: dele descendem os dois galhos."],
+  "@Australopitecos","@Homo habilis","@Homo erectus","@Neandertal","@Homo sapiens",
+  ["Não viemos do macaco atual","Humanos e chimpanzés são primos. A imagem da fila curvada está errada: o certo é a árvore. Veja a aba Linhagem humana."]]]]]
+];
+
+/* Reserva das fotos das espécies: Wikimedia -> arquivo local -> cartão. */
+window.evoImgErro=function(el){
+ var f=el.getAttribute("data-evo-fallback");
+ if(f){el.removeAttribute("data-evo-fallback");el.src=f;return;}
+ el.onerror=null;
+ var d=document.createElement("div");
+ d.className="ux-evo-img-fallback "+(el.className||"");
+ d.setAttribute("role","img");
+ d.setAttribute("aria-label",el.alt||"");
+ d.innerHTML='<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-3.5-2.8-6-7-6 0 4.2 2.5 7 7 6z"/><path d="M12 11c0-3.5 2.8-6 7-6 0 4.2-2.5 7-7 6z"/></svg>';
+ var t=document.createElement("small");t.textContent=el.alt||"Foto indisponível no momento";
+ d.appendChild(t);
+ if(el.parentNode)el.parentNode.replaceChild(d,el);
+};
 function toolEvolucao(root){
 var groups=["Todas"];
 EVOL_SPECIES.forEach(function(sp){if(groups.indexOf(sp[2])<0)groups.push(sp[2]);});
 var state={tab:"especies",q:"",group:"Todas",status:"Todas",sort:"arvore",selected:null,
  simEnv:"claro",simDark:0.5,simGen:0,quizIdx:0,quizScore:0,quizAnswered:false,quizOrder:null,cmpA:34,cmpB:25};
 function byName(name){for(var i=0;i<EVOL_SPECIES.length;i++)if(EVOL_SPECIES[i][0]===name)return i;return -1;}
+function evoImg(img,cls){
+ if(!img)return "";
+ var local="assets/especies/"+img[0]+".webp";
+ return '<img '+(cls?'class="'+cls+'" ':"")+'src="'+(img[3]||local)+'" data-evo-fallback="'+local+
+  '" alt="'+esc(img[1])+'" loading="lazy" onerror="evoImgErro(this)">';
+}
 function badges(sp){
  return '<div class="ux-evo-badges"><span class="ux-evo-badge">'+esc(sp[2])+'</span>'+
  (sp[4]==="Extinta"?'<span class="ux-evo-badge ext">Extinta</span>':'<span class="ux-evo-badge">Viva hoje</span>')+
@@ -30764,7 +30912,7 @@ function detailHTML(sp){
  var img=EVOL_IMG[sp[0]],extra=EVOL_MORE[sp[0]];
  return '<article class="ux-evo-detail" id="evo-detail">'+badges(sp)+
   '<h3>'+esc(sp[0])+'</h3><div class="sci">'+esc(sp[1])+'</div>'+
-  (img?'<figure class="ux-evo-fig"><img src="assets/especies/'+img[0]+'.webp" alt="'+esc(img[1])+'" loading="lazy"><figcaption><b>'+esc(img[1])+'</b>'+esc(img[2])+'</figcaption></figure>':"")+
+  (img?'<figure class="ux-evo-fig">'+evoImg(img)+'<figcaption><b>'+esc(img[1])+'</b>'+esc(img[2])+'</figcaption></figure>':"")+
   '<div class="ux-evo-facts">'+facts.map(function(f){
     return '<div class="ux-evo-fact"><span>'+esc(f[0])+'</span><b>'+esc(f[1])+'</b></div>';}).join("")+'</div>'+
   '<h4>Características</h4><ul class="ux-evo-list">'+sp[8].map(function(c){return '<li>'+esc(c)+'</li>';}).join("")+'</ul>'+
@@ -30782,7 +30930,7 @@ function compareHTML(){
   var rows=[["Nome científico",sp[1]],["Grupo",sp[2]],["Surgimento",sp[3]],["Situação",sp[4]],
    ["Habitat",sp[5]],["Alimentação",sp[6]],["Tamanho",sp[7]],["Adaptação principal",sp[10]]];
   var img=EVOL_IMG[sp[0]];
-  return '<div class="ux-evo-vs">'+(img?'<img src="assets/especies/'+img[0]+'.webp" alt="'+esc(img[1])+'" loading="lazy">':"")+'<h3>'+esc(sp[0])+'</h3>'+badges(sp)+'<dl>'+
+  return '<div class="ux-evo-vs">'+evoImg(img)+'<h3>'+esc(sp[0])+'</h3>'+badges(sp)+'<dl>'+
    rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';}).join("")+'</dl></div>';
  }
  function opts(sel){
@@ -30798,8 +30946,8 @@ function compareHTML(){
 function speciesHTML(){
  var list=filtered();
  var html='<figure class="ux-evo-hero"><div class="ux-evo-strip">'+
-  [["chimpanze","Chimpanzé, nosso primo vivo"],["australopitecos","Esqueleto de Lucy, australopiteca"],["homo-erectus","Fósseis do Homo erectus"],["homo-sapiens","Humanos atuais"]].map(function(im){
-   return '<img src="assets/especies/'+im[0]+'.webp" alt="'+im[1]+'" loading="lazy">';}).join("")+'</div>'+
+  ["Chimpanzé","Australopitecos","Homo erectus","Homo sapiens"].map(function(nome){
+   return evoImg(EVOL_IMG[nome]);}).join("")+'</div>'+
   '<figcaption><b>'+EVOL_SPECIES.length+' espécies, de bactérias ao Homo sapiens:</b> foto, características, habitat, alimentação, reprodução, linhagem e como cada uma evoluiu. Toque num cartão para abrir a ficha completa — e veja a aba Linhagem humana para a nossa história sem o erro do “macaco que virou gente”.</figcaption></figure>'+
   '<div class="ux-evo-stats"><div class="nx-stat"><b>3,8 bi</b><span>anos de vida na Terra</span></div>'+
   '<div class="nx-stat"><b>'+EVOL_SPECIES.length+'</b><span>espécies na ficha</span></div>'+
@@ -30820,7 +30968,7 @@ function speciesHTML(){
  else html+='<div class="ux-evo-grid">'+list.map(function(x){
    var img=EVOL_IMG[x.sp[0]];
    return '<button type="button" class="ux-evo-card" data-evo-open="'+x.i+'">'+
-    (img?'<img class="ux-evo-card-img" src="assets/especies/'+img[0]+'.webp" alt="'+esc(img[1])+'" loading="lazy">':"")+badges(x.sp)+
+    evoImg(img,"ux-evo-card-img")+badges(x.sp)+
     '<h3>'+esc(x.sp[0])+'</h3><div class="sci">'+esc(x.sp[1])+'</div><p>'+esc(x.sp[8][0])+'. '+esc(x.sp[10])+'</p></button>';
   }).join("")+'</div>';
  html+=compareHTML();
@@ -30830,7 +30978,7 @@ function humanaHTML(){
 function node(name,quando,texto,primo){
 var i=byName(name),img=EVOL_IMG[name];
 return '<button type="button" class="ux-hum-node'+(primo?" primo":"")+'" data-evo-open="'+i+'">'+
-(img?'<img src="assets/especies/'+img[0]+'.webp" alt="'+esc(img[1])+'" loading="lazy">':"")+
+evoImg(img)+
 '<span class="quando">'+esc(quando)+'</span><h3>'+esc(name)+'</h3><p>'+esc(texto)+'</p></button>';
 }
 return '<div class="nx-card"><h3 class="nt-h3">A linhagem humana, sem o erro do “macaco que virou gente”</h3>'+
@@ -30846,6 +30994,37 @@ node("Neandertal","400 mil a 40 mil anos atrás","Primo próximo, adaptado ao fr
 node("Homo sapiens","Há 300 mil anos até hoje","Nós: linguagem complexa, cultura acumulativa e presença em todos os continentes.",false)+
 '</div>'+
 '<p class="ux-hum-intro">Repare na ordem das mudanças: primeiro veio <b>andar ereto</b> (australopitecos), depois <b>ferramentas</b> (Homo habilis), depois <b>fogo e viagens</b> (Homo erectus) — e o cérebro grande foi crescendo ao longo de todo esse caminho, não de uma vez. A imagem clássica do “macaco curvado virando homem em fila” está errada porque sugere uma fila única; o certo é a árvore acima, com primos vivos e extintos lado a lado.</p></div>';
+}
+function mapaHTML(){
+ function spLeaf(name){
+  var i=byName(name);if(i<0)return "";
+  var sp=EVOL_SPECIES[i];
+  return '<button type="button" class="ux-map-leaf ux-map-sp" data-evo-open="'+i+'"><b>'+esc(sp[0])+'</b>'+
+   '<span><i>'+esc(sp[1])+'</i> · '+esc(sp[3])+'</span></button>';
+ }
+ function nodeHTML(node,depth){
+  if(typeof node==="string")return spLeaf(node.slice(1));
+  var title=node[0],desc=node[1],kids=node[2];
+  if(!kids||typeof kids==="string"){
+   var chip="";
+   if(typeof kids==="string"){
+    var i=byName(kids.slice(1));
+    if(i>=0)chip='<button type="button" class="ux-evo-chip ux-map-chip" data-evo-open="'+i+'">Ver a ficha: '+esc(EVOL_SPECIES[i][0])+'</button>';
+   }
+   return '<div class="ux-map-leaf"><b>'+esc(title)+'</b><span>'+esc(desc)+'</span>'+chip+'</div>';
+  }
+  return '<details class="ux-map-node d'+depth+'"'+(depth===0?" open":"")+'><summary>'+
+   '<span class="ux-map-t">'+esc(title)+'</span>'+
+   (desc?'<span class="ux-map-d">'+esc(desc)+'</span>':"")+'</summary>'+
+   '<div class="ux-map-kids">'+kids.map(function(k){return nodeHTML(k,depth+1);}).join("")+'</div></details>';
+ }
+ return '<div class="nx-card"><h3 class="nt-h3">Mapa mental da evolução</h3>'+
+  '<p class="nt-mut">O mapa inteiro num lugar só: toque num ramo para abrir ou fechar. Nas espécies, o toque abre a ficha completa, com foto.</p>'+
+  '<div class="ux-map-center">Evolução das Espécies</div>'+
+  '<div class="nx-row" style="justify-content:center;margin:.7rem 0 .2rem">'+
+  '<button type="button" class="nx-btn sec" id="evo-map-all">Abrir tudo</button>'+
+  '<button type="button" class="nx-btn sec" id="evo-map-main">Só os ramos principais</button></div>'+
+  '<div class="ux-map">'+EVOL_MAP.map(function(n){return nodeHTML(n,0);}).join("")+'</div></div>';
 }
 function timelineHTML(){
  return '<div class="nx-card"><h3 class="nt-h3">Linha do tempo da vida</h3>'+
@@ -30902,12 +31081,13 @@ function quizHTML(){
 function render(keepFocus){
  var body="";
  if(state.tab==="especies")body=speciesHTML();
+ else if(state.tab==="mapa")body=mapaHTML();
  else if(state.tab==="humana")body=humanaHTML();
  else if(state.tab==="tempo")body=timelineHTML();
  else if(state.tab==="como")body=conceptsHTML();
  else body=quizHTML();
- root.innerHTML=head("evolucao","Evolução das espécies","Características, linhagem e história de "+EVOL_SPECIES.length+" espécies com imagens — das bactérias ao Homo sapiens, com linhagem humana, linha do tempo, simulador e quiz.")+
-  '<div class="ux-evo">'+ux5TabsHTML("evo-tabs",[["especies","Espécies"],["humana","Linhagem humana"],["tempo","Linha do tempo"],["como","Como evolui"],["quiz","Quiz"]],state.tab)+
+ root.innerHTML=head("evolucao","Evolução das espécies","Características, linhagem e história de "+EVOL_SPECIES.length+" espécies com imagens — das bactérias ao Homo sapiens, com mapa mental, linhagem humana, linha do tempo, simulador e quiz.")+
+  '<div class="ux-evo">'+ux5TabsHTML("evo-tabs",[["especies","Espécies"],["mapa","Mapa mental"],["humana","Linhagem humana"],["tempo","Linha do tempo"],["como","Como evolui"],["quiz","Quiz"]],state.tab)+
   '<div id="evo-body">'+body+'</div></div>';
  ux5WireTabs(root,"evo-tabs",function(tab){state.tab=tab;render();});
  wire(keepFocus);
@@ -30930,6 +31110,11 @@ function simStep(n){
 function wire(keepFocus){
  $$(root,"[data-evo-open]").forEach(function(b){
   b.addEventListener("click",function(){openSpecies(Number(b.getAttribute("data-evo-open")));});});
+ var mapAll=$(root,"#evo-map-all"),mapMain=$(root,"#evo-map-main");
+ if(mapAll)mapAll.addEventListener("click",function(){
+  $$(root,".ux-map-node").forEach(function(d){d.open=true;});});
+ if(mapMain)mapMain.addEventListener("click",function(){
+  $$(root,".ux-map-node").forEach(function(d){d.open=d.classList.contains("d0");});});
  var q=$(root,"#evo-q");
  if(q){
   q.addEventListener("input",function(){
@@ -62986,7 +63171,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="5.9";
+var UTILIXS_VERSAO="6.0";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
