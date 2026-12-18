@@ -8753,6 +8753,24 @@ function logoHtml(logo,name,cls){
 if(logo)return '<img class="'+(cls||"sp-logo")+'" src="'+esc(logo)+'" alt="" loading="lazy">';
 return '<span class="sp-logo-fallback" aria-hidden="true">'+esc(String(name||"?").slice(0,2).toUpperCase())+'</span>';
 }
+/* Cards mini dos outros esportes: mesmo padrão do futebol (círculo com
+   recorte limpo, logo/foto inteira dentro, sem quadrado de fundo). */
+function spIniciais(name){
+var parts=String(name||"?").trim().split(/[\s-]+/);
+return (((parts[0]||"")[0]||"")+((parts.length>1?parts[parts.length-1]:"")[0]||"")).toUpperCase();
+}
+function spCrestHtml(inner,away){
+return '<span class="fb-mini-crest'+(away?" fb-mini-crest-away":"")+'">'+inner+'</span>';
+}
+function spLogoCrestHtml(logo,name,away){return spCrestHtml(logoHtml(logo,name),away);}
+function spFlagCrestHtml(flag,name,away){
+return spCrestHtml(flag?'<img class="sp-mini-flag-img" src="'+esc(flag)+'" alt="" loading="lazy">':
+'<span class="sp-logo-fallback" aria-hidden="true">'+esc(spIniciais(name))+'</span>',away);
+}
+function spPhotoCrestHtml(photo,flag,name,away){
+if(photo)return spCrestHtml('<img class="sp-mini-photo-img" src="'+esc(photo)+'" alt="Foto de '+esc(name)+'" loading="lazy">',away);
+return spFlagCrestHtml(flag,name,away);
+}
 function statusChip(m){
 if(m.statusName==="STATUS_POSTPONED")return '<span class="sp-chip-end">Adiado</span>';
 if(m.statusName==="STATUS_CANCELED"||m.statusName==="STATUS_CANCELLED")return '<span class="sp-chip-end">Cancelado</span>';
@@ -8814,17 +8832,18 @@ return fbIndex[a]-fbIndex[b];
 function teamRow(t,m){
 var cls=m.state==="post"?(t.winner?"winner":"loser"):"";
 var score=m.state==="pre"?"–":esc(t.score==null?"":t.score);
-return '<span class="sp-team '+cls+'">'+logoHtml(t.logo,t.name)+
-'<span class="sp-team-name">'+esc(t.name)+(t.reds?'<span class="fb-red" title="Cartão vermelho"></span>':"")+'</span>'+
-'<span class="sp-score'+(m.state==="in"?" live":"")+'">'+score+'</span></span>';
+return '<span class="fb-mini-team '+cls+'">'+
+'<span class="fb-mini-name">'+esc(t.name)+(t.reds?'<span class="fb-red" title="Cartão vermelho"></span>':"")+'</span>'+
+'<span class="fb-mini-score'+(m.state==="in"?" live":"")+'">'+score+'</span></span>';
 }
 function matchHtml(m){
 var vitoria=norm(m.home.name)==="vitoria"||norm(m.away.name)==="vitoria";
 var following=fbIsFollowing(m);
 var pinned=fbIsPinned(m);
-return '<div class="sp-match-wrap'+(pinned?" fixada":"")+'"><button type="button" class="sp-match '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+(vitoria?" vitoria":"")+'" data-match="'+esc(m.league)+":"+esc(m.id)+'" aria-label="Detalhes de '+esc(m.home.name)+" × "+esc(m.away.name)+'">'+
-'<span class="sp-match-status">'+statusChip(m)+(m.state==="pre"?'<span class="sp-match-sub">Brasília</span>':m.state==="post"?'<span class="sp-match-sub">'+fbTime(m.date)+'</span>':"")+'</span>'+
-'<span class="sp-teams">'+teamRow(m.home,m)+teamRow(m.away,m)+'</span></button>'+
+return '<div class="sp-match-wrap fb-mini-wrap'+(pinned?" fixada":"")+'"><button type="button" class="sp-match fb-mini-card '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+(vitoria?" vitoria":"")+'" data-match="'+esc(m.league)+":"+esc(m.id)+'" aria-label="Detalhes de '+esc(m.home.name)+" × "+esc(m.away.name)+'">'+
+'<span class="fb-mini-top"><span class="fb-mini-crests"><span class="fb-mini-crest">'+logoHtml(m.home.logo,m.home.name)+'</span><span class="fb-mini-crest fb-mini-crest-away">'+logoHtml(m.away.logo,m.away.name)+'</span></span></span>'+
+'<span class="fb-mini-teams">'+teamRow(m.home,m)+teamRow(m.away,m)+'</span>'+
+'<span class="fb-mini-status">'+statusChip(m)+(m.state==="pre"?'<span class="fb-mini-sub">Brasília</span>':m.state==="post"?'<span class="fb-mini-sub">'+fbTime(m.date)+'</span>':"")+'</span></button>'+
 '<button type="button" class="sp-pin" data-pin="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+(pinned?"Desafixar ":"Fixar no topo: ")+esc(m.home.name)+" × "+esc(m.away.name)+'" title="'+(pinned?"Desafixar partida":"Fixar partida no topo")+'">'+FB_PIN+'</button>'+
 '<button type="button" class="sp-bell" data-bell="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+following+'" aria-label="'+(following?"Parar de seguir ":"Seguir e receber escalação, início, gol e fim de jogo de ")+esc(m.home.name)+" × "+esc(m.away.name)+'">'+FB_BELL+'</button></div>';
 }
@@ -8840,10 +8859,10 @@ matches=fbSortMatches(matches);
 if(!matches.length)return "";
 var inner=matches.map(matchHtml).join("");
 var liveN=(dataByLeague[code]||[]).filter(function(m){return m.state==="in";}).length;
-return '<section class="sp-card sp-league'+(fbIsMain(code)?" sp-league-main":"")+'"><div class="sp-league-head"><h3>'+(favorites.indexOf(code)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</h3>'+
+return '<section class="sp-card sp-league fb-mini-league'+(fbIsMain(code)?" sp-league-main":"")+'"><div class="sp-league-head"><h3>'+(favorites.indexOf(code)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</h3>'+
 (liveN?'<span class="sp-live-count"><span class="fb-dot"></span>'+liveN+' ao vivo</span>':"")+
 (dataByLeague[code]&&dataByLeague[code].length?'<span class="sp-count">'+dataByLeague[code].length+(dataByLeague[code].length===1?" jogo":" jogos")+'</span>':"")+
-'<button type="button" class="sp-table-btn" data-table="'+esc(code)+'">Tabela</button></div>'+inner+'</section>';
+'<button type="button" class="sp-table-btn" data-table="'+esc(code)+'">Tabela</button></div><div class="fb-mini-grid">'+inner+'</div></section>';
 }
 function leaguesHtml(shown){
 /* Rótulos separando o destaque (favoritas + principais) das outras
@@ -8865,7 +8884,7 @@ ordered().forEach(function(c){(dataByLeague[c]||[]).forEach(function(m){
 if(!found&&(norm(m.home.name)==="vitoria"||norm(m.away.name)==="vitoria"))found=m;
 });});
 if(!found)return "";
-return '<section class="sp-vitoria"><p class="sp-vitoria-lab">Vitória em destaque · '+esc(found.leagueLabel)+'</p>'+matchHtml(found)+'</section>';
+return '<section class="sp-vitoria"><p class="sp-vitoria-lab">Vitória em destaque · '+esc(found.leagueLabel)+'</p><div class="fb-mini-grid">'+matchHtml(found)+'</div></section>';
 }
 function pinnedHtml(){
 var pins=fbPinned().filter(function(p){return womenOnly?isWomenLeague(p.league):!isWomenLeague(p.league);});
@@ -8878,14 +8897,14 @@ else if(stateByLeague[p.league]!=="loading")outros.push(p);
 });
 if(!hoje.length&&!outros.length)return "";
 var inner=fbSortMatches(hoje).map(function(m){
-return '<p class="sp-fixada-liga">'+esc(m.leagueLabel||m.league)+'</p>'+matchHtml(m);
+return '<div class="fb-mini-item"><p class="sp-fixada-liga">'+esc(m.leagueLabel||m.league)+'</p>'+matchHtml(m)+'</div>';
 }).join("");
 var outrosHtml=outros.map(function(p){
 var quando=p.date?dayLabelOf(fbDayOf(p.date))+" · "+fbTime(p.date):"";
-return '<div class="sp-match-wrap fixada"><div class="sp-match sp-fixada-outro"><span class="sp-fixada-txt"><b>'+esc(p.home)+" × "+esc(p.away)+'</b><span>'+esc(p.leagueLabel||p.league)+(quando?" · "+esc(quando):"")+'</span></span></div>'+
-'<button type="button" class="sp-pin" data-unpin="'+esc(p.league)+":"+esc(p.id)+'" aria-pressed="true" aria-label="Desafixar '+esc(p.home)+" × "+esc(p.away)+'" title="Desafixar partida">'+FB_PIN+'</button></div>';
+return '<div class="fb-mini-item"><p class="sp-fixada-liga">'+esc(p.leagueLabel||p.league)+'</p><div class="sp-match-wrap fb-mini-wrap fixada"><div class="sp-match fb-mini-card sp-fixada-outro"><span class="sp-fixada-txt"><b>'+esc(p.home)+" × "+esc(p.away)+'</b><span>'+(quando?esc(quando):"Fora da data de hoje")+'</span></span></div>'+
+'<button type="button" class="sp-pin" data-unpin="'+esc(p.league)+":"+esc(p.id)+'" aria-pressed="true" aria-label="Desafixar '+esc(p.home)+" × "+esc(p.away)+'" title="Desafixar partida">'+FB_PIN+'</button></div></div>';
 }).join("");
-return '<section class="sp-fixadas" aria-label="Partidas fixadas"><p class="sp-fixadas-lab">'+FB_PIN+'Partidas fixadas</p>'+inner+outrosHtml+'</section>';
+return '<section class="sp-fixadas fb-mini-fixadas" aria-label="Partidas fixadas"><p class="sp-fixadas-lab">'+FB_PIN+'Partidas fixadas</p><div class="fb-mini-grid">'+inner+outrosHtml+'</div></section>';
 }
 function notifyHtml(){
 var perm=fbPerm(),all=fbNotifyAll(),following=fbFollowed().length;
@@ -9017,9 +9036,9 @@ if(tm.open){
 if(tm.loading)inner+=loadingHtml("Buscando os próximos jogos de "+tm.name+"…");
 else if(tm.error)inner+='<p class="sp-empty">Não consegui buscar os jogos de '+esc(tm.name)+' agora.</p>';
 else if(!tm.matches||!tm.matches.length)inner+='<p class="sp-empty">Sem próximos jogos de '+esc(tm.name)+' na fonte agora.</p>';
-else inner+=tm.matches.map(function(m){
-return '<p class="sp-fixada-liga">'+esc(dayLabelOf(fbDayOf(m.date)))+" · "+fbTime(m.date)+" · "+esc(m.leagueLabel)+'</p>'+matchHtml(m);
-}).join("");
+else inner+='<div class="fb-mini-grid fb-mini-find-grid">'+tm.matches.map(function(m){
+return '<div class="fb-mini-item"><p class="sp-fixada-liga">'+esc(dayLabelOf(fbDayOf(m.date)))+" · "+fbTime(m.date)+" · "+esc(m.leagueLabel)+'</p>'+matchHtml(m)+'</div>';
+}).join("")+'</div>';
 }
 return '<div class="sp-find-item">'+inner+'</div>';
 }).join("")+'</section>';
@@ -9753,21 +9772,25 @@ return games.slice(0,16);
 function teamGameHtml(g,sportId){
 function row(t){
 var cls=g.state==="post"?(t.winner?"winner":"loser"):"";
-return '<span class="sp-team '+cls+'">'+logoHtml(t.logo,t.name)+
-'<span class="sp-team-name">'+esc(t.name)+(t.record?' <span class="sp-record">'+esc(t.record)+'</span>':"")+'</span>'+
-'<span class="sp-score'+(g.state==="in"?" live":"")+'">'+(g.state==="pre"?"–":esc(t.score==null?"":t.score))+'</span></span>';
+return '<span class="fb-mini-team '+cls+'">'+
+'<span class="fb-mini-name">'+esc(t.name)+(t.record?' <span class="sp-mini-record">'+esc(t.record)+'</span>':"")+'</span>'+
+'<span class="fb-mini-score'+(g.state==="in"?" live":"")+'">'+(g.state==="pre"?"–":esc(t.score==null?"":t.score))+'</span></span>';
 }
 var clock=g.state==="in"?(g.period?g.period+"º "+TEAM_SPORTS[sportId].period+(g.clock&&g.clock!=="0.0"?" · "+g.clock:""):(g.clock||"Ao vivo")):null;
-return '<div class="sp-match-wrap"><button type="button" class="sp-match '+(g.state==="in"?"live":g.state==="post"?"post":"pre")+'" data-team-game="'+esc(g.id)+'" aria-label="Detalhes de '+esc(g.home.name)+" × "+esc(g.away.name)+'">'+
-'<span class="sp-match-status">'+(g.state==="in"?'<span class="sp-chip-live"><span class="fb-dot"></span>'+esc(clock)+'</span>':statusChip(g))+
-'<span class="sp-match-sub">'+(g.state==="pre"?dateFull(g.date):fbTime(g.date))+'</span></span>'+
-'<span class="sp-teams">'+row(g.away)+row(g.home)+
-(sportId==="volei"&&g.state!=="pre"&&g.away.lines.length?'<span class="sp-scorers">Sets: '+g.away.lines.map(function(v,i){return esc(v)+"–"+esc(g.home.lines[i]==null?"":g.home.lines[i]);}).join(" · ")+'</span>':"")+
-(g.leaders&&g.leaders.length?'<span class="sp-leaders">'+g.leaders.map(function(l){
-return '<span class="sp-leader">'+(l.photo?'<img src="'+esc(l.photo)+'" alt="Foto de '+esc(l.name)+'" loading="lazy">':"")+
-"<span><b>"+esc(l.name)+"</b> · "+esc(l.label)+(l.value?" "+esc(l.value):"")+"</span></span>";
-}).join("")+"</span>":"")+
-'</span></button></div>';
+var extra=(sportId==="volei"&&g.state!=="pre"&&g.away.lines.length?
+'<span class="sp-mini-extra">Sets: '+g.away.lines.map(function(v,i){return esc(v)+"–"+esc(g.home.lines[i]==null?"":g.home.lines[i]);}).join(" · ")+'</span>':"");
+var leaders=(g.leaders&&g.leaders.length?
+'<span class="sp-mini-leaders">'+g.leaders.map(function(l){
+return '<span class="sp-mini-leader"><span class="fb-mini-crest sp-mini-crest-sm">'+
+(l.photo?'<img class="sp-mini-photo-img" src="'+esc(l.photo)+'" alt="Foto de '+esc(l.name)+'" loading="lazy">':
+'<span class="sp-logo-fallback" aria-hidden="true">'+esc(spIniciais(l.name))+'</span>')+
+'</span><span class="sp-mini-leader-txt"><b>'+esc(l.name)+'</b><span>'+esc(l.label)+(l.value?" "+esc(l.value):"")+'</span></span></span>';
+}).join("")+'</span>':"");
+return '<div class="sp-match-wrap fb-mini-wrap"><button type="button" class="sp-match fb-mini-card sp-mini-card '+(g.state==="in"?"live":g.state==="post"?"post":"pre")+'" data-team-game="'+esc(g.id)+'" aria-label="Detalhes de '+esc(g.home.name)+" × "+esc(g.away.name)+'">'+
+'<span class="fb-mini-top"><span class="fb-mini-crests">'+spLogoCrestHtml(g.away.logo,g.away.name)+spLogoCrestHtml(g.home.logo,g.home.name,true)+'</span></span>'+
+'<span class="fb-mini-teams">'+row(g.away)+row(g.home)+'</span>'+extra+leaders+
+'<span class="fb-mini-status">'+(g.state==="in"?'<span class="sp-chip-live"><span class="fb-dot"></span>'+esc(clock)+'</span>':statusChip(g))+
+'<span class="fb-mini-sub">'+(g.state==="pre"?dateFull(g.date):fbTime(g.date))+'</span></span></button></div>';
 }
 function confLabel(name){
 return String(name||"").replace("Eastern Conference","Conferência Leste").replace("Western Conference","Conferência Oeste")
@@ -9799,14 +9822,17 @@ function teamStandingsHtml(groups,sportId){
 if(!groups.length)return '<p class="sp-empty">A classificação não está disponível na fonte agora.</p>';
 var isNhl=sportId==="hoquei";
 return groups.map(function(g){
-return '<h3 class="sp-sec-title">'+esc(g.name)+'</h3>'+
-'<table class="sp-table"><thead><tr><th>#</th><th class="sp-tl">Time</th><th>V</th><th>D</th>'+(isNhl?'<th>Pts</th>':'<th>%</th>')+'<th class="sp-hide-sm">Sequência</th></tr></thead><tbody>'+
+return '<h3 class="sp-sec-title sp-mini-sec-title">'+esc(g.name)+'</h3>'+
+'<div class="fb-mini-grid sp-mini-grid">'+
 g.entries.map(function(e,i){
-return '<tr><td>'+(i+1)+'</td><td class="sp-tl"><span class="sp-table-team">'+logoHtml(e.logo,e.team,"sp-logo-sm")+'<span>'+esc(e.team)+'</span></span></td>'+
-'<td>'+esc(e.wins==null?"–":e.wins)+'</td><td>'+esc(e.losses==null?"–":e.losses)+'</td>'+
-'<td><b>'+esc(isNhl?(e.points==null?"–":e.points):(e.pct==null?"–":e.pct))+'</b></td>'+
-'<td class="sp-hide-sm">'+esc(e.streak||"–")+'</td></tr>';
-}).join("")+'</tbody></table>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+spLogoCrestHtml(e.logo,e.team)+'</span>'+
+'<span class="sp-mini-pos'+(i===0?" first":"")+'">'+(i+1)+'º</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(e.team)+'</span>'+
+'<span class="sp-mini-rank-stats">V '+esc(e.wins==null?"–":e.wins)+' · D '+esc(e.losses==null?"–":e.losses)+
+' · '+(isNhl?"Pts ":"% ")+'<b>'+esc(isNhl?(e.points==null?"–":e.points):(e.pct==null?"–":e.pct))+'</b></span>'+
+'<span class="fb-mini-status"><span class="fb-mini-sub">Sequência '+esc(e.streak||"–")+'</span></span></div>';
+}).join("")+'</div>';
 }).join("")+'<p class="sp-hint">V = vitórias · D = derrotas'+(isNhl?" · Pts = pontos":" · % = aproveitamento")+'.</p>';
 }
 function renderTeamSport(sportId){
@@ -9842,7 +9868,7 @@ fetchTeamStandings(code,sportId).then(function(groups){teamState[tkey]={status:"
 inner+='<section class="sp-card">'+loadingHtml("Buscando a classificação da "+label+"…")+'</section>';
 }else if(ts.status==="loading")inner+='<section class="sp-card">'+loadingHtml("Buscando a classificação da "+label+"…")+'</section>';
 else if(ts.status==="error")inner+='<section class="sp-card">'+errHtml("Não consegui buscar a classificação da "+label+" agora.",'data-team-retry="standings"')+'</section>';
-else inner+='<section class="sp-card">'+teamStandingsHtml(ts.groups,sportId)+'</section>';
+else inner+='<section class="sp-card sp-mini-plain">'+teamStandingsHtml(ts.groups,sportId)+'</section>';
 }else{
 if(!st||st.status==="idle"){
 teamState[key]={status:"loading"};
@@ -9855,8 +9881,8 @@ inner+='<section class="sp-card">'+errHtml("Não consegui buscar os jogos da "+l
 }else{
 var games=st.games.filter(function(g){return !teamSearch||norm(g.home.name).indexOf(norm(teamSearch))>=0||norm(g.away.name).indexOf(norm(teamSearch))>=0;});
 if(games.length){
-inner+='<section class="sp-card sp-league"><div class="sp-league-head"><h3>'+esc(label)+'</h3><span class="sp-count">'+games.length+(games.length===1?" jogo":" jogos")+'</span></div>'+
-games.map(function(g){return teamGameHtml(g,sportId);}).join("")+'</section>';
+inner+='<section class="sp-card sp-league fb-mini-league"><div class="sp-league-head"><h3>'+esc(label)+'</h3><span class="sp-count">'+games.length+(games.length===1?" jogo":" jogos")+'</span></div><div class="fb-mini-grid">'+
+games.map(function(g){return teamGameHtml(g,sportId);}).join("")+'</div></section>';
 }else if(teamSearch){
 inner+='<section class="sp-card"><p class="sp-empty">Nenhum time com “'+esc(teamSearch)+'” joga nesta data na '+esc(label)+'.</p></section>';
 }else{
@@ -9864,8 +9890,8 @@ inner+='<section class="sp-card"><p class="sp-empty">Sem jogos da '+esc(label)+'
 }
 if(st.upcoming&&st.upcoming.length&&!teamSearch){
 var up=st.upcoming.filter(function(g){return fbDayOf(g.date)!==d;});
-if(up.length)inner+='<section class="sp-card sp-league"><div class="sp-league-head"><h3>Próximos jogos</h3><span class="sp-count">'+up.length+'</span></div>'+
-up.map(function(g){return teamGameHtml(g,sportId);}).join("")+'</section>';
+if(up.length)inner+='<section class="sp-card sp-league fb-mini-league"><div class="sp-league-head"><h3>Próximos jogos</h3><span class="sp-count">'+up.length+'</span></div><div class="fb-mini-grid">'+
+up.map(function(g){return teamGameHtml(g,sportId);}).join("")+'</div></section>';
 }
 }
 }
@@ -9925,7 +9951,7 @@ for(var i=0;i<maxLines;i++)heads.push(cfg.periods&&cfg.periods[i]?cfg.periods[i]
 function lineRow(t){
 var cells="";
 for(var i=0;i<maxLines;i++)cells+='<td>'+(t.lines[i]==null?"–":esc(t.lines[i]))+'</td>';
-return '<tr><td class="sp-tl"><span class="sp-table-team">'+logoHtml(t.logo,t.name,"sp-logo-sm")+'<span>'+esc(t.short||t.name)+'</span></span></td>'+cells+'<td><b>'+esc(t.score)+'</b></td></tr>';
+return '<tr><td class="sp-tl"><span class="sp-table-team"><span class="fb-mini-crest sp-mini-crest-sm">'+logoHtml(t.logo,t.name)+'</span><span>'+esc(t.short||t.name)+'</span></span></td>'+cells+'<td><b>'+esc(t.score)+'</b></td></tr>';
 }
 lines='<h3 class="sp-sec-title">Placar por '+cfg.period+'</h3>'+
 '<table class="sp-table"><thead><tr><th class="sp-tl">Time</th>'+heads.map(function(h){return '<th>'+h+'</th>';}).join("")+'<th>Total</th></tr></thead><tbody>'+
@@ -9933,9 +9959,9 @@ lineRow(g.away)+lineRow(g.home)+'</tbody></table>';
 }
 var body=shell('<button type="button" class="sp-back" id="nt-spback">← Voltar aos jogos</button>'+
 '<div class="sp-match-hero"><p class="sp-hero-lab">'+esc(g.leagueLabel)+'</p>'+
-'<div class="sp-hero-teams"><div class="sp-hero-team">'+(g.away.logo?'<img src="'+esc(g.away.logo)+'" alt="">':logoHtml(null,g.away.name,"sp-logo-lg"))+'<span>'+esc(g.away.name)+(g.away.record?'<br><small>'+esc(g.away.record)+'</small>':"")+'</span></div>'+
+'<div class="sp-hero-teams"><div class="sp-hero-team">'+(g.away.logo?'<img class="sp-mini-hero-logo" src="'+esc(g.away.logo)+'" alt="">':logoHtml(null,g.away.name,"sp-logo-lg sp-mini-hero-fallback"))+'<span>'+esc(g.away.name)+(g.away.record?'<br><small>'+esc(g.away.record)+'</small>':"")+'</span></div>'+
 '<div class="sp-hero-score">'+score+'</div>'+
-'<div class="sp-hero-team">'+(g.home.logo?'<img src="'+esc(g.home.logo)+'" alt="">':logoHtml(null,g.home.name,"sp-logo-lg"))+'<span>'+esc(g.home.name)+(g.home.record?'<br><small>'+esc(g.home.record)+'</small>':"")+'</span></div></div>'+
+'<div class="sp-hero-team">'+(g.home.logo?'<img class="sp-mini-hero-logo" src="'+esc(g.home.logo)+'" alt="">':logoHtml(null,g.home.name,"sp-logo-lg sp-mini-hero-fallback"))+'<span>'+esc(g.home.name)+(g.home.record?'<br><small>'+esc(g.home.record)+'</small>':"")+'</span></div></div>'+
 status+
 ((g.venue||g.broadcast)?'<p class="sp-hero-meta">'+esc([g.venue,g.broadcast].filter(Boolean).join(" · "))+'</p>':"")+'</div>'+
 (lines?'<section class="sp-card">'+lines+'</section>':'<section class="sp-card"><p class="sp-empty">'+(g.state==="pre"?"O jogo ainda não começou. Volte na hora da partida para acompanhar o placar.":"Sem placar por "+cfg.period+" registrado para este jogo na fonte.")+'</p></section>')+
@@ -10160,9 +10186,12 @@ s.state==="post"?'<span class="sp-chip-end">Feita</span>':'<span class="sp-chip-
 var top="";
 if(s.state==="post"&&s.results.length){
 var w=s.results[0];
-top='<span class="sp-session-top">'+f1PhotoHtml(w,"f1-foto-mini")+'1º '+esc(w.name)+'</span>';
+top='<span class="sp-mini-winner-row"><span class="fb-mini-crest sp-mini-crest-sm">'+f1PhotoHtml(w,"sp-mini-photo-img")+'</span>'+
+'<span class="sp-mini-winner-txt"><b>1º '+esc(w.name)+'</b></span></span>';
 }
-return '<div class="sp-row"><span class="sp-row-main"><b>'+esc(label)+'</b><span class="sp-row-sub">'+dateFull(s.date)+'</span>'+top+'</span>'+right+'</div>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-session">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="sp-mini-session-label">'+esc(label)+'</span>'+right+'</span>'+
+top+'<span class="fb-mini-status"><span class="fb-mini-sub">'+dateFull(s.date)+'</span></span></div>';
 }
 function f1PodiumHtml(results){
 if(!results||results.length<3)return "";
@@ -10170,18 +10199,21 @@ var ordem=[results[1],results[0],results[2]],pos=[2,1,3];
 return '<div class="sp-podium f1-podium">'+ordem.map(function(r,i){
 return '<div class="sp-pod sp-pod-'+pos[i]+' f1-pod" style="animation-delay:'+(i*0.14)+'s">'+
 '<div class="pos">'+pos[i]+'º</div>'+f1PhotoHtml(r,"f1-foto-pod")+
-(r.flag?'<img class="sp-flag f1-pod-flag" src="'+esc(r.flag)+'" alt="Bandeira: '+esc(f1PaisPt(r.pais))+'" loading="lazy">':"")+
+(r.flag?'<span class="sp-mini-pod-flag">'+spFlagCrestHtml(r.flag,r.name)+'</span>':"")+
 '<div class="nome">'+esc(r.name)+'</div>'+
 (r.pais?'<div class="f1-pod-pais">'+esc(f1PaisPt(r.pais))+'</div>':"")+"</div>";
 }).join("")+"</div>";
 }
 function f1ResultList(results,limit){
-return '<ol class="sp-rank-list">'+results.slice(0,limit).map(function(r,i){
-return '<li class="f1-anim" style="animation-delay:'+(i*0.05)+'s"><span class="sp-rank-pos'+(i===0?" first":"")+'">'+(i+1)+'</span>'+
-f1PhotoHtml(r,"f1-foto-lista")+
-(r.flag?'<img class="sp-flag" src="'+esc(r.flag)+'" alt="" loading="lazy">':"")+
-'<span class="sp-rank-name">'+esc(r.name)+'</span>'+(r.winner?'<span class="sp-winner-tag">venceu</span>':"")+'</li>';
-}).join("")+'</ol>';
+return '<div class="fb-mini-grid sp-mini-grid">'+results.slice(0,limit).map(function(r,i){
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank f1-anim" style="animation-delay:'+(i*0.05)+'s">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+
+spCrestHtml(f1PhotoHtml(r,"sp-mini-photo-img"))+(r.flag?spFlagCrestHtml(r.flag,r.name,true):"")+'</span>'+
+'<span class="sp-mini-pos'+(i===0?" first":"")+'">'+(i+1)+'º</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(r.name)+'</span>'+
+(r.pais?'<span class="sp-mini-rank-stats">'+esc(f1PaisPt(r.pais))+'</span>':"")+
+'<span class="fb-mini-status">'+(r.winner?'<span class="sp-winner-tag">venceu</span>':'<span class="fb-mini-sub">'+(i+1)+'º lugar</span>')+'</span></div>';
+}).join("")+'</div>';
 }
 /* Gráfico de linhas: evolução dos pontos acumulados, corrida a corrida */
 var F1_CORES_GRAFICO=["#e10600","#1e7ac2","#f59e0b","#0e9f6e","#8b5cf6","#ec4899"];
@@ -10227,14 +10259,15 @@ var list=pilotos.filter(function(p){return p.podios>0;})
 .slice().sort(function(a,b){return b.vitorias-a.vitorias||b.podios-a.podios;}).slice(0,8);
 if(!list.length)return "";
 var max=Math.max.apply(null,list.map(function(p){return p.podios;}))||1;
-return '<div class="f1-vitorias">'+list.map(function(p,i){
+return '<div class="fb-mini-grid sp-mini-grid">'+list.map(function(p,i){
 var pv=Math.round(p.vitorias/max*100),pp=Math.round(p.podios/max*100);
-return '<div class="f1-vit-row f1-anim" style="animation-delay:'+(i*0.06)+'s">'+f1PhotoHtml(p,"f1-foto-lista")+
-'<span class="f1-vit-main"><span class="f1-vit-nome">'+esc(p.name)+
-'<span class="f1-vit-num">'+p.vitorias+(p.vitorias===1?" vitória":" vitórias")+' · '+p.podios+(p.podios===1?" pódio":" pódios")+'</span></span>'+
-'<span class="f1-vit-barra"><span class="f1-vit-podios" style="width:'+pp+'%;animation-delay:'+(i*0.06)+'s"></span>'+
-'<span class="f1-vit-venceu" style="width:'+pv+'%;animation-delay:'+(i*0.06)+'s"></span></span></span></div>';
-}).join("")+'<p class="sp-hint">Barra dourada: vitórias. Barra cheia: total de pódios na temporada.</p></div>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-vit f1-anim" style="animation-delay:'+(i*0.06)+'s">'+
+'<span class="fb-mini-top"><span class="fb-mini-crests">'+spCrestHtml(f1PhotoHtml(p,"sp-mini-photo-img"))+'</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(p.name)+'</span>'+
+'<span class="sp-mini-rank-stats">'+p.vitorias+(p.vitorias===1?" vitória":" vitórias")+' · '+p.podios+(p.podios===1?" pódio":" pódios")+'</span>'+
+'<span class="f1-vit-barra sp-mini-vit-barra"><span class="f1-vit-podios" style="width:'+pp+'%;animation-delay:'+(i*0.06)+'s"></span>'+
+'<span class="f1-vit-venceu" style="width:'+pv+'%;animation-delay:'+(i*0.06)+'s"></span></span></div>';
+}).join("")+'</div><p class="sp-hint">Barra dourada: vitórias. Barra cheia: total de pódios na temporada.</p>';
 }
 function f1ContagemHtml(quando){
 return '<span class="f1-contagem" id="f1-contagem" data-quando="'+esc(quando)+'"></span>';
@@ -10270,7 +10303,7 @@ inner+='<div class="f1-temporada"><span>Temporada '+ano+': <b>'+feitas+' de '+te
 if(lider){
 inner+='<div class="f1-lider">'+f1PhotoHtml(lider,"f1-foto-lider")+
 '<span><small>Líder do campeonato</small><b>'+esc(lider.name)+'</b></span>'+
-(lider.flag?'<img class="sp-flag" src="'+esc(lider.flag)+'" alt="" loading="lazy">':"")+
+(lider.flag?spFlagCrestHtml(lider.flag,lider.name):"")+
 '<b class="f1-lider-pts">'+esc(lider.points==null?"–":lider.points)+' pts</b></div>';
 }
 }
@@ -10286,22 +10319,22 @@ var next=events.filter(function(e){return e.race&&new Date(e.race.date).getTime(
 var last=null;
 events.forEach(function(e){if(e.race&&e.race.state==="post"&&e.race.results.length)last=e;});
 if(next){
-inner+='<section class="sp-card sp-next f1-anim"><p class="sp-next-lab">'+(next.race.state==="in"?"Acontecendo agora":"Próxima corrida")+'</p>'+
+inner+='<section class="sp-card sp-next sp-mini-plain f1-anim"><p class="sp-next-lab">'+(next.race.state==="in"?"Acontecendo agora":"Próxima corrida")+'</p>'+
 '<div class="f1-gp-topo">'+(next.flag?'<img class="f1-gp-flag" onerror="this.style.display=\'none\'" src="'+esc(next.flag)+'" alt="Bandeira: '+esc(next.pais)+'">':"")+
 '<div><h3 class="sp-next-title">'+esc(next.short)+'</h3>'+
 '<p class="sp-next-sub">'+esc([next.circuit,next.place].filter(Boolean).join(" · "))+'</p></div></div>'+
 '<p class="sp-next-when">Corrida: <b>'+dateTimeFull(next.race.date)+'</b> (Brasília) '+f1ContagemHtml(next.race.date)+'</p>'+
-'<div class="sp-rows">'+next.sessions.map(f1SessionRow).join("")+'</div></section>';
+'<div class="fb-mini-grid sp-mini-grid">'+next.sessions.map(f1SessionRow).join("")+'</div></section>';
 }
 if(last){
-inner+='<section class="sp-card f1-anim"><div class="sp-league-head">'+
+inner+='<section class="sp-card sp-mini-plain f1-anim"><div class="sp-league-head">'+
 (last.flag?'<img class="f1-gp-flag-sm" onerror="this.style.display=\'none\'" src="'+esc(last.flag)+'" alt="Bandeira: '+esc(last.pais)+'" loading="lazy">':"")+
 '<h3>Última corrida · '+esc(last.short)+'</h3><span class="sp-count">'+dateFull(last.race.date)+'</span></div>'+
 f1PodiumHtml(last.race.results)+f1ResultList(last.race.results,10)+'</section>';
 }
 var st=f1State.data.standings;
 var isDriver=f1State.tab==="pilotos";
-inner+='<section class="sp-card f1-anim"><div class="sp-league-head"><h3>Classificação do campeonato</h3></div>'+
+inner+='<section class="sp-card sp-mini-plain f1-anim"><div class="sp-league-head"><h3>Classificação do campeonato</h3></div>'+
 '<div class="sp-tabs" role="group" aria-label="Pilotos ou construtores">'+
 '<button type="button" class="chip" data-f1-tab="pilotos" aria-pressed="'+(f1State.tab==="pilotos")+'">Pilotos</button>'+
 '<button type="button" class="chip" data-f1-tab="construtores" aria-pressed="'+(f1State.tab==="construtores")+'">Construtores</button></div>';
@@ -10310,30 +10343,33 @@ if(!f1State.data.standingsOk)inner+=errHtml("A classificação não respondeu ag
 else if(!list.length)inner+='<p class="sp-empty">Classificação ainda não disponível para esta temporada.</p>';
 else{
 var maxPts=parseFloat(list[0].points)||1;
-inner+='<ol class="sp-rank-list">'+list.map(function(e,i){
+inner+='<div class="fb-mini-grid sp-mini-grid">'+list.map(function(e,i){
 var pct=maxPts?Math.round((parseFloat(e.points)||0)/maxPts*100):0;
 var gap=i===0?"líder":"−"+(Math.round((maxPts-(parseFloat(e.points)||0))*10)/10)+" do líder";
 var visual,sub,corBarra="";
 if(isDriver){
-visual=f1PhotoHtml(e,"f1-foto-lista")+(e.flag?'<img class="sp-flag" src="'+esc(e.flag)+'" alt="" loading="lazy">':"");
+visual=spCrestHtml(f1PhotoHtml(e,"sp-mini-photo-img"))+(e.flag?spFlagCrestHtml(e.flag,e.name,true):"");
 sub=[e.abbr,f1PaisPt(e.pais),
 e.vitorias?e.vitorias+(e.vitorias===1?" vitória":" vitórias"):"",
 e.podios?e.podios+(e.podios===1?" pódio":" pódios"):""].filter(Boolean).join(" · ");
 }else{
 var info=F1_EQUIPE[e.name]||[e.name,"",null];
-visual=f1BrandHtml(e);
-sub=[info[1],gap].filter(Boolean).join(" · ");
+var corMarca=f1Cor(e.color)||"#444c56";
+visual='<span class="fb-mini-crest sp-mini-brand-crest" style="background:'+corMarca+';color:'+f1TextoSobre(e.color)+'" aria-hidden="true"><span>'+esc(f1Iniciais(info[0]))+'</span></span>'+
+(info[2]?spFlagCrestHtml(f1FlagUrl(info[2]),info[0],true):"");
+sub=info[1];
 var cb=f1CorBarra(e.color);
 if(cb)corBarra='background:'+cb+';';
 }
-return '<li class="f1-anim" style="animation-delay:'+(Math.min(i,12)*0.04)+'s"><span class="sp-rank-pos'+(i===0?" first":"")+'">'+(i+1)+'</span>'+
-visual+
-'<span class="sp-rank-main"><span class="sp-rank-name">'+esc(isDriver?e.name:(F1_EQUIPE[e.name]||[e.name])[0])+'</span>'+
-(sub?'<span class="f1-rank-sub">'+esc(sub)+'</span>':"")+
-'<span class="sp-pts-bar"><span class="f1-barra-anim" style="width:'+pct+'%;'+corBarra+'animation-delay:'+(Math.min(i,12)*0.04)+'s"></span></span></span>'+
-'<span class="f1-pts-col"><b class="sp-pts">'+esc(e.points==null?"–":e.points)+' pts</b>'+
-(isDriver?'<span class="f1-gap">'+esc(gap)+'</span>':"")+'</span></li>';
-}).join("")+'</ol>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank f1-anim" style="animation-delay:'+(Math.min(i,12)*0.04)+'s">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+visual+'</span>'+
+'<span class="sp-mini-pos'+(i===0?" first":"")+'">'+(i+1)+'º</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(isDriver?e.name:(F1_EQUIPE[e.name]||[e.name])[0])+'</span>'+
+(sub?'<span class="sp-mini-rank-stats">'+esc(sub)+'</span>':"")+
+'<span class="sp-pts-bar sp-mini-pts-bar"><span class="f1-barra-anim" style="width:'+pct+'%;'+corBarra+'animation-delay:'+(Math.min(i,12)*0.04)+'s"></span></span>'+
+'<span class="fb-mini-status"><span class="sp-chip-time">'+esc(e.points==null?"–":e.points)+' pts</span>'+
+'<span class="fb-mini-sub">'+esc(gap)+'</span></span></div>';
+}).join("")+'</div>';
 var grafico=f1GraficoEvolucao(list,isDriver);
 if(grafico){
 inner+='<h4 class="f1-grafico-titulo">Evolução de pontos dos cinco primeiros</h4>'+grafico;
@@ -10347,23 +10383,26 @@ inner+='</section>';
 var upcoming=events.filter(function(e){return e.race&&new Date(e.race.date).getTime()>now-3*3600*1000;});
 var past=events.filter(function(e){return e.race&&e.race.state==="post"&&e.race.results.length;}).slice().reverse();
 if(upcoming.length){
-inner+='<section class="sp-card f1-anim"><div class="sp-league-head"><h3>Calendário · próximas corridas</h3><span class="sp-count">'+upcoming.length+'</span></div><div class="sp-rows">'+
+inner+='<section class="sp-card sp-mini-plain f1-anim"><div class="sp-league-head"><h3>Calendário · próximas corridas</h3><span class="sp-count">'+upcoming.length+'</span></div><div class="fb-mini-grid sp-mini-grid">'+
 upcoming.map(function(e,i){
-return '<div class="sp-row f1-anim" style="animation-delay:'+(Math.min(i,10)*0.04)+'s">'+
-(e.flag?'<img class="f1-gp-flag-sm" onerror="this.style.display=\'none\'" src="'+esc(e.flag)+'" alt="Bandeira: '+esc(e.pais)+'" loading="lazy">':"")+
-'<span class="sp-row-main"><b>'+esc(e.short)+'</b><span class="sp-row-sub">'+esc(e.place||e.circuit||"")+'</span></span>'+
-'<span class="sp-row-when">'+dateFull(e.race.date)+'<br>'+fbTime(e.race.date)+'</span></div>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-event f1-anim" style="animation-delay:'+(Math.min(i,10)*0.04)+'s">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+(e.flag?spFlagCrestHtml(e.flag,e.short):"")+'</span>'+
+'<span class="sp-mini-pos">'+dateFull(e.race.date)+'</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(e.short)+'</span>'+
+'<span class="sp-mini-rank-stats">'+esc(e.place||e.circuit||"")+'</span>'+
+'<span class="fb-mini-status"><span class="sp-chip-time">'+fbTime(e.race.date)+'</span><span class="fb-mini-sub">Brasília</span></span></div>';
 }).join("")+'</div></section>';
 }
 if(past.length){
-inner+='<section class="sp-card f1-anim"><div class="sp-league-head"><h3>Corridas já disputadas</h3><span class="sp-count">'+past.length+'</span></div><div class="sp-rows">'+
+inner+='<section class="sp-card sp-mini-plain f1-anim"><div class="sp-league-head"><h3>Corridas já disputadas</h3><span class="sp-count">'+past.length+'</span></div><div class="fb-mini-grid sp-mini-grid">'+
 past.map(function(e,i){
 var winner=e.race.results.length?e.race.results[0]:null;
-return '<div class="sp-row f1-anim" style="animation-delay:'+(Math.min(i,10)*0.04)+'s">'+
-(e.flag?'<img class="f1-gp-flag-sm" onerror="this.style.display=\'none\'" src="'+esc(e.flag)+'" alt="Bandeira: '+esc(e.pais)+'" loading="lazy">':"")+
-'<span class="sp-row-main"><b>'+esc(e.short)+'</b>'+
-(winner?'<span class="sp-session-top">'+f1PhotoHtml(winner,"f1-foto-mini")+'Venceu: '+esc(winner.name)+'</span>':"")+'</span>'+
-'<span class="sp-row-when">'+dateFull(e.race.date)+'</span></div>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-event f1-anim" style="animation-delay:'+(Math.min(i,10)*0.04)+'s">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+(e.flag?spFlagCrestHtml(e.flag,e.short):"")+'</span>'+
+'<span class="sp-mini-pos">'+dateFull(e.race.date)+'</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(e.short)+'</span>'+
+(winner?'<span class="sp-mini-winner-row"><span class="fb-mini-crest sp-mini-crest-sm">'+f1PhotoHtml(winner,"sp-mini-photo-img")+'</span><span class="sp-mini-winner-txt">Venceu: <b>'+esc(winner.name)+'</b></span></span>':"")+
+'<span class="fb-mini-status"><span class="sp-chip-end">Fim</span></span></div>';
 }).join("")+'</div></section>';
 }
 if(!next&&!last&&!upcoming.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhuma corrida encontrada na fonte agora.</p></section>';
@@ -10440,16 +10479,19 @@ var sets=p.sets.map(function(s,i){
 var won=other.sets[i]&&s.value>other.sets[i].value;
 return '<span class="sp-set'+(won?" won":"")+'">'+esc(s.value)+(s.tiebreak!=null?'<sup>'+esc(s.tiebreak)+'</sup>':"")+'</span>';
 }).join("");
-return '<span class="sp-team '+(m.state==="post"?(p.winner?"winner":"loser"):"")+'">'+
-(p.photo?'<img class="sp-face-img" src="'+esc(p.photo)+'" alt="Foto de '+esc(p.name)+'" loading="lazy">':
-p.flag?'<img class="sp-flag" src="'+esc(p.flag)+'" alt="" loading="lazy">':"")+
-'<span class="sp-team-name">'+esc(p.name)+'</span><span class="sp-sets">'+sets+'</span></span>';
+return '<span class="fb-mini-team '+(m.state==="post"?(p.winner?"winner":"loser"):"")+'">'+
+'<span class="fb-mini-name">'+esc(p.name)+'</span><span class="sp-sets sp-mini-sets">'+sets+'</span></span>';
 }
 var when=m.state==="in"?'<span class="sp-chip-live"><span class="fb-dot"></span>Ao vivo</span>':
 m.state==="post"?'<span class="sp-chip-end">Fim</span>':'<span class="sp-chip-time">'+fbTime(m.date)+'</span>';
-return '<div class="sp-tenis-match"><span class="sp-match-status">'+when+'<span class="sp-match-sub">'+dateFull(m.date)+'</span></span>'+
-'<span class="sp-teams"><span class="sp-tenis-meta">'+esc([m.group,m.round].filter(Boolean).join(" · "))+'</span>'+
-prow(m.players[0],m.players[1])+prow(m.players[1],m.players[0])+'</span></div>';
+var meta=[m.group,m.round].filter(Boolean).join(" · ");
+return '<div class="sp-match fb-mini-card sp-mini-card '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+'">'+
+'<span class="fb-mini-top"><span class="fb-mini-crests">'+
+spPhotoCrestHtml(m.players[0].photo,m.players[0].flag,m.players[0].name)+
+spPhotoCrestHtml(m.players[1].photo,m.players[1].flag,m.players[1].name,true)+'</span></span>'+
+(meta?'<span class="sp-mini-meta">'+esc(meta)+'</span>':"")+
+'<span class="fb-mini-teams">'+prow(m.players[0],m.players[1])+prow(m.players[1],m.players[0])+'</span>'+
+'<span class="fb-mini-status">'+when+'<span class="fb-mini-sub">'+dateFull(m.date)+'</span></span></div>';
 }
 function renderTenis(){
 if(tenisState.status==="idle")loadTenis();
@@ -10467,14 +10509,14 @@ if(tenisState.rankStatus==="idle")loadTenisRanking();
 if(tenisState.rankStatus==="loading"||tenisState.rankStatus==="idle")inner+='<section class="sp-card">'+loadingHtml("Buscando o ranking "+tourLabel+"…")+'</section>';
 else if(tenisState.rankStatus==="error")inner+='<section class="sp-card">'+errHtml("Não consegui buscar o ranking agora.",'data-tenis-retry="ranking"')+'</section>';
 else if(!tenisState.ranking||!tenisState.ranking.length)inner+='<section class="sp-card"><p class="sp-empty">Ranking não disponível na fonte agora.</p></section>';
-else inner+='<section class="sp-card"><div class="sp-league-head"><h3>Ranking mundial · '+tourLabel+'</h3></div><ol class="sp-rank-list">'+
+else inner+='<section class="sp-card sp-mini-plain"><div class="sp-league-head"><h3>Ranking mundial · '+tourLabel+'</h3></div><div class="fb-mini-grid sp-mini-grid">'+
 tenisState.ranking.map(function(r,i){
-return '<li><span class="sp-rank-pos'+(i===0?" first":"")+'">'+esc(r.pos)+'</span>'+
-(r.photo?'<img class="sp-face-img" src="'+esc(r.photo)+'" alt="Foto de '+esc(r.name)+'" loading="lazy">':
-r.flag?'<img class="sp-flag" src="'+esc(r.flag)+'" alt="" loading="lazy">':"")+
-'<span class="sp-rank-name">'+esc(r.name)+'</span>'+
-'<b class="sp-pts">'+esc(Math.round(r.points).toLocaleString("pt-BR"))+' pts</b></li>';
-}).join("")+'</ol></section>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+spPhotoCrestHtml(r.photo,r.flag,r.name)+'</span>'+
+'<span class="sp-mini-pos'+(i===0?" first":"")+'">'+esc(r.pos)+'º</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(r.name)+'</span>'+
+'<span class="fb-mini-status"><span class="sp-chip-time">'+esc(Math.round(r.points).toLocaleString("pt-BR"))+' pts</span></span></div>';
+}).join("")+'</div></section>';
 }else{
 if(tenisState.status==="loading"||tenisState.status==="idle")inner+='<section class="sp-card">'+loadingHtml("Buscando os torneios "+tourLabel+"…")+'</section>';
 else if(tenisState.status==="error")inner+='<section class="sp-card">'+errHtml("Não consegui buscar o tênis agora. Verifique a conexão e tente de novo.",'data-tenis-retry="jogos"')+'</section>';
@@ -10484,12 +10526,12 @@ tenisState.data.forEach(function(t){
 var live=t.matches.filter(function(m){return m.state==="in";});
 var upcoming=t.matches.filter(function(m){return m.state==="pre";}).slice(0,12);
 var recent=t.matches.filter(function(m){return m.state==="post";}).slice(0,12);
-inner+='<section class="sp-card sp-league"><div class="sp-league-head"><h3>'+esc(t.name)+'</h3>'+
+inner+='<section class="sp-card sp-league fb-mini-league"><div class="sp-league-head"><h3>'+esc(t.name)+'</h3>'+
 (live.length?'<span class="sp-live-count"><span class="fb-dot"></span>'+live.length+' ao vivo</span>':"")+'</div>'+
 '<p class="sp-hint">'+esc([t.venue,dateFull(t.date)+" a "+dateFull(t.endDate)].filter(Boolean).join(" · "))+'</p>';
-if(live.length)inner+='<p class="sp-group-label">Ao vivo</p>'+live.map(tenisMatchHtml).join("");
-if(upcoming.length)inner+='<p class="sp-group-label">Próximas partidas</p>'+upcoming.map(tenisMatchHtml).join("");
-if(recent.length)inner+='<p class="sp-group-label">Resultados recentes</p>'+recent.map(tenisMatchHtml).join("");
+if(live.length)inner+='<p class="sp-group-label">Ao vivo</p><div class="fb-mini-grid sp-mini-grid">'+live.map(tenisMatchHtml).join("")+'</div>';
+if(upcoming.length)inner+='<p class="sp-group-label">Próximas partidas</p><div class="fb-mini-grid sp-mini-grid">'+upcoming.map(tenisMatchHtml).join("")+'</div>';
+if(recent.length)inner+='<p class="sp-group-label">Resultados recentes</p><div class="fb-mini-grid sp-mini-grid">'+recent.map(tenisMatchHtml).join("")+'</div>';
 if(!live.length&&!upcoming.length&&!recent.length)inner+='<p class="sp-empty">Sem partidas registradas neste torneio ainda.</p>';
 inner+='</section>';
 });
@@ -10550,25 +10592,23 @@ if(sport==="ufc"&&view.kind==="list")renderUfc();
 }
 function ufcMainHtml(f){
 if(!f||f.fighters.length!==2)return "";
-function fighter(x){
-return '<div class="sp-ufc-fighter">'+(x.flag?'<img class="sp-flag" src="'+esc(x.flag)+'" alt="" loading="lazy">':"")+
-"<b>"+esc(x.name)+"</b>"+(x.record?"<span>cartel "+esc(x.record)+"</span>":"")+
-(x.winner&&f.state==="post"?"<span> · venceu</span>":"")+"</div>";
+return '<div class="fb-mini-item"><p class="sp-fixada-liga">Luta principal'+(f.classe?" · "+esc(f.classe):"")+'</p>'+
+ufcFightHtml(f,true)+'</div>';
 }
-return '<div class="sp-ufc-main"><span class="classe">Luta principal'+(f.classe?" · "+esc(f.classe):"")+"</span>"+
-'<div class="sp-ufc-vs">'+fighter(f.fighters[0])+'<span class="sp-ufc-x">×</span>'+fighter(f.fighters[1])+"</div></div>";
-}
-function ufcFightHtml(f){
+function ufcFightHtml(f,main){
 function frow(x){
-return '<span class="sp-team '+(f.state==="post"?(x.winner?"winner":"loser"):"")+'">'+
-(x.flag?'<img class="sp-flag" src="'+esc(x.flag)+'" alt="" loading="lazy">':"")+
-'<span class="sp-team-name">'+esc(x.name)+(x.record?' <span class="sp-record">'+esc(x.record)+'</span>':"")+'</span>'+
+return '<span class="fb-mini-team '+(f.state==="post"?(x.winner?"winner":"loser"):"")+'">'+
+'<span class="fb-mini-name">'+esc(x.name)+(x.record?' <span class="sp-mini-record">'+esc(x.record)+'</span>':"")+'</span>'+
 (x.winner&&f.state==="post"?'<span class="sp-winner-tag">venceu</span>':"")+'</span>';
 }
-return '<div class="sp-tenis-match"><span class="sp-match-status">'+
+return '<div class="sp-match fb-mini-card sp-mini-card '+(f.state==="in"?"live":f.state==="post"?"post":"pre")+(main?" sp-mini-main":"")+'">'+
+'<span class="fb-mini-top"><span class="fb-mini-crests">'+
+spFlagCrestHtml(f.fighters[0].flag,f.fighters[0].name)+
+spFlagCrestHtml(f.fighters[1].flag,f.fighters[1].name,true)+'</span></span>'+
+'<span class="fb-mini-teams">'+frow(f.fighters[0])+frow(f.fighters[1])+'</span>'+
+'<span class="fb-mini-status">'+
 (f.state==="in"?'<span class="sp-chip-live"><span class="fb-dot"></span>Ao vivo</span>':f.state==="post"?'<span class="sp-chip-end">Fim</span>':'<span class="sp-chip-time">'+fbTime(f.date)+'</span>')+
-'</span><span class="sp-teams">'+(f.classe?'<span class="sp-tenis-meta">'+esc(f.classe)+'</span>':"")+
-frow(f.fighters[0])+frow(f.fighters[1])+'</span></div>';
+'<span class="fb-mini-sub">'+esc(main?dateFull(f.date):(f.classe||dateFull(f.date)))+'</span></span></div>';
 }
 function renderUfc(){
 if(ufcState.status==="idle")loadUfc();
@@ -10585,25 +10625,28 @@ var events=ufcState.data||[];
 var next=events.filter(function(e){return new Date(e.date).getTime()>now-12*3600*1000;})[0];
 var past=events.filter(function(e){return e.state==="post";}).slice().reverse();
 if(next){
-inner+='<section class="sp-card sp-next"><p class="sp-next-lab">'+(next.state==="in"?"Acontecendo agora":"Próximo evento")+'</p>'+
+inner+='<section class="sp-card sp-next sp-mini-plain"><p class="sp-next-lab">'+(next.state==="in"?"Acontecendo agora":"Próximo evento")+'</p>'+
 '<h3 class="sp-next-title">'+esc(next.name)+'</h3>'+
 '<p class="sp-next-when"><b>'+dateTimeFull(next.date)+'</b> (Brasília) · '+next.fights.length+' lutas no card</p>'+
-ufcMainHtml(next.fights[next.fights.length-1])+
-next.fights.slice().reverse().slice(1).map(ufcFightHtml).join("")+
+'<div class="fb-mini-grid sp-mini-grid">'+ufcMainHtml(next.fights[next.fights.length-1])+
+next.fights.slice().reverse().slice(1).map(function(f){return ufcFightHtml(f);}).join("")+'</div>'+
 '<p class="sp-hint">A ESPN não entrega foto dos lutadores nesta fonte — vão as bandeiras e o cartel, sem inventar imagem.</p></section>';
 var others=events.filter(function(e){return e!==next&&new Date(e.date).getTime()>now;}).slice(0,6);
 if(others.length){
-inner+='<section class="sp-card"><div class="sp-league-head"><h3>Eventos seguintes</h3></div><div class="sp-rows">'+
+inner+='<section class="sp-card sp-mini-plain"><div class="sp-league-head"><h3>Eventos seguintes</h3></div><div class="fb-mini-grid sp-mini-grid">'+
 others.map(function(e){
-return '<div class="sp-row"><span class="sp-row-main"><b>'+esc(e.name)+'</b><span class="sp-row-sub">'+e.fights.length+' lutas</span></span>'+
-'<span class="sp-row-when">'+dateFull(e.date)+'<br>'+fbTime(e.date)+'</span></div>';
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-event">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="sp-mini-session-label">UFC</span><span class="sp-mini-pos">'+dateFull(e.date)+'</span></span>'+
+'<span class="sp-mini-rank-name">'+esc(e.name)+'</span>'+
+'<span class="sp-mini-rank-stats">'+e.fights.length+' lutas</span>'+
+'<span class="fb-mini-status"><span class="sp-chip-time">'+fbTime(e.date)+'</span><span class="fb-mini-sub">Brasília</span></span></div>';
 }).join("")+'</div></section>';
 }
 }
 if(past.length){
 var last=past[0];
-inner+='<section class="sp-card sp-league"><div class="sp-league-head"><h3>Último evento · '+esc(last.name)+'</h3><span class="sp-count">'+dateFull(last.date)+'</span></div>'+
-last.fights.slice().reverse().map(ufcFightHtml).join("")+'</section>';
+inner+='<section class="sp-card sp-league fb-mini-league"><div class="sp-league-head"><h3>Último evento · '+esc(last.name)+'</h3><span class="sp-count">'+dateFull(last.date)+'</span></div><div class="fb-mini-grid sp-mini-grid">'+
+last.fights.slice().reverse().map(function(f){return ufcFightHtml(f);}).join("")+'</div></section>';
 }
 if(!next&&!past.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhum evento do UFC encontrado na fonte agora.</p></section>';
 }
@@ -37559,7 +37602,7 @@ function renderHomeExtra(){
     +'<div class="ux-apk-top">'
     +'<span class="ux-apk-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span>'
     +'<div class="ux-apk-txt"><h2>Baixar o app (Android)</h2>'
-    +'<p class="ux-apk-meta">O Utiliê como aplicativo de verdade, em tela cheia, com o ícone do brotinho e <b>funcionando offline</b> nas ferramentas locais. Arquivo APK de <b>1,2&nbsp;MB</b>, para <b>Android&nbsp;7 ou mais novo</b>. As ferramentas de dados ao vivo (clima, esportes, rádio e moedas) buscam na internet quando tiver conexão.</p></div>'
+    +'<p class="ux-apk-meta">O Utiliê como aplicativo de verdade, em tela cheia, com o ícone do brotinho e <b>funcionando offline</b> nas ferramentas locais. Arquivo APK de <b>4,9&nbsp;MB</b>, para <b>Android&nbsp;7 ou mais novo</b>. As ferramentas de dados ao vivo (clima, esportes, rádio e moedas) buscam na internet quando tiver conexão.</p></div>'
     +'<a class="ux-apk-btn" id="ux-apk-btn" href="https://github.com/gracilianojean/utilie/releases/latest/download/utilie.apk" download="utilie.apk" target="_top" rel="noopener" aria-label="Baixar o app Android do Utiliê, arquivo APK de 4,9 MB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>Baixar o app</a>'
     +"</div>"
     +'<ol class="ux-apk-steps">'
@@ -67768,7 +67811,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.20";
+var UTILIXS_VERSAO="6.21";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -70114,6 +70157,289 @@ html[data-theme][data-theme] body hr{
 @media print{
   html[data-theme][data-theme] body *{box-shadow:none!important}
 }
+</style>
+
+
+<!-- Futebol: cards mini coloridos em grade (referência do Jean, 18/12/2026),
+     bem menores que na referência. Só o futebol usa .fb-mini-*; as cores são
+     tons suaves das variáveis do tema ativo misturadas ao painel, então o
+     texto (--ink) continua legível nos 123 temas, claros e escuros. -->
+<style id="utilie-futebol-cards-mini">
+.fb-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px;padding:2px 5px 6px 2px}
+@media(min-width:640px){.fb-mini-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.fb-mini-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fb-mini-item{display:flex;flex-direction:column;min-width:0}
+.fb-mini-item .sp-fixada-liga{margin:0 2px 4px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-mini-item .fb-mini-wrap{flex:1}
+.fb-mini-find-grid{margin-top:8px}
+
+/* Liga sem cartão em volta: quem aparece é o card de cada jogo */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-card.fb-mini-league{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;padding:0!important;margin:0 0 16px!important;overflow:visible!important}
+.fb-mini-league .sp-league-head{margin:0 2px 7px}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-fixadas.fb-mini-fixadas,
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-vitoria{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:0!important;margin:0 0 16px!important}
+.fb-mini-fixadas .sp-fixadas-lab,.sp-vitoria .sp-vitoria-lab{margin:0 2px 7px}
+
+/* O card mini: baixo, bem arredondado, nas cores do tema */
+.fb-mini-wrap{display:block;position:relative;margin:0;height:100%}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card,
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card{
+  display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;height:100%;
+  min-height:104px;padding:8px 10px 7px;text-align:left;color:var(--ink);
+  background:var(--panel)!important;
+  border:2.5px solid var(--ux-frame)!important;border-radius:20px!important;
+  box-shadow:3px 3px 0 var(--ux-frame)!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card.live{
+  background:color-mix(in srgb,var(--err-bg) 55%,var(--panel))!important;
+  box-shadow:3px 3px 0 var(--ux-frame),inset 0 0 0 2px color-mix(in srgb,var(--live) 60%,transparent)!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card.vitoria,
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap.fixada button.sp-match.fb-mini-card{
+  box-shadow:3px 3px 0 var(--ux-frame),inset 0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent)!important}
+
+/* Topo: escudos em círculos claros sobrepostos, à esquerda.
+   O recorte é circular de verdade: o contêiner corta em círculo
+   (border-radius:50% + overflow:hidden) e a imagem não traz fundo
+   nem respiro quadrados — sem isso o .sp-logo geral (fundo claro
+   com padding) aparecia como um quadrado dentro do círculo.
+   object-fit:contain centraliza sem distorcer e faz escudo alto
+   ou largo caber inteiro dentro do círculo. Os 23px da imagem
+   (sem o padding antigo, o desenho fica até maior que antes)
+   são o maior tamanho em que até um escudo quase quadrado, que
+   preenche a imagem inteira, cabe sem o círculo cortar os cantos;
+   quem recorta em círculo é só o contêiner, a imagem vai sem
+   raio próprio pra não cortar o desenho num círculo menor. */
+.fb-mini-top{display:flex;align-items:center;min-height:36px;padding-right:60px}
+.fb-mini-crests{display:inline-flex;align-items:center}
+.fb-mini-crest{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;position:relative;z-index:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--panel) 88%,#fff);border:2px solid var(--ux-frame);box-shadow:2px 2px 0 var(--ux-frame)}
+.fb-mini-crest-away{margin-left:-11px;z-index:0}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-card .fb-mini-crest img{
+  width:23px;height:23px;flex-shrink:0;display:block;
+  object-fit:contain;object-position:center;
+  background:transparent!important;padding:0!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important}
+.fb-mini-crest .sp-logo-fallback{width:100%;height:100%;border-radius:50%;font-size:11.5px;letter-spacing:.02em;
+  background:var(--soft-2);color:var(--ink)}
+
+/* Fixar e sino: ícones pequenos no canto superior direito */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-pin,
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-bell{
+  position:absolute;top:7px;width:27px;height:27px;min-height:27px;padding:0;z-index:2;
+  display:flex;align-items:center;justify-content:center;color:var(--ink);
+  background:color-mix(in srgb,var(--panel) 84%,transparent)!important;
+  border:2px solid var(--ux-frame)!important;border-radius:999px!important;
+  box-shadow:2px 2px 0 var(--ux-frame)!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-bell{right:7px}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-pin{right:38px}
+.fb-mini-wrap>.sp-pin svg,.fb-mini-wrap>.sp-bell svg{width:14px;height:14px}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-pin[aria-pressed="true"]{
+  background:var(--accent)!important;color:var(--on-accent)}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-bell[aria-pressed="true"]{
+  background:var(--strong)!important;color:var(--on-strong)}
+
+/* Parte de baixo: times, placar e status */
+.fb-mini-teams{display:flex;flex-direction:column;gap:2px;margin-top:1px}
+.fb-mini-team{display:flex;align-items:center;gap:6px;min-width:0;min-height:20px}
+.fb-mini-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:13px;font-weight:550;line-height:1.25;color:var(--ink)}
+.fb-mini-team.winner .fb-mini-name{font-weight:800}
+.fb-mini-team.loser .fb-mini-name{color:color-mix(in srgb,var(--ink) 68%,var(--panel))}
+.fb-mini-name .fb-red{margin-left:4px}
+.fb-mini-score{flex-shrink:0;min-width:23px;text-align:center;padding:1px 5px;border-radius:8px;
+  background:var(--soft);
+  font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.3;color:var(--ink)}
+.fb-mini-score.live{color:var(--live)}
+.fb-mini-status{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:2px;min-height:19px}
+.fb-mini-status .sp-chip-time,.fb-mini-status .sp-chip-end{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  background:var(--soft);
+  font-size:11.5px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap}
+.fb-mini-status .sp-chip-end{color:color-mix(in srgb,var(--ink) 78%,var(--panel));font-weight:750}
+.fb-mini-status .sp-chip-live{font-size:11px;padding:2px 8px;line-height:1.35}
+.fb-mini-sub{font-size:10.5px;font-weight:650;line-height:1.2;
+  color:color-mix(in srgb,var(--ink) 72%,var(--panel));white-space:nowrap}
+
+/* Fixado de outro dia: mesmo card, sem placar */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card.sp-fixada-outro{
+  justify-content:center;padding-right:42px;cursor:default}
+.sp-fixada-outro .sp-fixada-txt b{font-size:13px;line-height:1.3;color:var(--ink)}
+.sp-fixada-outro .sp-fixada-txt span{font-size:11.5px;color:color-mix(in srgb,var(--ink) 72%,var(--panel))}
+
+@media(max-width:359px){
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card,
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card{padding:8px;min-height:104px}
+  .fb-mini-name{font-size:12px}
+  .fb-mini-crest{width:33px;height:33px}
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-card .fb-mini-crest img{width:21px;height:21px}
+  .fb-mini-top{min-height:33px;padding-right:56px}
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-pin,
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-bell{width:26px;height:26px;min-height:26px;top:7px}
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-bell{right:7px}
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-wrap>.sp-pin{right:37px}
+}
+@media print{
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card,
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card{box-shadow:none!important}
+}
+</style>
+
+<!-- Outros esportes: o mesmo card mini do futebol (pedido do Jean,
+     18/12/2026) em basquete, vôlei, NFL, beisebol, hóquei, tênis, UFC
+     e Fórmula 1 — jogos/lutas/partidas, classificação, ranking,
+     calendário e sessões. Sem cores novas: fundo e texto vêm das
+     variáveis do tema ativo, como no futebol. Logo, foto e bandeira
+     vão no mesmo círculo com recorte limpo: foto cobre o círculo,
+     logo e bandeira cabem inteiros dentro dele, sem fundo quadrado. -->
+<style id="utilie-esportes-cards-mini">
+/* Seção sem cartão em volta: quem aparece é o card de cada item */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-card.sp-mini-plain{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;padding:0!important;margin:0 0 16px!important;overflow:visible!important}
+.sp-mini-plain .sp-league-head{margin:0 2px 7px}
+.sp-mini-grid{margin-top:2px}
+.sp-mini-sec-title{margin:14px 2px 7px}
+.sp-mini-sec-title:first-child{margin-top:0}
+.fb-mini-item>.sp-mini-card{flex:1}
+
+/* Card mini fora do futebol: sem alfinete/sino, o topo não reserva espaço */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card.sp-mini-card{cursor:default}
+.sp-mini-card .fb-mini-top{padding-right:0}
+.sp-mini-top-split{justify-content:space-between;gap:8px}
+.sp-mini-card .fb-mini-status{flex-wrap:wrap}
+.sp-mini-card .sp-chip-live{white-space:normal;line-height:1.3;text-align:center}
+.sp-mini-card .sp-chip-time,.sp-mini-card .sp-chip-end{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  background:var(--soft);font-size:11.5px;font-weight:800;line-height:1.25;color:var(--ink);white-space:nowrap}
+.sp-mini-card .sp-chip-end{color:color-mix(in srgb,var(--ink) 78%,var(--panel));font-weight:750}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body div.sp-match.fb-mini-card.sp-mini-main{
+  box-shadow:3px 3px 0 var(--ux-frame),inset 0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent)!important}
+
+/* Círculo: foto cobre tudo; logo/bandeira inteiros, sem quadrado atrás */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-card .fb-mini-crest img.sp-mini-photo-img{
+  width:100%;height:100%;object-fit:cover;object-position:top center}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-card .fb-mini-crest img.sp-mini-flag-img,
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-card .fb-mini-crest img.f1-foto-flag{
+  width:26px;height:19px;object-fit:contain;border-radius:3px!important}
+.fb-mini-crest .f1-foto-iniciais{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:var(--soft-2);color:var(--ink);font-size:11px;font-weight:850}
+.fb-mini-crest.sp-mini-brand-crest{font-size:12px;font-weight:900;letter-spacing:.02em}
+.sp-mini-crest-sm{width:28px;height:28px;border-width:2px;box-shadow:1.5px 1.5px 0 var(--ux-frame)}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-crest.sp-mini-crest-sm img{
+  width:18px;height:18px;object-fit:contain;background:transparent!important;padding:0!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-crest.sp-mini-crest-sm img.sp-mini-photo-img{
+  width:100%;height:100%;object-fit:cover;object-position:top center}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .fb-mini-crest.sp-mini-crest-sm img.f1-foto-flag{
+  width:20px;height:15px;object-fit:contain;border-radius:2px!important}
+.sp-mini-crest-sm .sp-logo-fallback{font-size:9.5px}
+.sp-table-team .sp-mini-crest-sm{flex-shrink:0}
+
+/* Nome, cartel/campanha, meta e extras dentro do card */
+.sp-mini-record{font-size:10.5px;font-weight:650;color:color-mix(in srgb,var(--ink) 65%,var(--panel));white-space:nowrap}
+.sp-mini-meta{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-mini-extra{font-size:11px;font-weight:650;line-height:1.35;color:color-mix(in srgb,var(--ink) 72%,var(--panel))}
+.sp-mini-card .sp-winner-tag{flex-shrink:0}
+
+/* Destaques do jogo (basquete/NFL/etc.): foto redonda + nome e número */
+.sp-mini-leaders{display:flex;flex-direction:column;gap:5px;margin-top:2px;
+  border-top:1px solid var(--border);padding-top:6px}
+.sp-mini-leader{display:flex;align-items:center;gap:7px;min-width:0}
+.sp-mini-leader-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.sp-mini-leader-txt b{font-size:12px;font-weight:750;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-mini-leader-txt span{font-size:10.5px;font-weight:600;color:color-mix(in srgb,var(--ink) 68%,var(--panel));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Sets do tênis em caixinhas pequenas */
+.sp-mini-sets{gap:2px}
+.sp-mini-sets .sp-set{min-width:17px;padding:1px 2px;font-size:12.5px;
+  background:var(--soft);border-radius:7px;line-height:1.3}
+.sp-mini-sets .sp-set.won{color:var(--ink)}
+
+/* Classificação, ranking, calendário, sessões e eventos */
+.sp-mini-rank,.sp-mini-event,.sp-mini-session,.sp-mini-vit{min-height:112px}
+.sp-mini-pos{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:var(--soft);
+  font-size:11.5px;font-weight:800;line-height:1.3;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sp-mini-pos.first{background:var(--strong);color:var(--on-strong)}
+.sp-mini-rank-name{font-size:13.5px;font-weight:750;line-height:1.3;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sp-mini-rank-stats{font-size:11.5px;font-weight:600;line-height:1.4;
+  color:color-mix(in srgb,var(--ink) 72%,var(--panel));font-variant-numeric:tabular-nums}
+.sp-mini-rank-stats b{color:var(--ink)}
+.sp-mini-session-label{font-size:13px;font-weight:800;line-height:1.25;color:var(--ink);min-width:0}
+.sp-mini-winner-row{display:flex;align-items:center;gap:7px;min-width:0;margin-top:1px}
+.sp-mini-winner-txt{flex:1;min-width:0;font-size:12px;line-height:1.3;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-mini-pts-bar{margin-top:2px}
+.sp-mini-vit-barra{margin-top:auto}
+
+/* Pódio da F1 nas cores do tema, foto e bandeira redondas */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .sp-podium .sp-pod{
+  background:var(--panel)!important;color:var(--ink)!important;
+  border:2.5px solid var(--ux-frame)!important;border-radius:20px!important;
+  box-shadow:3px 3px 0 var(--ux-frame)!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .sp-podium .sp-pod-1{
+  box-shadow:3px 3px 0 var(--ux-frame),inset 0 0 0 2px color-mix(in srgb,var(--accent) 65%,transparent)!important}
+.sp-podium .f1-pod-pais{color:color-mix(in srgb,var(--ink) 68%,var(--panel))}
+.sp-podium .f1-foto-pod{border:2px solid var(--ux-frame);box-shadow:2px 2px 0 var(--ux-frame)}
+.sp-mini-pod-flag{display:flex;justify-content:center;margin-top:.45rem}
+.sp-mini-pod-flag .fb-mini-crest{width:32px;height:32px}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .sp-mini-pod-flag .fb-mini-crest img.sp-mini-flag-img{
+  width:23px;height:17px;object-fit:contain;background:transparent!important;padding:0!important;
+  border:0!important;box-shadow:none!important}
+
+/* Detalhe do jogo de time: escudo em círculo limpo, destaques idem */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .sp-hero-team img.sp-mini-hero-logo{
+  width:58px;height:58px;border-radius:50%!important;object-fit:contain;
+  background:color-mix(in srgb,var(--panel) 92%,#fff);padding:8px;box-sizing:border-box;
+  border:2.5px solid var(--ux-frame)!important;box-shadow:3px 3px 0 var(--ux-frame)!important}
+.sp-hero-team .sp-mini-hero-fallback{width:58px;height:58px;border-radius:50%;font-size:15px;
+  border:2.5px solid var(--ux-frame);box-shadow:3px 3px 0 var(--ux-frame)}
+.nt-root .sp-leader img{border:2px solid var(--ux-frame)}
+
+@media(max-width:359px){
+  .sp-mini-crest-sm{width:26px;height:26px}
+  .sp-mini-rank-name{font-size:12.5px}
+  .sp-mini-session-label{font-size:12px}
+}
+@media print{
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .sp-podium .sp-pod{box-shadow:none!important}
+}
+</style>
+
+<style id="utilie-fav-star-menor">
+/* Botão favorito das ferramentas bem menor e discreto (pedido do Jean):
+   desenho de 20px com estrela de 11px, borda fina e sem sombra dura,
+   no mesmo centro de antes pra não cobrir ícone nem nome do card.
+   A área de toque continua confortável pelo ::after invisível (42px).
+   As cores seguem cada tema (não mexe no color da estrela); favoritado
+   ganha fundo suave na própria cor da estrela do tema. */
+.ux-fav-star,
+html[data-theme][data-theme][data-theme][data-theme] body .ux-fav-star{
+  top:20px;right:18px;
+  width:20px!important;height:20px!important;
+  min-width:20px!important;min-height:20px!important;
+  max-width:20px!important;max-height:20px!important;
+  font-size:11px!important;line-height:1;opacity:.92;
+  border:1px solid color-mix(in srgb,var(--ink,#1b4332) 16%,transparent)!important;
+  background:color-mix(in srgb,var(--panel,#ffffff) 55%,transparent)!important;
+  box-shadow:none!important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
+}
+.ux-fav-star.on,
+html[data-theme][data-theme][data-theme][data-theme] body .ux-fav-star.on{
+  opacity:1;
+  background:color-mix(in srgb,currentColor 18%,transparent)!important;
+  border-color:color-mix(in srgb,currentColor 35%,transparent)!important;
+}
+.ux-fav-star::after{inset:-11px}
+@media(hover:hover){.ux-fav-star:hover{transform:scale(1.12)}}
 </style>
 
 </body>
