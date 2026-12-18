@@ -22878,6 +22878,12 @@ CIT.push(
 ["Podes cortar todas as flores, mas não podes impedir a primavera.","Pablo Neruda (atribuído)","esperança"],
 ["O amor que move o sol e as outras estrelas.","Dante Alighieri","amor"]
 );
+/* Amostra de poemas de Jean Graciliano: seleção de 20 poemas
+   (10 de "Deslumbres" e 10 de "Poesia é toda sutileza que se
+   utiliza"), numerados como nos livros. Os livros completos
+   ficam no site dele — aqui é só a amostra.
+   Formato: [livro, número, capítulo, texto]. ⚝ = dedicados à vó dele. */
+var JEAN_POEMAS=[["Deslumbres","13","Capítulo I","infância\né uma\ntv antiga\npassando\nlembranças\nvividas\ninfância\né uma\nbrincadeira\necoando\nno tempo"],["Deslumbres","24","Capítulo II","se nós\nfôssemos\npaíses\nseríamos\nvizinhos\neu seria\num enclave\nem ti"],["Deslumbres","41","Capítulo III","todo céu\nanoitecendo\neu chamo\nde maravilhamento"],["Deslumbres","48","Capítulo IV","todo dia\nde agora\nem\ndiante\nteu riso é\nremédio\nimediato\na todo\ninstante"],["Deslumbres","51","Capítulo IV","poema é\na presença\nda poesia\n\npoema\né a essência\ndas cores\n\npoema é\na inflorescência\ndo mundo"],["Deslumbres","61","Capítulo V","sairei\nno fim da tarde\nfotografar o simples\nandar\nonde nem sei\na fim de descobrir\nalgo bonito"],["Deslumbres","79","Capítulo V","onde\nquer que eu vá\na saudade é nômade"],["Deslumbres","84","Capítulo V","poesia\né catavento\nsopra\npra quem\ncativa"],["Deslumbres","89 ⚝","Capítulo VI","a tua\nfalta é fel\nmas\ntoda tua\nmemória\nme faz\nfeliz"],["Deslumbres","97","Capítulo VI","daqui\na vista é\nbelíssima\ne sempre\no céu\nacaba\nsendo único\ne vejo o sol\nse pôr\ntodo dia"],["Poesia é toda sutileza que se utiliza","10","Capítulo I","o tempo\ninexiste nos\ninstantes\nem que estou\nnos teus braços"],["Poesia é toda sutileza que se utiliza","18","Capítulo I","a saudade foi atracar\nno cais do meu ser\ne meu coração\nficou a ver\nnavios"],["Poesia é toda sutileza que se utiliza","27","Capítulo I","todo\namanhecer\nme convida\na viver\ne viverei\nassim\ncomo outro\nnascer do dia"],["Poesia é toda sutileza que se utiliza","31","Capítulo I","ame\ncom exageros\ne sem\nmedidas\namar\ndemanda amor\nem demasia"],["Poesia é toda sutileza que se utiliza","43","Capítulo I","tu é\npoesia\nte contemplar\né como se\npudesse\nreunir\ntoda arte\nde renoir"],["Poesia é toda sutileza que se utiliza","99","Capítulo III","todo\nencontro\nentre nós dois\ntorna-se\num evento\ncósmico"],["Poesia é toda sutileza que se utiliza","100","Capítulo III","desejo é\nquase\né nunca\né sempre\né tudo"],["Poesia é toda sutileza que se utiliza","112","Capítulo III","meu sentimento\né mar\ne teu afeto\namerrissou\nem mim"],["Poesia é toda sutileza que se utiliza","159","Capítulo V","intimidade\né a maneira de conhecer\nsutilmente a alma\nde uma pessoa"],["Poesia é toda sutileza que se utiliza","186","Capítulo VI","nos dias\ncorridos\nserei\na sua pausa\npor sua causa\neu sou\npoeta"]];
 function toolCitacoes(root){
 var favs=u8Favs("utilixs-citacoes-favoritas");
 var themes=["Todos"].concat(CIT.map(function(c){return c[2];}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort());
@@ -22907,7 +22913,11 @@ return '<button type="button" class="'+cls+'" data-fav="'+esc(c[0])+'" aria-pres
 '<button type="button" class="'+cls+'" data-card="'+esc(c[0])+'" style="min-height:40px;padding:.4rem .9rem">🖼 Cartão</button>'+
 '<button type="button" class="'+cls+'" data-share="'+esc(c[0])+'" style="min-height:40px;padding:.4rem .9rem">Compartilhar</button>';
 }
-root.innerHTML=head("citacoes","Citações",CIT.length+" versos e frases que atravessaram séculos — de Camões a Clarice, de Safo a Guimarães Rosa.")+
+root.innerHTML=head("citacoes","Citações",CIT.length+" versos e frases que atravessaram séculos — de Camões a Clarice, de Safo a Guimarães Rosa — e uma seleção de poemas de Jean Graciliano.")+
+'<div class="u8-chips" role="group" aria-label="Seções das citações" style="margin-bottom:.9rem">'+
+'<button type="button" class="u8-chip" id="ct-tab-cit" aria-pressed="true">Citações</button>'+
+'<button type="button" class="u8-chip" id="ct-tab-jean" aria-pressed="false">Jean Graciliano<span class="n">'+JEAN_POEMAS.length+' poemas · amostra</span></button></div>'+
+'<div id="ct-main">'+
 '<div id="ct-daily"></div>'+
 '<div class="nx-row" style="margin-bottom:.9rem"><button type="button" class="nx-btn sec" id="ct-random">🎲 Outra citação</button>'+
 '<button type="button" class="nx-btn sec" id="ct-listen">🔊 Ouvir a do dia</button>'+
@@ -22921,7 +22931,19 @@ themes.map(function(t,i){var n=t==="Todos"?CIT.length:CIT.filter(function(c){ret
 return '<button type="button" class="u8-chip" data-t="'+esc(t)+'" aria-pressed="'+(i===0)+'">'+esc(t)+'<span class="n">'+n+'</span></button>';}).join("")+
 '<button type="button" class="u8-chip" id="ct-favs" aria-pressed="false">★ Favoritas</button></div>'+
 '<div id="ct-list" class="u8-list"></div>'+
-'<p class="nt-small" style="margin-top:.7rem">Autores em domínio público preferencialmente, citações curtas e sempre com o autor; “atribuído” marca as de autoria incerta. Favoritas ficam salvas neste aparelho.</p></div>';
+'<p class="nt-small" style="margin-top:.7rem">Autores em domínio público preferencialmente, citações curtas e sempre com o autor; “atribuído” marca as de autoria incerta. Favoritas ficam salvas neste aparelho.</p></div></div>'+
+'<div id="ct-jean" hidden><div class="nx-card">'+
+'<h3 style="margin:.1rem 0 .35rem;font-size:20px;color:var(--ink)">Jean Graciliano</h3>'+
+'<p class="nt-mut" style="margin:0 0 .7rem">Poeta de Candeias, Bahia. Isto é só uma <b>amostra</b>: 20 poemas escolhidos dos dois livros dele — 10 de <b>Deslumbres</b> e 10 de <b>Poesia é toda sutileza que se utiliza</b>, numerados como nos livros. Os livros completos estão no site dele, pelo botão abaixo. O ⚝ marca os poemas dedicados à vó dele.</p>'+
+'<p style="margin:0 0 .9rem"><a class="nx-btn sec" href="https://jeangraciliano.netlify.app/" target="_top" rel="noopener">Conhecer mais</a></p>'+
+'<div class="nx-row" style="margin-bottom:.7rem"><div class="nx-grow"><input class="field nx-input" id="jg-q" type="search" placeholder="Buscar nos poemas: saudade, céu, infância…" aria-label="Buscar nos poemas de Jean Graciliano"></div></div>'+
+'<div class="u8-chips" id="jg-books" role="group" aria-label="Livro">'+
+'<button type="button" class="u8-chip" data-book="Todos" aria-pressed="true">Todos os livros<span class="n">'+JEAN_POEMAS.length+'</span></button>'+
+'<button type="button" class="u8-chip" data-book="Deslumbres" aria-pressed="false">Deslumbres<span class="n">'+JEAN_POEMAS.filter(function(p){return p[0]==="Deslumbres";}).length+'</span></button>'+
+'<button type="button" class="u8-chip" data-book="Poesia é toda sutileza que se utiliza" aria-pressed="false">Poesia é toda sutileza<span class="n">'+JEAN_POEMAS.filter(function(p){return p[0]!=="Deslumbres";}).length+'</span></button></div>'+
+'<div id="jg-list" class="u8-list"></div>'+
+'<div class="nx-row" style="margin-top:.8rem;justify-content:center"><button type="button" class="nx-btn sec" id="jg-more">Mostrar mais poemas</button></div>'+
+'</div></div>';
 function findQuote(text){return CIT.filter(function(c){return c[0]===text;})[0];}
 function makeCard(c,btn){
 try{
@@ -23027,6 +23049,60 @@ state.onlyFavs=!state.onlyFavs;
 this.setAttribute("aria-pressed",String(state.onlyFavs));
 render();
 });
+/* ----- aba Jean Graciliano: amostra de poemas dos dois livros ----- */
+var jg={q:"",book:"Todos",shown:24};
+function jeanText(p){
+var label=p[1]==="Parte II"?"Parte II":"poema "+p[1];
+return p[3]+"\n\n— Jean Graciliano, “"+p[0]+"”, "+label+(p[2]?" ("+p[2]+")":"");
+}
+function jeanCard(p,idx){
+var label=p[1]==="Parte II"?"Parte II":"Poema "+p[1];
+var bookShort=p[0]==="Deslumbres"?"Deslumbres":"Poesia é toda sutileza";
+return '<article class="u8-quote-card"><blockquote style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px">'+esc(p[3])+'</blockquote>'+
+'<div class="nx-row" style="margin-top:.7rem;justify-content:space-between">'+
+'<span><b style="color:var(--ink)">Jean Graciliano</b> <span class="u8-badge">'+esc(bookShort)+'</span> '+
+'<span class="nt-mut">'+esc(label)+(p[2]?' · '+esc(p[2]):'')+'</span></span>'+
+'<span class="nx-row">'+
+'<button type="button" class="u8-btn" data-jcopy="'+idx+'" style="min-height:40px;padding:.4rem .9rem">Copiar</button>'+
+'<button type="button" class="u8-btn" data-jshare="'+idx+'" style="min-height:40px;padding:.4rem .9rem">Compartilhar</button>'+
+'</span></div></article>';
+}
+function renderJean(){
+var q=norm(jg.q).trim();
+var items=[];
+JEAN_POEMAS.forEach(function(p,idx){
+if(jg.book!=="Todos"&&p[0]!==jg.book)return;
+if(q&&norm(p[3]+" "+p[0]+" "+p[1]+" "+p[2]).indexOf(q)<0)return;
+items.push([p,idx]);
+});
+var visible=items.slice(0,jg.shown);
+$(root,"#jg-list").innerHTML=items.length?
+'<p class="nt-mut"><b>'+items.length+'</b> poema(s) da amostra'+(visible.length<items.length?' · mostrando '+visible.length:'')+'</p>'+
+visible.map(function(it){return jeanCard(it[0],it[1]);}).join(""):
+'<div class="nx-soft">Nenhum poema com essa busca.</div>';
+$(root,"#jg-more").style.display=visible.length<items.length?"":"none";
+$$(root,"#jg-list [data-jcopy]").forEach(function(b){b.addEventListener("click",function(){
+copyText(jeanText(JEAN_POEMAS[Number(b.getAttribute("data-jcopy"))]),this);
+});});
+$$(root,"#jg-list [data-jshare]").forEach(function(b){b.addEventListener("click",function(){
+u8Share("Poema — Jean Graciliano",jeanText(JEAN_POEMAS[Number(b.getAttribute("data-jshare"))]),"",this);
+});});
+}
+function showTab(jean){
+$(root,"#ct-tab-cit").setAttribute("aria-pressed",String(!jean));
+$(root,"#ct-tab-jean").setAttribute("aria-pressed",String(jean));
+$(root,"#ct-main").hidden=jean;
+$(root,"#ct-jean").hidden=!jean;
+if(jean)renderJean();
+}
+$(root,"#ct-tab-cit").addEventListener("click",function(){showTab(false);});
+$(root,"#ct-tab-jean").addEventListener("click",function(){showTab(true);});
+$(root,"#jg-q").addEventListener("input",function(){jg.q=this.value;jg.shown=24;renderJean();});
+$$(root,"#jg-books [data-book]").forEach(function(b){b.addEventListener("click",function(){
+$$(root,"#jg-books [data-book]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b));});
+jg.book=b.getAttribute("data-book");jg.shown=24;renderJean();
+});});
+$(root,"#jg-more").addEventListener("click",function(){jg.shown+=24;renderJean();});
 onCleanup("citacoes",function(){try{speechSynthesis.cancel();}catch(e){}});
 }
 
@@ -28600,7 +28676,7 @@ function jmMinado(body,ctx){
         if(abertas[i]){cls="aberta"+(v===-1?" mina":"");txt=v===-1?"💣":(v||"");}
         else if(bandeiras[i]){cls="bandeira";txt="🚩";}
         else if(fim&&v===-1){txt="💣";}
-        var cores=["","#2470c9","#2e7a43","#c0392b","#5b2ea6","#b8860b","#0e7c86","#22252b","#666"];
+        var cores=["","#1d5fa8","#1e7a43","#c0392b","#5b2ea6","#8a6508","#0b6b74","#22252b","#555555"];
         return '<button type="button" data-mi-i="'+i+'" class="'+cls+'" style="'+(abertas[i]&&v>0?"color:"+cores[v]:"")+'" aria-label="Casinha '+(i+1)+(abertas[i]?(v===-1?": mina":": "+v+" minas em volta"):" fechada")+'">'+txt+'</button>';
       }).join("")+'</div>'+
       '<div class="jm-row" style="margin-top:.9rem"><button type="button" class="btn-primary" id="mi-novo">'+(fim?"Jogar de novo":"Novo campo")+'</button></div></div>';
@@ -34742,6 +34818,8 @@ ${t}
 
 
 
+
+
 </body>
 </html>`}function n7(e){let t=e.split(/\r?\n/)[0]??"",a=["\t",";",","].reduce((i,c)=>t.split(c).length>t.split(i).length?c:i,","),o=[],r=[],n="",l=!1,s=e.replace(/^\uFEFF/,"");for(let i=0;i<s.length;i++){let c=s[i]??"";if(l)if(c==='"')if(s[i+1]==='"')n+='"',i++;else l=!1;else n+=c;else if(c==='"')l=!0;else if(c===a)r.push(n),n="";else if(c===`
 `||c==="\r"){if(c==="\r"&&s[i+1]===`
@@ -35867,7 +35945,7 @@ a?u("button",{type:"button",className:"ux-search-hint",onClick:()=>{var k=docume
   };
   var names={paper:"Papel",retro:"Retrô",minimal:"Minimalista",pastel:"Pastel",oceano:"Oceano",terracota:"Terracota",cafe:"Café",natal:"Natal","areia-mar":"Areia e mar",lavanda:"Lavanda",jornal:"Jornal",madrugada:"Madrugada",quadrinhos:"Quadrinhos",biblioteca:"Biblioteca","mar-profundo":"Mar profundo","computador-antigo":"Computador antigo",chuva:"Chuva",nanquim:"Nanquim",rubi:"Rubi","vinho-tinto":"Vinho tinto","aurora-boreal":"Aurora boreal",grafite:"Grafite",mural:"Mural",pixel:"Pixel","sistema-antigo":"Sistema antigo",editorial:"Editorial retrô","fita-cassete":"Fita cassete","arcade-japao":"Arcade Japão","dev-pop":"Dev pop","verde-tarefas":"Verdetarefas",matcha:"Mate","verde-ousado":"Verde ousado",lima:"Lima","cafe-verde":"Café verde",janelinhas:"Janelinhas",missao:"Gamer","agenda-retro":"Agenda retrô","caderno-amarelo":"Caderno amarelo",ilustracao:"Ilustração","laranja-clean":"Laranja clean","terracota-pixel":"Terracota pixel",coral:"Coral",hexagono:"Hexágono",musica:"Música","blocos-pastel":"Blocos pastel",halloween:"Infinity",biscay:"Biscay",chantilly:"Suave",cyberpunk:"Cyberpunk",pastas:"Pastas",cartaz:"Cartaz",damasco:"Damasco",azur:"Azur",ameixa:"Ameixa",vitrine:"Vitrine",toquio:"Tóquio",oliva:"Oliva",costa:"Costa",vibe:"Vibe",bordo:"Bordô",marinho:"Marinho",borgonha:"Borgonha",luxo:"Luxo",menta:"Menta",mamao:"Brasa",mata:"Broto",manteiga:"Meio-dia",arco:"Arco",estrada:"Estrada",lilas:"Lilás",salvia:"Sálvia",cha:"Chá",pinheiros:"Pinheiros","azul-vivo":"Azul vivo",neon:"Neon",dourado:"Dourado",espuma:"Espuma",crepusculo:"Crepúsculo",ametista:"Ametista",lagoa:"Lagoa","roxo-real":"Roxo real",horizonte:"Horizonte",sebo:"Sebo",atomo:"Átomo",passarinho:"Passarinho",vies:"Viés","uva-menta":"Uva-menta",refresco:"Refresco",farol:"Farol",choque:"Choque",mare:"Maré",eucalipto:"Eucalipto",caqui:"Caqui",leitura:"Leitura",corrente:"Corrente",lotus:"Lótus",quintal:"Quintal",batida:"Batida",tecnologia:"Tecnologia",cromatica:"Cromática",sueter:"Suéter","cereja-cafe":"Cereja do café","matcha-vinho":"Matcha e vinho","ameixa-cereja":"Ameixa e cereja","pistache":"Pistache","geada":"Geada","computador-81":"Computador 81","polaroid-69":"Polaroid 69","gaga-retro":"Gaga Retrô","obsidiana":"Obsidiana","caderno-estudos":"Caderno de Estudos","biblioteca-clara":"Biblioteca Clara","clube-leitura":"Clube de Leitura","agenda-laranja":"Agenda Laranja","cardapio":"Cardápio","empregos":"Fugaz","alerta-laranja":"Alerta Laranja","fintech-ambar":"Fintech Âmbar","siena-dourada":"Siena Dourada","vitrola-noite":"Vitrola da Noite",marple:"Marple","janela-ardosia":"Janela Ardósia","computador-90":"Computador 90"};
   var colors={paper:"#F3EAD8",retro:"#F4E3C2",minimal:"#FFFFFF",pastel:"#FDF0F5",oceano:"#E9F3F5",terracota:"#F7EDE3",cafe:"#F6EFE6",natal:"#0D3323","areia-mar":"#F7F1E3",lavanda:"#F1EDF9",jornal:"#FBFAF7",madrugada:"#0B1026",quadrinhos:"#FFF3C4",biblioteca:"#20140D","mar-profundo":"#03222E","computador-antigo":"#F3E5C3",chuva:"#081C30",nanquim:"#F4EFE3",rubi:"#2B0510","vinho-tinto":"#2E0D16","aurora-boreal":"#06121F",grafite:"#17181C",mural:"#F3ECDD",pixel:"#141A2E","sistema-antigo":"#F1ECD9",editorial:"#F4EAD8","fita-cassete":"#1E4634","arcade-japao":"#F0DDC4","dev-pop":"#F6F1E3","verde-tarefas":"#F4F1E4",matcha:"#E8EDD6","verde-ousado":"#0B7A58",lima:"#C8F31D","cafe-verde":"#00594C",janelinhas:"#FCE9A8",missao:"#1C2B47","agenda-retro":"#BFE3D0","caderno-amarelo":"#F6D67C",ilustracao:"#F2A18C","laranja-clean":"#FFFAF5","terracota-pixel":"#FAF1E3",coral:"#F6E8E0",hexagono:"#171512",musica:"#F3E9DC","blocos-pastel":"#FBD9B8",halloween:"#17151C",biscay:"#1B3F6D",chantilly:"#FDCCE6",cyberpunk:"#7E36E3",pastas:"#343434",cartaz:"#F3EAD9",damasco:"#FFFFFF",azur:"#000000",ameixa:"#050505",vitrine:"#F2F4F5",toquio:"#030208",oliva:"#EADCC8",costa:"#EFF1CE",vibe:"#000000",bordo:"#F5DABF",marinho:"#EDE3C8",borgonha:"#000000",luxo:"#070605",menta:"#141414",mamao:"#F9E8D2",mata:"#0E2A13",manteiga:"#FFEDAC",arco:"#A9C9D6",estrada:"#F3E7D3",lilas:"#F1E9DC",salvia:"#F4EFE2",cha:"#FFEEDC",pinheiros:"#2B341C","azul-vivo":"#FAFAFA",neon:"#00203F",dourado:"#EED3BA",espuma:"#FFFDE1",crepusculo:"#FCEFED",ametista:"#210E2C",lagoa:"#B5D84E","roxo-real":"#F3EEFF",horizonte:"#FFF3EC",sebo:"#F3EBD8",atomo:"#0E1733",passarinho:"#F7F3E8",vies:"#F2EBD8","uva-menta":"#32292F",refresco:"#FFF6E4",farol:"#FFF7AE",choque:"#0C0E09",mare:"#F9F5ED",eucalipto:"#E7F0E9",caqui:"#EFE3CC",leitura:"#EFE9D2",corrente:"#E6F2F2",lotus:"#FBEFF3",quintal:"#F3E9D4",batida:"#FAFAFA",tecnologia:"#0B132B",cromatica:"#0A1F24",sueter:"#0B3D2A","cereja-cafe":"#F6EFE3","matcha-vinho":"#E3EFD5","ameixa-cereja":"#1C1C4E","pistache":"#EEF3E4","geada":"#E8F4F8","computador-81":"#334E5E","polaroid-69":"#F5EBD7","gaga-retro":"#F3E5CB","obsidiana":"#040B27","caderno-estudos":"#EAF4E4","biblioteca-clara":"#F7F1E5","clube-leitura":"#FAF3E7","agenda-laranja":"#171310","cardapio":"#F6EFE3","empregos":"#DCE9F7","alerta-laranja":"#FFF4DE","fintech-ambar":"#0A0B0E","siena-dourada":"#19190D","vitrola-noite":"#101736",marple:"#24181B","janela-ardosia":"#2C3E50","computador-90":"#F3E9D2"};
-  var order=["natal","sueter","vitrola-noite","marple","janela-ardosia","computador-90","oceano","caderno-amarelo","paper","pixel","missao","halloween","retro","minimal","grafite","ameixa","ilustracao","pastel","chantilly","lima","cafe-verde","biscay","laranja-clean","terracota","cafe","vinho-tinto","areia-mar","terracota-pixel","lavanda","matcha","jornal","coral","sistema-antigo","dev-pop","madrugada","cyberpunk","quadrinhos","biblioteca","mural","hexagono","pastas","janelinhas","verde-ousado","musica","mar-profundo","azur","verde-tarefas","computador-antigo","blocos-pastel","agenda-retro","vitrine","chuva","cartaz","editorial","arcade-japao","nanquim","fita-cassete","rubi","damasco","aurora-boreal","toquio","oliva","costa","vibe","bordo","marinho","borgonha","luxo","menta","mamao","mata","manteiga","arco","estrada","lilas","salvia","cha","pinheiros","azul-vivo","neon","dourado","espuma","crepusculo","ametista","lagoa","roxo-real","horizonte","sebo","atomo","passarinho","vies","uva-menta","refresco","farol","choque","mare","eucalipto","caqui","leitura","corrente","lotus","quintal","batida","tecnologia","cromatica","cereja-cafe","matcha-vinho","ameixa-cereja","pistache","geada","computador-81","polaroid-69","gaga-retro","obsidiana","caderno-estudos","biblioteca-clara","clube-leitura","agenda-laranja","cardapio","empregos","alerta-laranja","fintech-ambar","siena-dourada"];
+  var order=["natal","sueter","oceano","caderno-amarelo","paper","pixel","missao","halloween","retro","minimal","grafite","ameixa","ilustracao","pastel","chantilly","lima","cafe-verde","biscay","laranja-clean","terracota","cafe","vinho-tinto","areia-mar","terracota-pixel","lavanda","matcha","jornal","coral","sistema-antigo","dev-pop","madrugada","cyberpunk","quadrinhos","biblioteca","mural","hexagono","pastas","janelinhas","verde-ousado","musica","mar-profundo","azur","verde-tarefas","computador-antigo","blocos-pastel","agenda-retro","vitrine","chuva","cartaz","editorial","arcade-japao","nanquim","fita-cassete","rubi","damasco","aurora-boreal","toquio","oliva","costa","vibe","bordo","marinho","borgonha","luxo","menta","mamao","mata","manteiga","arco","estrada","lilas","salvia","cha","pinheiros","azul-vivo","neon","dourado","espuma","crepusculo","ametista","lagoa","roxo-real","horizonte","sebo","atomo","passarinho","vies","uva-menta","refresco","farol","choque","mare","eucalipto","caqui","leitura","corrente","lotus","quintal","batida","tecnologia","cromatica","cereja-cafe","matcha-vinho","ameixa-cereja","pistache","geada","computador-81","polaroid-69","gaga-retro","obsidiana","caderno-estudos","biblioteca-clara","clube-leitura","agenda-laranja","cardapio","empregos","alerta-laranja","fintech-ambar","siena-dourada","vitrola-noite","marple","janela-ardosia","computador-90"];
   var btn=document.createElement("button");
   btn.type="button";btn.className="ux-theme-btn";
   function current(){
@@ -54981,7 +55059,7 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
   };
   var names={paper:"Papel",retro:"Retrô",minimal:"Minimalista",pastel:"Pastel",oceano:"Oceano",terracota:"Terracota",cafe:"Café",natal:"Natal","areia-mar":"Areia e mar",lavanda:"Lavanda",jornal:"Jornal",madrugada:"Madrugada",quadrinhos:"Quadrinhos",biblioteca:"Biblioteca","mar-profundo":"Mar profundo","computador-antigo":"Computador antigo",chuva:"Chuva",nanquim:"Nanquim",rubi:"Rubi","vinho-tinto":"Vinho tinto","aurora-boreal":"Aurora boreal",grafite:"Grafite",mural:"Mural",pixel:"Pixel","sistema-antigo":"Sistema antigo",editorial:"Editorial retrô","fita-cassete":"Fita cassete","arcade-japao":"Arcade Japão","dev-pop":"Dev pop","verde-tarefas":"Verdetarefas",matcha:"Mate","verde-ousado":"Verde ousado",lima:"Lima","cafe-verde":"Café verde",janelinhas:"Janelinhas",missao:"Gamer","agenda-retro":"Agenda retrô","caderno-amarelo":"Caderno amarelo",ilustracao:"Ilustração","laranja-clean":"Laranja clean","terracota-pixel":"Terracota pixel",coral:"Coral",hexagono:"Hexágono",musica:"Música","blocos-pastel":"Blocos pastel",halloween:"Infinity",biscay:"Biscay",chantilly:"Suave",cyberpunk:"Cyberpunk",pastas:"Pastas",cartaz:"Cartaz",damasco:"Damasco",azur:"Azur",ameixa:"Ameixa",vitrine:"Vitrine",toquio:"Tóquio",oliva:"Oliva",costa:"Costa",vibe:"Vibe",bordo:"Bordô",marinho:"Marinho",borgonha:"Borgonha",luxo:"Luxo",menta:"Menta",mamao:"Brasa",mata:"Broto",manteiga:"Meio-dia",arco:"Arco",estrada:"Estrada",lilas:"Lilás",salvia:"Sálvia",cha:"Chá",pinheiros:"Pinheiros","azul-vivo":"Azul vivo",neon:"Neon",dourado:"Dourado",espuma:"Espuma",crepusculo:"Crepúsculo",ametista:"Ametista",lagoa:"Lagoa","roxo-real":"Roxo real",horizonte:"Horizonte",sebo:"Sebo",atomo:"Átomo",passarinho:"Passarinho",vies:"Viés","uva-menta":"Uva-menta",refresco:"Refresco",farol:"Farol",choque:"Choque",mare:"Maré",eucalipto:"Eucalipto",caqui:"Caqui",leitura:"Leitura",corrente:"Corrente",lotus:"Lótus",quintal:"Quintal",batida:"Batida",tecnologia:"Tecnologia",cromatica:"Cromática",sueter:"Suéter","cereja-cafe":"Cereja do café","matcha-vinho":"Matcha e vinho","ameixa-cereja":"Ameixa e cereja","pistache":"Pistache","geada":"Geada","computador-81":"Computador 81","polaroid-69":"Polaroid 69","gaga-retro":"Gaga Retrô","obsidiana":"Obsidiana","caderno-estudos":"Caderno de Estudos","biblioteca-clara":"Biblioteca Clara","clube-leitura":"Clube de Leitura","agenda-laranja":"Agenda Laranja","cardapio":"Cardápio","empregos":"Fugaz","alerta-laranja":"Alerta Laranja","fintech-ambar":"Fintech Âmbar","siena-dourada":"Siena Dourada","vitrola-noite":"Vitrola da Noite",marple:"Marple","janela-ardosia":"Janela Ardósia","computador-90":"Computador 90"};
   var colors={paper:"#F3EAD8",retro:"#F4E3C2",minimal:"#FFFFFF",pastel:"#FDF0F5",oceano:"#E9F3F5",terracota:"#F7EDE3",cafe:"#F6EFE6",natal:"#0D3323","areia-mar":"#F7F1E3",lavanda:"#F1EDF9",jornal:"#FBFAF7",madrugada:"#0B1026",quadrinhos:"#FFF3C4",biblioteca:"#20140D","mar-profundo":"#03222E","computador-antigo":"#F3E5C3",chuva:"#081C30",nanquim:"#F4EFE3",rubi:"#2B0510","vinho-tinto":"#2E0D16","aurora-boreal":"#06121F",grafite:"#17181C",mural:"#F3ECDD",pixel:"#141A2E","sistema-antigo":"#F1ECD9",editorial:"#F4EAD8","fita-cassete":"#1E4634","arcade-japao":"#F0DDC4","dev-pop":"#F6F1E3","verde-tarefas":"#F4F1E4",matcha:"#E8EDD6","verde-ousado":"#0B7A58",lima:"#C8F31D","cafe-verde":"#00594C",janelinhas:"#FCE9A8",missao:"#1C2B47","agenda-retro":"#BFE3D0","caderno-amarelo":"#F6D67C",ilustracao:"#F2A18C","laranja-clean":"#FFFAF5","terracota-pixel":"#FAF1E3",coral:"#F6E8E0",hexagono:"#171512",musica:"#F3E9DC","blocos-pastel":"#FBD9B8",halloween:"#17151C",biscay:"#1B3F6D",chantilly:"#FDCCE6",cyberpunk:"#7E36E3",pastas:"#343434",cartaz:"#F3EAD9",damasco:"#FFFFFF",azur:"#000000",ameixa:"#050505",vitrine:"#F2F4F5",toquio:"#030208",oliva:"#EADCC8",costa:"#EFF1CE",vibe:"#000000",bordo:"#F5DABF",marinho:"#EDE3C8",borgonha:"#000000",luxo:"#070605",menta:"#141414",mamao:"#F9E8D2",mata:"#0E2A13",manteiga:"#FFEDAC",arco:"#A9C9D6",estrada:"#F3E7D3",lilas:"#F1E9DC",salvia:"#F4EFE2",cha:"#FFEEDC",pinheiros:"#2B341C","azul-vivo":"#FAFAFA",neon:"#00203F",dourado:"#EED3BA",espuma:"#FFFDE1",crepusculo:"#FCEFED",ametista:"#210E2C",lagoa:"#B5D84E","roxo-real":"#F3EEFF",horizonte:"#FFF3EC",sebo:"#F3EBD8",atomo:"#0E1733",passarinho:"#F7F3E8",vies:"#F2EBD8","uva-menta":"#32292F",refresco:"#FFF6E4",farol:"#FFF7AE",choque:"#0C0E09",mare:"#F9F5ED",eucalipto:"#E7F0E9",caqui:"#EFE3CC",leitura:"#EFE9D2",corrente:"#E6F2F2",lotus:"#FBEFF3",quintal:"#F3E9D4",batida:"#FAFAFA",tecnologia:"#0B132B",cromatica:"#0A1F24",sueter:"#0B3D2A","cereja-cafe":"#F6EFE3","matcha-vinho":"#E3EFD5","ameixa-cereja":"#1C1C4E","pistache":"#EEF3E4","geada":"#E8F4F8","computador-81":"#334E5E","polaroid-69":"#F5EBD7","gaga-retro":"#F3E5CB","obsidiana":"#040B27","caderno-estudos":"#EAF4E4","biblioteca-clara":"#F7F1E5","clube-leitura":"#FAF3E7","agenda-laranja":"#171310","cardapio":"#F6EFE3","empregos":"#DCE9F7","alerta-laranja":"#FFF4DE","fintech-ambar":"#0A0B0E","siena-dourada":"#19190D","vitrola-noite":"#101736",marple:"#24181B","janela-ardosia":"#2C3E50","computador-90":"#F3E9D2"};
-  var order=["natal","sueter","vitrola-noite","marple","janela-ardosia","computador-90","oceano","caderno-amarelo","paper","pixel","missao","halloween","retro","minimal","grafite","ameixa","ilustracao","pastel","chantilly","lima","cafe-verde","biscay","laranja-clean","terracota","cafe","vinho-tinto","areia-mar","terracota-pixel","lavanda","matcha","jornal","coral","sistema-antigo","dev-pop","madrugada","cyberpunk","quadrinhos","biblioteca","mural","hexagono","pastas","janelinhas","verde-ousado","musica","mar-profundo","azur","verde-tarefas","computador-antigo","blocos-pastel","agenda-retro","vitrine","chuva","cartaz","editorial","arcade-japao","nanquim","fita-cassete","rubi","damasco","aurora-boreal","toquio","oliva","costa","vibe","bordo","marinho","borgonha","luxo","menta","mamao","mata","manteiga","arco","estrada","lilas","salvia","cha","pinheiros","azul-vivo","neon","dourado","espuma","crepusculo","ametista","lagoa","roxo-real","horizonte","sebo","atomo","passarinho","vies","uva-menta","refresco","farol","choque","mare","eucalipto","caqui","leitura","corrente","lotus","quintal","batida","tecnologia","cromatica","cereja-cafe","matcha-vinho","ameixa-cereja","pistache","geada","computador-81","polaroid-69","gaga-retro","obsidiana","caderno-estudos","biblioteca-clara","clube-leitura","agenda-laranja","cardapio","empregos","alerta-laranja","fintech-ambar","siena-dourada"];
+  var order=["natal","sueter","oceano","caderno-amarelo","paper","pixel","missao","halloween","retro","minimal","grafite","ameixa","ilustracao","pastel","chantilly","lima","cafe-verde","biscay","laranja-clean","terracota","cafe","vinho-tinto","areia-mar","terracota-pixel","lavanda","matcha","jornal","coral","sistema-antigo","dev-pop","madrugada","cyberpunk","quadrinhos","biblioteca","mural","hexagono","pastas","janelinhas","verde-ousado","musica","mar-profundo","azur","verde-tarefas","computador-antigo","blocos-pastel","agenda-retro","vitrine","chuva","cartaz","editorial","arcade-japao","nanquim","fita-cassete","rubi","damasco","aurora-boreal","toquio","oliva","costa","vibe","bordo","marinho","borgonha","luxo","menta","mamao","mata","manteiga","arco","estrada","lilas","salvia","cha","pinheiros","azul-vivo","neon","dourado","espuma","crepusculo","ametista","lagoa","roxo-real","horizonte","sebo","atomo","passarinho","vies","uva-menta","refresco","farol","choque","mare","eucalipto","caqui","leitura","corrente","lotus","quintal","batida","tecnologia","cromatica","cereja-cafe","matcha-vinho","ameixa-cereja","pistache","geada","computador-81","polaroid-69","gaga-retro","obsidiana","caderno-estudos","biblioteca-clara","clube-leitura","agenda-laranja","cardapio","empregos","alerta-laranja","fintech-ambar","siena-dourada","vitrola-noite","marple","janela-ardosia","computador-90"];
   var KEY="utilixs:modos-favoritos";
   var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7z"/></svg>';
   function loadFavs(){
@@ -65874,7 +65952,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.6";
+var UTILIXS_VERSAO="6.7";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -66565,6 +66643,533 @@ html body .ux-modes-sheet .ux-modes-search{
 html body .ux-modes-sheet .ux-modes-list{flex:1 1 auto;min-height:0;margin-top:.45rem}
 </style>
 
+<style id="ux-legibilidade-temas-novos-natal">
+/* ===== Legibilidade dos temas novos (18/12/2026): contraste medido
+   parte a parte — home, cartões, deck, relógio/clima/lua, ferramentas,
+   chips, modais e mini-player. Ajuste só de luminosidade, mantendo a
+   identidade de cada tema; os 4 seguem no final da lista. ===== */
+
+/* --- variáveis que não passavam de 4,5:1 nas superfícies do tema --- */
+html[data-theme="vitrola-noite"]{--live:#FF8570}
+html[data-theme="marple"]{--accent:#FF7A76;--live:#FF7A76;
+  --strong:#B01E44;--strong-2:#8F1838;--on-strong-dim:#FFDDE3;
+  --space-accent:#FF7A76}
+html[data-theme="janela-ardosia"]{--panel-2:#344A5E;--cream:#344A5E;--soft:#344A5E;
+  --dim:#C7D6E2;--accent:#93B8F5;--sage:#6FE3AC;--gold:#FFC48F;--star:#FFC48F;
+  --danger:#FFBFAF;--live:#FFA878;--on-strong-dim:#331708;
+  --space-surface-alt:#344A5E;--space-muted:#C7D6E2;--space-accent:#93B8F5}
+html[data-theme="computador-90"]{--dim:#4E5548;--accent:#A83268;
+  --sage:#40662F;--sage-dim:#4E5E42;--gold:#7D560C;--star:#7D560C;
+  --on-strong-dim:#1E3818;--space-muted:#4E5548;--space-accent:#A83268}
+
+/* --- deck: o rótulo ativo precisa acompanhar o fundo forte --- */
+html[data-theme="marple"] .ux-deck-btn.ativo{color:#FFF6EC}
+html[data-theme="janela-ardosia"] .ux-deck-btn.ativo{color:#2A1408}
+html[data-theme="computador-90"] .ux-deck-btn.ativo{color:#14240F}
+html[data-theme="janela-ardosia"] .ux-deck-btn{color:#C7D6E2}
+html[data-theme="janela-ardosia"] .nt-head p,
+html[data-theme="janela-ardosia"] .ux-rodape{color:#C7D6E2}
+html[data-theme="computador-90"] .nt-head p,
+html[data-theme="computador-90"] .ux-rodape{color:#4E5548}
+
+/* --- Marple: saudação com texto escuro legível já no rosa inicial --- */
+html[data-theme="marple"] .ux-greet-block{
+  background:linear-gradient(100deg,#E8486F 0%,#FF6766 38%,#FFB173 72%,#FFE3B3 100%)}
+html[data-theme="marple"] .ux-sub2{color:#38131E}
+
+/* --- relógio/clima: cartão segue o tema (a temperatura já usava a
+   cor clara do tema sobre o cartão branco fixo) --- */
+html[data-theme="vitrola-noite"] .ux-now,html[data-theme="marple"] .ux-now,
+html[data-theme="janela-ardosia"] .ux-now,html[data-theme="computador-90"] .ux-now{
+  background:var(--panel);border-color:var(--border);color:var(--text);
+  box-shadow:var(--card-shadow)}
+html[data-theme="vitrola-noite"] .ux-clock-time,html[data-theme="marple"] .ux-clock-time,
+html[data-theme="janela-ardosia"] .ux-clock-time,html[data-theme="computador-90"] .ux-clock-time,
+html[data-theme="vitrola-noite"] .ux-now-wx-main,html[data-theme="marple"] .ux-now-wx-main,
+html[data-theme="janela-ardosia"] .ux-now-wx-main,html[data-theme="computador-90"] .ux-now-wx-main,
+html[data-theme="vitrola-noite"] .ux-now-temp,html[data-theme="marple"] .ux-now-temp,
+html[data-theme="janela-ardosia"] .ux-now-temp,html[data-theme="computador-90"] .ux-now-temp,
+html[data-theme="vitrola-noite"] .ux-now-cond,html[data-theme="marple"] .ux-now-cond,
+html[data-theme="janela-ardosia"] .ux-now-cond,html[data-theme="computador-90"] .ux-now-cond{
+  color:var(--ink)}
+html[data-theme="vitrola-noite"] .ux-clock-time svg,html[data-theme="marple"] .ux-clock-time svg,
+html[data-theme="janela-ardosia"] .ux-clock-time svg,html[data-theme="computador-90"] .ux-clock-time svg,
+html[data-theme="vitrola-noite"] .ux-now-wx-ic,html[data-theme="marple"] .ux-now-wx-ic,
+html[data-theme="janela-ardosia"] .ux-now-wx-ic,html[data-theme="computador-90"] .ux-now-wx-ic{
+  color:var(--accent)}
+html[data-theme="vitrola-noite"] .ux-clock-date,html[data-theme="marple"] .ux-clock-date,
+html[data-theme="janela-ardosia"] .ux-clock-date,html[data-theme="computador-90"] .ux-clock-date,
+html[data-theme="vitrola-noite"] .ux-now-wx-sub,html[data-theme="marple"] .ux-now-wx-sub,
+html[data-theme="janela-ardosia"] .ux-now-wx-sub,html[data-theme="computador-90"] .ux-now-wx-sub,
+html[data-theme="vitrola-noite"] .ux-now-chev,html[data-theme="marple"] .ux-now-chev,
+html[data-theme="janela-ardosia"] .ux-now-chev,html[data-theme="computador-90"] .ux-now-chev,
+html[data-theme="vitrola-noite"] .ux-search-ic,html[data-theme="marple"] .ux-search-ic,
+html[data-theme="janela-ardosia"] .ux-search-ic,html[data-theme="computador-90"] .ux-search-ic{
+  color:var(--dim)}
+html[data-theme="vitrola-noite"] .ux-now-wxwrap,html[data-theme="marple"] .ux-now-wxwrap,
+html[data-theme="janela-ardosia"] .ux-now-wxwrap,html[data-theme="computador-90"] .ux-now-wxwrap{
+  border-color:var(--border)}
+html[data-theme="computador-90"] .ux-now{border:2px solid #1E1A16;box-shadow:4px 4px 0 #1E1A16}
+
+/* --- lua: cartão na identidade de cada tema, texto sempre claro --- */
+html[data-theme="vitrola-noite"] .ux-moon{border-color:#3A4785;color:#F4EFE3;
+  background:linear-gradient(135deg,#232E63,#141B3D)}
+html[data-theme="vitrola-noite"] .ux-moon-kicker,html[data-theme="vitrola-noite"] .ux-moon-pctlabel,
+html[data-theme="vitrola-noite"] .ux-moon-chev{color:#F2C14E}
+html[data-theme="vitrola-noite"] .ux-moon-phase,html[data-theme="vitrola-noite"] .ux-moon-pct{color:#F4EFE3}
+html[data-theme="vitrola-noite"] .ux-moon-sub{color:#C9D2F2}
+html[data-theme="vitrola-noite"] .ux-moon-shade{fill:#101736}
+html[data-theme="vitrola-noite"] .ux-moon-lit{fill:#F4EFE3}
+html[data-theme="vitrola-noite"] .ux-moon-ring{stroke:#F2C14E}
+html[data-theme="marple"] .ux-moon{border-color:#8F1838;color:#FFF6EC;
+  background:linear-gradient(135deg,#B01E44,#5A1E2E)}
+html[data-theme="marple"] .ux-moon-kicker,html[data-theme="marple"] .ux-moon-pctlabel{color:#FFDDE3}
+html[data-theme="marple"] .ux-moon-phase,html[data-theme="marple"] .ux-moon-pct{color:#FFF6EC}
+html[data-theme="marple"] .ux-moon-sub{color:#FFDDE3}
+html[data-theme="marple"] .ux-moon-chev{color:#FFB173}
+html[data-theme="marple"] .ux-moon-shade{fill:#3A1420}
+html[data-theme="marple"] .ux-moon-lit{fill:#FFE3B3}
+html[data-theme="marple"] .ux-moon-ring{stroke:#FFB173}
+html[data-theme="janela-ardosia"] .ux-moon{border-color:#4E6880;color:#F2F6FA;
+  background:linear-gradient(135deg,#344A5E,#223140)}
+html[data-theme="janela-ardosia"] .ux-moon-kicker,html[data-theme="janela-ardosia"] .ux-moon-pctlabel,
+html[data-theme="janela-ardosia"] .ux-moon-chev{color:#FFC48F}
+html[data-theme="janela-ardosia"] .ux-moon-phase,html[data-theme="janela-ardosia"] .ux-moon-pct{color:#F2F6FA}
+html[data-theme="janela-ardosia"] .ux-moon-sub{color:#D3E0EA}
+html[data-theme="janela-ardosia"] .ux-moon-shade{fill:#223140}
+html[data-theme="janela-ardosia"] .ux-moon-lit{fill:#F2F6FA}
+html[data-theme="janela-ardosia"] .ux-moon-ring{stroke:#6FE3AC}
+html[data-theme="computador-90"] .ux-moon{border:2px solid #1E1A16;color:#FFF8E6;
+  background:#2E4A24;box-shadow:4px 4px 0 #1E1A16}
+html[data-theme="computador-90"] .ux-moon-kicker,html[data-theme="computador-90"] .ux-moon-pctlabel,
+html[data-theme="computador-90"] .ux-moon-chev{color:#FFD98A}
+html[data-theme="computador-90"] .ux-moon-phase,html[data-theme="computador-90"] .ux-moon-pct{color:#FFF8E6}
+html[data-theme="computador-90"] .ux-moon-sub{color:#E4F0D8}
+html[data-theme="computador-90"] .ux-moon-shade{fill:#1E3818}
+html[data-theme="computador-90"] .ux-moon-lit{fill:#FFF3B0}
+html[data-theme="computador-90"] .ux-moon-ring{stroke:#F4A9C7}
+
+/* --- campos: select/data/texto escuros sobre fundo escuro, nunca mais.
+   Vale para .field e para select/data soltos das ferramentas. --- */
+html[data-theme="vitrola-noite"] .field,html[data-theme="marple"] .field,
+html[data-theme="janela-ardosia"] .field,html[data-theme="computador-90"] .field,
+html[data-theme="vitrola-noite"] select,html[data-theme="marple"] select,
+html[data-theme="janela-ardosia"] select,html[data-theme="computador-90"] select,
+html[data-theme="vitrola-noite"] input[type="date"],html[data-theme="marple"] input[type="date"],
+html[data-theme="janela-ardosia"] input[type="date"],html[data-theme="computador-90"] input[type="date"],
+html[data-theme="vitrola-noite"] input[type="time"],html[data-theme="marple"] input[type="time"],
+html[data-theme="janela-ardosia"] input[type="time"],html[data-theme="computador-90"] input[type="time"],
+html[data-theme="vitrola-noite"] input[type="datetime-local"],html[data-theme="marple"] input[type="datetime-local"],
+html[data-theme="janela-ardosia"] input[type="datetime-local"],html[data-theme="computador-90"] input[type="datetime-local"]{
+  background-color:var(--panel);color:var(--ink);border-color:var(--border)}
+html[data-theme="vitrola-noite"] .field:focus,html[data-theme="marple"] .field:focus,
+html[data-theme="janela-ardosia"] .field:focus,html[data-theme="computador-90"] .field:focus{
+  background-color:var(--panel);border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+html[data-theme="vitrola-noite"] select option,html[data-theme="marple"] select option,
+html[data-theme="janela-ardosia"] select option,html[data-theme="computador-90"] select option{
+  background-color:var(--panel);color:var(--ink)}
+html[data-theme="vitrola-noite"] input[type="date"].field,html[data-theme="marple"] input[type="date"].field,
+html[data-theme="janela-ardosia"] input[type="date"].field,
+html[data-theme="vitrola-noite"] input[type="time"].field,html[data-theme="marple"] input[type="time"].field,
+html[data-theme="janela-ardosia"] input[type="time"].field,
+html[data-theme="vitrola-noite"] input[type="datetime-local"].field,
+html[data-theme="marple"] input[type="datetime-local"].field,
+html[data-theme="janela-ardosia"] input[type="datetime-local"].field{color-scheme:dark}
+
+/* --- abas segmentadas do QR: a inativa herdava verde-escuro fixo --- */
+html[data-theme="vitrola-noite"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+html[data-theme="marple"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+html[data-theme="janela-ardosia"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+html[data-theme="computador-90"] body .chip[aria-pressed="false"][class*="text-[#123324]"]{
+  color:var(--ink)!important}
+
+/* --- pontinho do subtítulo dos cartões acompanha o texto --- */
+html[data-theme="vitrola-noite"] .ux-toolcard>span:nth-child(3)>span:first-child,
+html[data-theme="marple"] .ux-toolcard>span:nth-child(3)>span:first-child,
+html[data-theme="janela-ardosia"] .ux-toolcard>span:nth-child(3)>span:first-child,
+html[data-theme="computador-90"] .ux-toolcard>span:nth-child(3)>span:first-child,
+html[data-theme="natal"] .ux-toolcard>span:nth-child(3)>span:first-child{
+  background:currentColor!important}
+
+/* --- botões desativados não somem (play da rádio, ouvir/limpar) --- */
+html[data-theme="vitrola-noite"] .rd-p-play:disabled,html[data-theme="marple"] .rd-p-play:disabled,
+html[data-theme="janela-ardosia"] .rd-p-play:disabled,html[data-theme="computador-90"] .rd-p-play:disabled,
+html[data-theme="vitrola-noite"] .tr-tool[disabled],html[data-theme="marple"] .tr-tool[disabled],
+html[data-theme="janela-ardosia"] .tr-tool[disabled],html[data-theme="computador-90"] .tr-tool[disabled]{
+  opacity:.78}
+
+/* --- blocos coloridos fixos das ferramentas, um tom mais fundo
+   para o texto branco passar de 4,5:1 nestes temas --- */
+html[data-theme="vitrola-noite"] .ev2-r-vermelho,html[data-theme="marple"] .ev2-r-vermelho,
+html[data-theme="janela-ardosia"] .ev2-r-vermelho,html[data-theme="computador-90"] .ev2-r-vermelho,
+html[data-theme="vitrola-noite"] .ev2 #ev-precos .u8-chip[aria-pressed="true"],
+html[data-theme="marple"] .ev2 #ev-precos .u8-chip[aria-pressed="true"],
+html[data-theme="janela-ardosia"] .ev2 #ev-precos .u8-chip[aria-pressed="true"],
+html[data-theme="computador-90"] .ev2 #ev-precos .u8-chip[aria-pressed="true"]{
+  background:#D92B20;color:#fff}
+html[data-theme="vitrola-noite"] .ev2 .u8-stat:nth-child(3),html[data-theme="marple"] .ev2 .u8-stat:nth-child(3),
+html[data-theme="janela-ardosia"] .ev2 .u8-stat:nth-child(3),html[data-theme="computador-90"] .ev2 .u8-stat:nth-child(3){
+  background:#147A3D;color:#fff}
+html[data-theme="vitrola-noite"] .lb-search button,html[data-theme="marple"] .lb-search button,
+html[data-theme="janela-ardosia"] .lb-search button,html[data-theme="computador-90"] .lb-search button{
+  background:#007A2E!important;color:#fff!important}
+html[data-theme="vitrola-noite"] .jmp-search input::placeholder,html[data-theme="marple"] .jmp-search input::placeholder,
+html[data-theme="janela-ardosia"] .jmp-search input::placeholder,html[data-theme="computador-90"] .jmp-search input::placeholder{
+  color:#55637A}
+
+/* ===== Natal: cores dos cartões das ferramentas iguais às do Suéter
+   (vermelho / verde-escuro / creme em ciclo de 3, faixa do ícone e
+   estrela acompanhando). O resto do Natal fica como estava. ===== */
+html[data-theme="natal"] .ux-toolcard{position:relative;overflow:hidden;
+  background:#F7F1E3!important;color:#1E3A28!important;
+  border:1.5px solid #D8C9A8!important;border-radius:18px;
+  box-shadow:0 10px 24px rgba(3,26,16,.22)}
+html[data-theme="natal"] .ux-toolcard::before{display:none}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard{
+  background:#B4242A!important;color:#FFF7EA!important;border-color:#8C1D22!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child{
+  background:#F7F1E3!important;color:#C1272D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:first-child svg{color:#C1272D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+1) .ux-toolcard>span:nth-child(3){color:#F3D9C8!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+1) .ux-fav-star{color:#FFF7EA}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard{
+  background:#0B3D2A!important;color:#F7F1E3!important;border-color:#072A1D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child{
+  background:#F7F1E3!important;color:#0B3D2A!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:first-child svg{color:#0B3D2A!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+2) .ux-toolcard>span:nth-child(3){color:#C9D8C6!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n+2) .ux-fav-star{color:#F7F1E3}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n) .ux-toolcard{
+  background:#FAF7EF!important;color:#1E3A28!important;border-color:#C1272D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child{
+  background:#EFE3CC!important;color:#C1272D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:first-child svg{color:#C1272D!important}
+html[data-theme="natal"] .ux-cardwrap:nth-child(3n) .ux-toolcard>span:nth-child(3){color:#5F7263!important}
+html[data-theme="natal"] .ux-toolcard>span:first-child{border-radius:10px}
+html[data-theme="natal"] .ux-fav-star{color:#8A9A8C}
+html[data-theme="natal"] .ux-fav-star.on{color:#C1272D}
+/* título do cartão "Baixar o app" era creme sobre creme no Natal e no Suéter */
+html[data-theme="natal"] .ux-apk h2{color:#17301F}
+html[data-theme="sueter"] .ux-apk h2{color:#1E3A28}
+
+/* Utilitários com !important do Tailwind só cedem dentro da mesma
+   camada: aba inativa do QR, navegação principal e texto sobre o
+   palco da câmera (fundo forte do tema). */
+@layer utilities{
+  html[data-theme="vitrola-noite"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+  html[data-theme="marple"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+  html[data-theme="janela-ardosia"] body .chip[aria-pressed="false"][class*="text-[#123324]"],
+  html[data-theme="computador-90"] body .chip[aria-pressed="false"][class*="text-[#123324]"]{
+    color:var(--ink)!important}
+  html[data-theme="vitrola-noite"] header nav .chip[aria-pressed="false"],
+  html[data-theme="marple"] header nav .chip[aria-pressed="false"],
+  html[data-theme="janela-ardosia"] header nav .chip[aria-pressed="false"],
+  html[data-theme="computador-90"] header nav .chip[aria-pressed="false"]{
+    color:var(--dim)!important;background-color:transparent!important}
+  html[data-theme="vitrola-noite"] header nav .chip[aria-pressed="true"],
+  html[data-theme="marple"] header nav .chip[aria-pressed="true"],
+  html[data-theme="janela-ardosia"] header nav .chip[aria-pressed="true"],
+  html[data-theme="computador-90"] header nav .chip[aria-pressed="true"]{
+    background-color:var(--strong)!important;color:var(--on-strong)!important}
+  html[data-theme="vitrola-noite"] div[class*="bg-[#123324]"]>div,
+  html[data-theme="marple"] div[class*="bg-[#123324]"]>div,
+  html[data-theme="janela-ardosia"] div[class*="bg-[#123324]"]>div,
+  html[data-theme="computador-90"] div[class*="bg-[#123324]"]>div{
+    color:var(--on-strong-dim)!important}
+  html[data-theme="vitrola-noite"] div[class*="bg-[#123324]"] svg,
+  html[data-theme="marple"] div[class*="bg-[#123324]"] svg,
+  html[data-theme="janela-ardosia"] div[class*="bg-[#123324]"] svg,
+  html[data-theme="computador-90"] div[class*="bg-[#123324]"] svg{
+    color:var(--on-strong)!important}
+}
+
+/* botões "de vidro" ficavam brancos com texto claro do tema
+   (Flashcards, Calculadora); contador do chip ativo idem */
+html[data-theme="vitrola-noite"] body .btn-glass,html[data-theme="marple"] body .btn-glass,
+html[data-theme="janela-ardosia"] body .btn-glass,html[data-theme="computador-90"] body .btn-glass{
+  background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+html[data-theme="vitrola-noite"] body .btn-glass[aria-pressed="true"],
+html[data-theme="marple"] body .btn-glass[aria-pressed="true"],
+html[data-theme="janela-ardosia"] body .btn-glass[aria-pressed="true"],
+html[data-theme="computador-90"] body .btn-glass[aria-pressed="true"]{
+  background:var(--strong)!important;color:var(--on-strong)!important;border-color:var(--strong)!important}
+html[data-theme="vitrola-noite"] body .btn-glass:disabled,html[data-theme="marple"] body .btn-glass:disabled,
+html[data-theme="janela-ardosia"] body .btn-glass:disabled,html[data-theme="computador-90"] body .btn-glass:disabled{
+  opacity:.78}
+html[data-theme="vitrola-noite"] .u8-chip .n,html[data-theme="marple"] .u8-chip .n,
+html[data-theme="janela-ardosia"] .u8-chip .n,html[data-theme="computador-90"] .u8-chip .n{
+  opacity:.92}
+/* Jogos (painel claro fixo): estrela, etiqueta e glifo da categoria */
+html[data-theme="vitrola-noite"] .jmp-fav,html[data-theme="marple"] .jmp-fav,
+html[data-theme="janela-ardosia"] .jmp-fav,html[data-theme="computador-90"] .jmp-fav{color:#55637A}
+html[data-theme="vitrola-noite"] .jmp-fav.ativa,html[data-theme="marple"] .jmp-fav.ativa,
+html[data-theme="janela-ardosia"] .jmp-fav.ativa,html[data-theme="computador-90"] .jmp-fav.ativa{
+  color:#8A5F0E;background:#FFF3C4}
+html[data-theme="vitrola-noite"] .jmp-tag,html[data-theme="marple"] .jmp-tag,
+html[data-theme="janela-ardosia"] .jmp-tag,html[data-theme="computador-90"] .jmp-tag{color:#14213D}
+html[data-theme="vitrola-noite"] .jmp-cat i,html[data-theme="marple"] .jmp-cat i,
+html[data-theme="janela-ardosia"] .jmp-cat i,html[data-theme="computador-90"] .jmp-cat i{
+  text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.35)}
+</style>
+
+<style id="ux-contraste-todos-temas-deck">
+/* ===== Contraste de TODOS os temas (123) + deck menor =====
+   Auditoria de contraste na home e numa ferramenta em cada tema.
+   Ajustes só de luminosidade (matiz preservado), mantendo a
+   identidade de cada tema. ===== */
+/* relógio/clima segue o tema (era cartão branco fixo) */
+html[data-theme] body .ux-now{background:var(--panel);border-color:var(--border);color:var(--text);box-shadow:var(--card-shadow)}
+html[data-theme] body .ux-clock-time,html[data-theme] body .ux-now-wx-main,
+html[data-theme] body .ux-now-temp,html[data-theme] body .ux-now-cond{color:var(--ink)}
+html[data-theme] body .ux-clock-time svg,html[data-theme] body .ux-now-wx-ic{color:var(--accent)}
+html[data-theme] body .ux-clock-date,html[data-theme] body .ux-now-wx-sub,
+html[data-theme] body .ux-now-chev,html[data-theme] body .ux-search-ic{color:var(--dim)}
+html[data-theme] body .ux-now-wxwrap{border-color:var(--border)}
+/* título do cartão do app, Apoie e contador dos chips */
+html[data-theme] body .ux-apk-txt h2{color:var(--ink)}
+html[data-theme] body .ux-apoie-btn{color:var(--dim);background:var(--panel)}
+html[data-theme] body .u8-chip .n{opacity:.92}
+/* campos seguem o tema (select/data ficavam escuros no escuro) */
+html[data-theme] body .field,html[data-theme] body select.field,
+html[data-theme] body input[type="date"],html[data-theme] body input[type="time"],
+html[data-theme] body input[type="datetime-local"]{
+  background:var(--panel);color:var(--ink);border-color:var(--border)}
+html[data-theme] body select.field option{background:var(--panel);color:var(--ink)}
+/* botões "de vidro" seguem o tema (eram brancos com texto claro) */
+html[data-theme] body .btn-glass{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+html[data-theme] body .btn-glass[aria-pressed="true"]{background:var(--strong)!important;color:var(--on-strong)!important;border-color:var(--strong)!important}
+html[data-theme] body .btn-glass:disabled{opacity:.78}
+html[data-theme] body .rd-p-play:disabled,html[data-theme] body .tr-tool[disabled]{opacity:.78}
+/* cores fixas de ferramentas que falhavam no contraste */
+html[data-theme] body .ev2-r-vermelho,
+html[data-theme] body .ev2 #ev-precos .u8-chip[aria-pressed="true"]{background:#D92B20;color:#fff}
+html[data-theme] body .ev2 .u8-stat:nth-child(3){background:#147A3D;color:#fff}
+html[data-theme] body .lb-search button{background:#007A2E!important;color:#fff!important}
+html[data-theme] body .jmp-search input::placeholder{color:#55637A}
+html[data-theme] body .jmp-fav{color:#55637A}
+html[data-theme] body .jmp-fav.ativa{color:#8A5F0E;background:#FFF3C4}
+html[data-theme] body .jmp-tag{color:#14213D}
+html[data-theme] body .jmp-cat i{text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 3px rgba(0,0,0,.35)}
+
+/* variáveis ajustadas tema a tema (só luminosidade) */
+html[data-theme="natal"]{--sage-dim:#536C54}
+html[data-theme="sueter"]{--dim:#58695B;--sage-dim:#5C6E5F;--space-muted:#58695B}
+html[data-theme="sueter"] body .ux-deck-btn.ativo,html[data-theme="sueter"] body .ux-deck-btn.ativo span{color:#0B3D2A}
+html[data-theme="oceano"]{--dim:#4A6B7B;--sage-dim:#427786;--star:#926D16;--space-muted:#4A6B7B}
+html[data-theme="caderno-amarelo"]{--accent:#C7392B;--space-accent:#C7392B}
+html[data-theme="paper"]{--accent:#426D52;--dim:#73624F;--sage-dim:#7D6C55;--space-accent:#426D52;--space-muted:#73624F}
+html[data-theme="pixel"]{--on-strong-dim:#3B4058}
+html[data-theme="missao"]{--accent:#B83527;--dim:#706448;--space-accent:#B83527;--space-muted:#706448}
+html[data-theme="halloween"] body .u8-badge{background:var(--accent);color:var(--on-accent)}
+html[data-theme="retro"]{--accent:#AF481C;--sage-dim:#8A6636;--on-strong-dim:#F3E2C1;--space-accent:#AF481C}
+html[data-theme="minimal"]{--sage-dim:#717171}
+html[data-theme="ameixa"] body .ux-deck-btn.ativo,html[data-theme="ameixa"] body .ux-deck-btn.ativo span{color:#0E0E0E}
+html[data-theme="pastel"]{--accent:#AA376D;--dim:#795974;--sage-dim:#875DAC;--sage:#8462B4;--star:#996A1D;--space-accent:#AA376D;--space-muted:#795974}
+html[data-theme="lima"]{--star:#5B7C07}
+html[data-theme="cafe-verde"]{--dim:#BCE4C0;--space-muted:#BCE4C0}
+html[data-theme="biscay"]{--sage-dim:#426385}
+html[data-theme="laranja-clean"]{--accent:#BA4A09;--sage-dim:#7F6F62;--sage:#C6500B;--gold:#C7500A;--star:#C6500C;--space-accent:#BA4A09}
+html[data-theme="terracota"]{--accent:#A74A27;--space-accent:#A74A27}
+html[data-theme="cafe"]{--dim:#775A46;--space-muted:#775A46}
+html[data-theme="vinho-tinto"]{--on-strong-dim:#68482B}
+html[data-theme="areia-mar"]{--accent:#0D7372;--dim:#546C64;--sage-dim:#3C7C71;--on-strong-dim:#C3E3D8;--space-accent:#0D7372;--space-muted:#546C64}
+html[data-theme="terracota-pixel"]{--accent:#A74C1F;--dim:#776256;--star:#A86118;--on-strong-dim:#FCF9F8;--space-accent:#A74C1F;--space-muted:#776256}
+html[data-theme="lavanda"]{--dim:#6A5B88;--star:#6C728B;--space-muted:#6A5B88}
+html[data-theme="matcha"]{--accent:#516B18;--star:#647920;--on-strong-dim:#E6EED1;--space-accent:#516B18}
+html[data-theme="jornal"]{--sage-dim:#767161}
+html[data-theme="coral"]{--accent:#BB332C;--star:#CE403A;--on-strong-dim:#FFFEFD;--space-accent:#BB332C}
+html[data-theme="sistema-antigo"]{--accent:#9D540C;--dim:#6C694F;--sage-dim:#716F51;--on-strong-dim:#E6DFC2;--space-accent:#9D540C;--space-muted:#6C694F}
+html[data-theme="dev-pop"]{--star:#936C01}
+html[data-theme="cyberpunk"]{--sage-dim:#7D34E3;--sage:#007077}
+html[data-theme="quadrinhos"]{--accent:#D02727;--sage-dim:#4173A9;--star:#996A00;--space-accent:#D02727}
+html[data-theme="biblioteca"]{--dim:#6C553B;--sage-dim:#6C6040;--space-muted:#6C553B}
+html[data-theme="mural"]{--accent:#AE4E2B;--dim:#72695A;--sage-dim:#7A6F58;--star:#B85826;--space-accent:#AE4E2B;--space-muted:#72695A}
+html[data-theme="pastas"]{--accent:#954B3A;--dim:#676054;--sage-dim:#6F6456;--space-accent:#954B3A;--space-muted:#676054}
+html[data-theme="janelinhas"]{--accent:#A55709;--sage-dim:#876842;--star:#A75F11;--on-strong-dim:#EAF6F9;--space-accent:#A55709}
+html[data-theme="verde-ousado"]{--accent:#C3E5CB;--space-accent:#C3E5CB}
+html[data-theme="musica"]{--accent:#A74B1F;--dim:#676476;--star:#A96111;--space-accent:#A74B1F;--space-muted:#676476}
+html[data-theme="verde-tarefas"]{--sage-dim:#667264;--on-strong-dim:#F7FAF7}
+html[data-theme="computador-antigo"]{--dim:#606D62;--sage-dim:#4D7B55;--sage:#527E63;--star:#946F17;--space-muted:#606D62}
+html[data-theme="blocos-pastel"]{--accent:#7657C0;--star:#B84A71;--on-strong-dim:#FCFBFE;--space-accent:#7657C0}
+html[data-theme="agenda-retro"]{--accent:#A65709;--star:#A55E11;--on-strong-dim:#EFDEC2;--space-accent:#A65709}
+html[data-theme="vitrine"]{--accent:#B44D05;--sage-dim:#667379;--gold:#C35305;--danger:#C35305;--star:#CA4C0A;--on-strong-dim:#FEFEFE;--space-accent:#B44D05}
+html[data-theme="vitrine"] body .ux-deck-btn.ativo,html[data-theme="vitrine"] body .ux-deck-btn.ativo span{color:#0D3643}
+html[data-theme="chuva"]{--on-strong-dim:#F3F8FC}
+html[data-theme="cartaz"]{--accent:#C7291D;--sage-dim:#7A6B57;--star:#946900;--space-accent:#C7291D}
+html[data-theme="editorial"]{--accent:#A24826;--star:#A9592C;--on-strong-dim:#E4D9BC;--space-accent:#A24826}
+html[data-theme="arcade-japao"]{--accent:#A53D0E;--sage-dim:#746551;--star:#B84513;--on-strong-dim:#F4E5CE;--space-accent:#A53D0E}
+html[data-theme="fita-cassete"]{--accent:#FFA944;--dim:#DDCDB6;--live:#FFA599;--on-strong-dim:#403935;--space-accent:#FFA944;--space-muted:#DDCDB6}
+html[data-theme="fita-cassete"] body .u8-badge{background:var(--accent);color:var(--on-accent)}
+html[data-theme="damasco"]{--accent:#C03420;--dim:#676767;--live:#CE4734;--star:#B95B1E;--space-accent:#C03420;--space-muted:#676767}
+html[data-theme="oliva"]{--accent:#934C25;--dim:#745845;--on-strong-dim:#E9DCC4;--space-accent:#934C25;--space-muted:#745845}
+html[data-theme="oliva"] body .ux-deck-btn.ativo,html[data-theme="oliva"] body .ux-deck-btn.ativo span{color:#050401}
+html[data-theme="costa"]{--accent:#CC1A22;--on-strong-dim:#FDFDF8;--space-accent:#CC1A22}
+html[data-theme="costa"] body .ux-deck-btn.ativo,html[data-theme="costa"] body .ux-deck-btn.ativo span{color:#1E1A00}
+html[data-theme="vibe"] body .ux-deck-btn.ativo,html[data-theme="vibe"] body .ux-deck-btn.ativo span{color:#181818}
+html[data-theme="bordo"]{--dim:#74564B;--space-muted:#74564B}
+html[data-theme="luxo"] body .ux-deck-btn.ativo,html[data-theme="luxo"] body .ux-deck-btn.ativo span{color:#1A1405}
+html[data-theme="menta"] body .ux-deck-btn.ativo,html[data-theme="menta"] body .ux-deck-btn.ativo span{color:#04231B}
+html[data-theme="mamao"]{--accent:#AC4203;--live:#C14A03;--star:#C04C0E;--space-accent:#AC4203}
+html[data-theme="mata"]{--accent:#99BB7D;--space-accent:#99BB7D}
+html[data-theme="manteiga"]{--accent:#686E11;--sage-dim:#716E43;--space-accent:#686E11}
+html[data-theme="manteiga"] body .ux-deck-btn.ativo,html[data-theme="manteiga"] body .ux-deck-btn.ativo span{color:#FFF7DC}
+html[data-theme="estrada"]{--accent:#A34109;--dim:#755B3F;--star:#C04A0C;--space-accent:#A34109;--space-muted:#755B3F}
+html[data-theme="lilas"]{--accent:#6C52A4;--dim:#685F54;--live:#7D5DC0;--space-accent:#6C52A4;--space-muted:#685F54}
+html[data-theme="lilas"] body .ux-deck-btn.ativo,html[data-theme="lilas"] body .ux-deck-btn.ativo span{color:#191305}
+html[data-theme="salvia"]{--accent:#5B6947;--on-strong-dim:#DBDFC7;--space-accent:#5B6947}
+html[data-theme="cha"]{--accent:#B33944;--dim:#6F624B;--space-accent:#B33944;--space-muted:#6F624B}
+html[data-theme="pinheiros"]{--accent:#D8956F;--dim:#CBCDB6;--live:#D89671;--space-accent:#D8956F;--space-muted:#CBCDB6}
+html[data-theme="pinheiros"] body .u8-badge{background:var(--accent);color:var(--on-accent)}
+html[data-theme="azul-vivo"]{--dim:#516D88;--sage-dim:#577592;--sage:#527E63;--star:#946F17;--space-muted:#516D88}
+html[data-theme="dourado"]{--accent:#5B590D;--on-strong-dim:#DEDA8E;--space-accent:#5B590D}
+html[data-theme="espuma"]{--sage-dim:#667569}
+html[data-theme="crepusculo"]{--accent:#B13B21;--dim:#705E6B;--on-strong-dim:#F3F5FD;--space-accent:#B13B21;--space-muted:#705E6B}
+html[data-theme="lagoa"]{--accent:#0C706E;--on-strong-dim:#93D9D4;--space-accent:#0C706E}
+html[data-theme="roxo-real"]{--accent:#7631EC;--dim:#665899;--space-accent:#7631EC;--space-muted:#665899}
+html[data-theme="roxo-real"] body .ux-deck-btn.ativo,html[data-theme="roxo-real"] body .ux-deck-btn.ativo span{color:#0E0E0E}
+html[data-theme="horizonte"]{--accent:#C1331E;--live:#D73C26;--star:#D4402C;--space-accent:#C1331E}
+html[data-theme="sebo"]{--accent:#8A5229;--on-strong-dim:#EBEEE7;--space-accent:#8A5229}
+html[data-theme="vies"]{--dim:#576453;--space-muted:#576453}
+html[data-theme="refresco"]{--sage:#527E63;--star:#946F17}
+html[data-theme="farol"]{--accent:#D41523;--dim:#596D7D;--live:#E01F2D;--star:#DB2C39;--space-accent:#D41523;--space-muted:#596D7D}
+html[data-theme="farol"] body .ux-deck-btn.ativo,html[data-theme="farol"] body .ux-deck-btn.ativo span{color:#121000}
+html[data-theme="choque"]{--accent:#FF3C82;--on-strong-dim:#1C1C00;--space-accent:#FF3C82}
+html[data-theme="mare"]{--dim:#576674;--space-muted:#576674}
+html[data-theme="eucalipto"]{--dim:#496257;--on-strong-dim:#D6B578;--space-muted:#496257}
+html[data-theme="eucalipto"] body .ux-deck-btn.ativo,html[data-theme="eucalipto"] body .ux-deck-btn.ativo span{color:#2D4C47}
+html[data-theme="eucalipto"] body .ux-deck-btn,html[data-theme="eucalipto"] body .ux-deck-btn span{color:#D5B476}
+html[data-theme="eucalipto"] body .ux-deck-btn.ux-deck-meio,html[data-theme="eucalipto"] body .ux-deck-btn.ux-deck-meio span{color:#D5B476}
+html[data-theme="quintal"]{--dim:#5E5E48;--space-muted:#5E5E48}
+html[data-theme="quintal"] body .ux-deck-btn.ativo,html[data-theme="quintal"] body .ux-deck-btn.ativo span{color:#2E361C}
+html[data-theme="batida"]{--accent:#BE0510;--dim:#5E5E5E;--space-accent:#BE0510;--space-muted:#5E5E5E}
+html[data-theme="tecnologia"]{--accent:#006566;--dim:#4F5C6F;--live:#077D8F;--space-accent:#006566;--space-muted:#4F5C6F}
+html[data-theme="cromatica"]{--accent:#EA805E;--on-accent:#43320C;--dim:#D0C2A9;--live:#E88160;--space-accent:#EA805E;--space-muted:#D0C2A9}
+html[data-theme="cromatica"] body .u8-badge{background:var(--accent);color:var(--on-accent)}
+html[data-theme="matcha-vinho"]{--star:#67753F}
+html[data-theme="ameixa-cereja"]{--accent:#B01541;--space-accent:#B01541}
+html[data-theme="geada"]{--accent:#2E6A7C;--dim:#466678;--star:#407D8E;--space-accent:#2E6A7C;--space-muted:#466678}
+html[data-theme="computador-81"]{--accent:#8C4A04;--dim:#665B4A;--live:#9F5405;--star:#965908;--space-accent:#8C4A04;--space-muted:#665B4A}
+html[data-theme="obsidiana"]{--on-strong-dim:#CED5F7}
+html[data-theme="clube-leitura"]{--accent:#BF4602;--space-accent:#BF4602}
+html[data-theme="cardapio"]{--on-strong-dim:#DEE0C7}
+html[data-theme="empregos"]{--accent:#BA3828;--on-strong-dim:#E3EDF7;--space-accent:#BA3828}
+html[data-theme="alerta-laranja"]{--accent:#CF3E00;--on-accent:#F8F8F8;--space-accent:#CF3E00}
+html[data-theme="alerta-laranja"] body .u8-badge{background:var(--accent);color:var(--on-accent)}
+html[data-theme="siena-dourada"]{--on-strong-dim:#DAD5B3}
+html[data-theme="janela-ardosia"]{--accent:#98BBF5;--space-accent:#98BBF5}
+
+/* temas de painel escuro: controles nativos escuros */
+html[data-theme="pixel"] .field,html[data-theme="halloween"] .field,html[data-theme="grafite"] .field,html[data-theme="ameixa"] .field,html[data-theme="chantilly"] .field,html[data-theme="cafe-verde"] .field,html[data-theme="vinho-tinto"] .field,html[data-theme="madrugada"] .field,html[data-theme="hexagono"] .field,html[data-theme="verde-ousado"] .field,html[data-theme="mar-profundo"] .field,html[data-theme="azur"] .field,html[data-theme="chuva"] .field,html[data-theme="fita-cassete"] .field,html[data-theme="rubi"] .field,html[data-theme="aurora-boreal"] .field,html[data-theme="toquio"] .field,html[data-theme="vibe"] .field,html[data-theme="borgonha"] .field,html[data-theme="luxo"] .field,html[data-theme="menta"] .field,html[data-theme="mata"] .field,html[data-theme="pinheiros"] .field,html[data-theme="neon"] .field,html[data-theme="ametista"] .field,html[data-theme="atomo"] .field,html[data-theme="uva-menta"] .field,html[data-theme="choque"] .field,html[data-theme="cromatica"] .field,html[data-theme="obsidiana"] .field,html[data-theme="agenda-laranja"] .field,html[data-theme="fintech-ambar"] .field,html[data-theme="siena-dourada"] .field,html[data-theme="vitrola-noite"] .field,html[data-theme="marple"] .field,html[data-theme="janela-ardosia"] .field{color-scheme:dark}
+html[data-theme="pixel"] select,html[data-theme="halloween"] select,html[data-theme="grafite"] select,html[data-theme="ameixa"] select,html[data-theme="chantilly"] select,html[data-theme="cafe-verde"] select,html[data-theme="vinho-tinto"] select,html[data-theme="madrugada"] select,html[data-theme="hexagono"] select,html[data-theme="verde-ousado"] select,html[data-theme="mar-profundo"] select,html[data-theme="azur"] select,html[data-theme="chuva"] select,html[data-theme="fita-cassete"] select,html[data-theme="rubi"] select,html[data-theme="aurora-boreal"] select,html[data-theme="toquio"] select,html[data-theme="vibe"] select,html[data-theme="borgonha"] select,html[data-theme="luxo"] select,html[data-theme="menta"] select,html[data-theme="mata"] select,html[data-theme="pinheiros"] select,html[data-theme="neon"] select,html[data-theme="ametista"] select,html[data-theme="atomo"] select,html[data-theme="uva-menta"] select,html[data-theme="choque"] select,html[data-theme="cromatica"] select,html[data-theme="obsidiana"] select,html[data-theme="agenda-laranja"] select,html[data-theme="fintech-ambar"] select,html[data-theme="siena-dourada"] select,html[data-theme="vitrola-noite"] select,html[data-theme="marple"] select,html[data-theme="janela-ardosia"] select{color-scheme:dark}
+
+/* ===== Deck menor, mais baixo e discreto ===== */
+.ux-deck{bottom:calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  width:min(500px,calc(100vw - 30px));padding:4px}
+html.ux-no-apk .ux-deck{bottom:5px}
+.ux-deck-btn{padding:4px 1px 2px;font-size:9px;gap:1px}
+.ux-deck-btn svg{width:18px;height:18px}
+.ux-deck-btn.ux-deck-meio svg{width:27px;height:27px;padding:5px}
+.ux-deck-btn::after{width:3px;height:3px}
+body{padding-bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.rd-mini,.rd-player,.cr-mini{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.cr-toast{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ux-mode-toast{bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.rd-mini-on{padding-bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.ux-player-on .rd-mini,body.ux-player-on .rd-player,
+body.ux-deck-oculto.rd-mini-on .rd-mini,
+body.ux-deck-oculto:has(.rd-player .rd-eq.on) .rd-player{
+  bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+html.ux-no-apk body.ux-deck-oculto.rd-mini-on .rd-mini,
+html.ux-no-apk body.ux-deck-oculto:has(.rd-player .rd-eq.on) .rd-player{bottom:74px}
+@media (prefers-reduced-motion:reduce){
+  body.ux-deck-oculto .rd-mini,body.ux-deck-oculto .rd-player,
+  body.ux-deck-oculto .cr-mini{bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.ux-deck-oculto.rd-mini-on .cr-mini{bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.ux-deck-oculto:has(.rd-player) .cr-mini{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@layer utilities{
+  /* aba inativa do QR, chips da navegação e palco da câmera em todo tema */
+  html[data-theme] [class*="text-[#123324]"]{color:var(--dim)!important}
+  html[data-theme] div[class*="bg-[#123324]"]{color:var(--on-strong-dim)!important}
+  html[data-theme] div[class*="bg-[#123324]"] svg{color:var(--on-strong)!important}
+}
+
+/* reparos: regras de tema com !important e casos pontuais */
+html[data-theme] body .u8-chip[aria-pressed="true"] .n{opacity:1}
+html[data-theme="vitrine"] body .ux-deck-btn.ativo,html[data-theme="vitrine"] body .ux-deck-btn.ativo span{color:#0D3643!important}
+html[data-theme="lilas"] body .ux-deck-btn.ativo,html[data-theme="lilas"] body .ux-deck-btn.ativo span{color:#191305!important}
+html[data-theme="roxo-real"] body .ux-deck-btn.ativo,html[data-theme="roxo-real"] body .ux-deck-btn.ativo span{color:#0E0E0E!important}
+html[data-theme="farol"] body .ux-deck-btn.ativo,html[data-theme="farol"] body .ux-deck-btn.ativo span{color:#121000!important}
+html[data-theme="eucalipto"] body .ux-deck-btn.ativo,html[data-theme="eucalipto"] body .ux-deck-btn.ativo span{color:#2D4C47!important}
+html[data-theme="estrada"] body .ux-apoie-btn{color:var(--dim)!important;background:var(--panel)}
+html[data-theme="estrada"] body .ux-clock-date,html[data-theme="estrada"] body .ux-now-wx-sub{color:var(--dim)!important}
+html[data-theme="coral"] body .ux-clock-time,html[data-theme="coral"] body .ux-now-wx-main{color:#FFF6F2}
+html[data-theme="coral"] body .ux-toolcard>span:nth-child(3){color:#8A5F58!important}
+html[data-theme="computador-81"] body .ux-theme-btn{color:#FFF7EA;background:#9A5205}
+html[data-theme="coral"] body .ux-now{background:#B93A34!important}
+
+/* palco da câmera do QR é verde-escuro fixo: texto claro fixo */
+html[data-theme] body div[class*="bg-[#14532d]"],html[data-theme] body div[class*="bg-[#14532d]"] p{color:#EAF5EC!important}
+html[data-theme] body div[class*="bg-[#14532d]"] svg{color:#FFFFFF!important}
+/* chips seguem o tema */
+html[data-theme] body .chip{background:var(--panel);color:var(--ink);border-color:var(--border)}
+html[data-theme] body .chip[aria-pressed="true"]{background:var(--strong);color:var(--on-strong);border-color:transparent}
+/* aviso de tema aplicado */
+html[data-theme] body .ux-mode-toast{background:var(--strong);color:var(--on-strong);border-color:var(--border)}
+html[data-theme="pinheiros"] body .ux-deck-btn:nth-child(5).ativo span{color:#E8B48C!important}
+
+@layer utilities{
+  html[data-theme] div[class*="bg-[#123324]"] [class*="text-[var(--dim)]"],
+  html[data-theme] div[class*="bg-[#123324]"] p{color:#EAF5EC!important}
+  html[data-theme] div[class*="bg-[#123324]"] svg{color:#FFFFFF!important}
+  html[data-theme] button.chip[class*="!text-[#123324]"]{color:var(--ink)!important}
+}
+
+html[data-theme] body div[class*="bg-[#123324]"]{background:#123324!important}
+html[data-theme] body .ux-mode-toast{background:var(--panel);color:var(--ink)}
+
+@layer utilities{
+  html[data-theme] button.chip[class*="!text-[#123324]"]{background:var(--panel)!important;color:var(--ink)!important}
+}
+html[data-theme="pinheiros"] body .ux-deck-btn:nth-child(5) span{color:#CB7543!important}
+html[data-theme="crepusculo"] body .ux-deck-btn:nth-child(5) span{color:#F57458!important}
+html[data-theme="roxo-real"] body .ux-deck-btn:nth-child(5) span{color:#9A72F7!important}
+html[data-theme="sebo"] body .ux-deck-btn:nth-child(5) span{color:#C7915E!important}
+html[data-theme="farol"] body .ux-deck-btn:nth-child(5) span{color:#F2747E!important}
+html[data-theme="cereja-cafe"] body .ux-deck-btn:nth-child(5) span{color:#A36500!important}
+html[data-theme="matcha-vinho"] body .ux-deck-btn:nth-child(5) span{color:#F82F8A!important}
+html[data-theme="pistache"] body .ux-deck-btn:nth-child(5) span{color:#8C8C8C!important}
+html[data-theme="geada"] body .ux-deck-btn:nth-child(5) span{color:#9AABD6!important}
+
+/* ===== Jogos: números legíveis em todos os temas (18/12/2026) =====
+   Resíduo da auditoria: números ~1:1 nos temas Janela Ardósia e
+   Computador 90. Conferido componente a componente nos demais
+   temas: onde o par cor/fundo era fixo e fraco (branco sobre
+   amarelo/laranja claro), o número passa a escuro sobre o mesmo
+   fundo; onde o fundo seguia o painel do tema (campo minado),
+   a casinha aberta vira clara fixa, como as cartas. */
+html[data-theme] body .jm-2048 div[data-v="8"],
+html[data-theme] body .jm-2048 div[data-v="16"],
+html[data-theme] body .jm-2048 div[data-v="32"],
+html[data-theme] body .jm-2048 div[data-v="128"],
+html[data-theme] body .jm-2048 div[data-v="256"],
+html[data-theme] body .jm-2048 div[data-v="512"],
+html[data-theme] body .jm-2048 div[data-v="1024"]{color:#3A2405}
+html[data-theme] body .jm-cc.amarelo{color:#3A2405}
+html[data-theme] body .jm-cc.amarelo .num{text-shadow:none}
+html[data-theme] body .jm-deslizante button.certo{color:#3A2405}
+html[data-theme] body .jm-naval .agua{color:#2F6B84}
+html[data-theme] body .jm-minado button.aberta{background:#F4EFE3}
+html[data-theme] body .jm-peao.y{color:#3A2405}
+html[data-theme] body .arc-pad button{color:var(--ink)}
+html[data-theme] body .arc-pad .arc-act{color:#fff}
+html[data-theme] body .qz-feed-pts{background:#147A3D;color:#fff}
+html[data-theme] body .jmp-stage .jm-vs{color:#40506B}
+html[data-theme] body .jmp-stage>.jm-regras summary{color:#14213D}
+/* filtro por livro da amostra quebra linha no celular, sem rolar de lado */
+#jg-books{flex-wrap:wrap;overflow:visible}
+</style>
 </body>
 
 </html>
