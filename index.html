@@ -1396,7 +1396,6 @@ html[data-theme] .ux-bigcard:hover{transform:none}
 #ux-splash .ux-sp-ring{position:relative;width:42px;height:42px;margin-top:12px;border-radius:50%;border:3px solid rgba(190,240,215,.2);border-top-color:#7ef2b0;border-right-color:#7ef2b0;animation:ux-sp-spin .9s linear infinite}
 @keyframes ux-sp-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#ux-splash .ux-sp-aurora,#ux-splash .ux-sp-ring{animation:none}}
-html.ux-no-apk #ux-splash{display:none!important}
 </style>
 <div class="ux-sp-stars" aria-hidden="true"></div>
 <div class="ux-sp-aurora" aria-hidden="true"></div>
@@ -1405,7 +1404,7 @@ html.ux-no-apk #ux-splash{display:none!important}
 <div class="ux-sp-sub">Ferramentas gratuitas, num só lugar</div>
 <div class="ux-sp-ring" aria-hidden="true"></div>
 </div>
-<script>(function(){var el=document.getElementById("ux-splash");var noApk=document.documentElement.classList.contains("ux-no-apk")||navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;if(noApk){if(el&&el.parentNode)el.parentNode.removeChild(el);return;}var t0=Date.now();function out(){var el=document.getElementById("ux-splash");if(!el)return;var wait=Math.max(0,1500-(Date.now()-t0));setTimeout(function(){el.classList.add("ux-splash-out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},800);},wait);}if(document.readyState==="complete")out();else window.addEventListener("load",out);setTimeout(out,4200);})();</script>
+<script>(function(){var t0=Date.now();function out(){var el=document.getElementById("ux-splash");if(!el)return;var wait=Math.max(0,1500-(Date.now()-t0));setTimeout(function(){el.classList.add("ux-splash-out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},800);},wait);}if(document.readyState==="complete")out();else window.addEventListener("load",out);setTimeout(out,4200);})();</script>
 <div id="root"></div>
 <noscript>Este site precisa de JavaScript para funcionar.</noscript>
 <style>
@@ -5013,8 +5012,6 @@ try{if("mediaSession" in navigator&&navigator.mediaSession.setPositionState&&dur
 }
 function rdSyncAll(){
 rdNativeSync();
-/* widget de rádio/podcasts acompanha play/pause/parar na hora */
-if(window.__UtilieNotifSync)window.__UtilieNotifSync();
 if(radio.paint)radio.paint(radio.err);
 rdSyncSeek();
 rdSyncMini();
@@ -8836,55 +8833,6 @@ if(++tries<40)setTimeout(attempt,80);
 })();
 }
 window.__uxAbrirJogo=function(league,id,tab){fbOpenMatchDeep(league,id,tab);};
-function uxOpenToolDeep(cardPrefix,chipText,heading,fallback){
-var tries=0;
-(function attempt(){
-var hs=document.querySelectorAll("#root main h2"),i;
-for(i=0;i<hs.length;i++)
-if(hs[i].textContent.replace(/\s+/g," ").trim()===heading)return;
-var card=document.querySelector('button[aria-label^="'+cardPrefix+'"]');
-var chip=null,nav=document.querySelector('nav[aria-label="Ferramentas"]');
-if(nav){var bs=nav.querySelectorAll("button");
-for(i=0;i<bs.length;i++){if(bs[i].textContent.replace(/\u2605/g,"").trim()===chipText){chip=bs[i];break;}}}
-var c=card||chip;
-if(c){c.click();return;}
-if(tries===0||tries===12){var menu=document.querySelector(".ux-menu-btn");if(menu)menu.click();}
-if(++tries<40)setTimeout(attempt,80);
-else if(fallback)fallback();
-})();
-}
-/* Deep links dos widgets da tela inicial: #radio, #notas,
-   #nota=<id> (abre direto no editor) e #qr. O hash é limpo depois
-   de tratar, pro voltar não reabrir a ferramenta. */
-function uxWidgetDeepLink(){
-var h=String(location.hash||"");
-var noteId=null;
-if(h==="#radio"||h==="#notas"||h==="#qr"){}
-else if(h.indexOf("#nota=")===0){
-try{noteId=decodeURIComponent(h.slice(6));}catch(e){noteId=null;}
-if(noteId&&!/^[A-Za-z0-9_-]+$/.test(noteId))noteId=null;
-}else return false;
-try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
-if(h==="#radio"){
-uxOpenToolDeep("Abrir R\u00e1dio e podcasts","R\u00e1dio","R\u00e1dio e podcasts",
-typeof rdOpenRadio==="function"?rdOpenRadio:null);
-return true;
-}
-if(h==="#qr"){
-uxOpenToolDeep("Abrir Leitor de QR","QR","Leitor de QR",null);
-return true;
-}
-uxOpenToolDeep("Abrir Notas","Notas","Notas",null);
-if(noteId){
-var tries=0;
-(function openNote(){
-var b=document.querySelector('[data-note="'+noteId+'"]');
-if(b){b.click();return;}
-if(++tries<50)setTimeout(openNote,100);
-})();
-}
-return true;
-}
 function fbParseDeepLink(){
 var h=String(location.hash||"");
 var m=h.match(/^#jogo=([A-Za-z0-9._-]+)\/([A-Za-z0-9_-]+)(?:\/([a-z]+))?/);
@@ -8893,12 +8841,10 @@ var q=String(location.search||"").match(/[?&]jogo=([A-Za-z0-9._-]+)[:\/]([A-Za-z
 if(q)fbOpenMatchDeep(q[1],q[2],q[3]);
 }
 window.addEventListener("hashchange",function(){
-if(uxWidgetDeepLink())return;
 if(String(location.hash||"")==="#noticias"){newsOpenTool();return;}
 fbParseDeepLink();
 });
 setTimeout(function(){
-if(uxWidgetDeepLink())return;
 if(String(location.hash||"")==="#noticias"){newsOpenTool();return;}
 fbParseDeepLink();
 },300);
@@ -32640,13 +32586,7 @@ createdAt:Number(n.createdAt)||Date.now(),updatedAt:Number(n.updatedAt)||Number(
 }catch(e){return [];}
 }
 function saveNotes(){
-try{localStorage.setItem(KEY,JSON.stringify(notes));
-/* widget de notas mostra a última nota: sincroniza logo após salvar
-   (com uma folga curta pra não sincronizar a cada tecla) */
-try{clearTimeout(window.__uxNoteSyncT);
-window.__uxNoteSyncT=setTimeout(function(){
-if(window.__UtilieNotifSync)window.__UtilieNotifSync();},500);}catch(e2){}
-return true;}
+try{localStorage.setItem(KEY,JSON.stringify(notes));return true;}
 catch(e){return false;}
 }
 function noteById(id){return notes.filter(function(n){return n.id===id;})[0]||null;}
@@ -68713,7 +68653,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.48";
+var UTILIXS_VERSAO="6.47";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -70012,29 +69952,6 @@ html.ux-no-apk .ux-apoie-card,
 html.ux-no-apk [role="dialog"][aria-modal="true"]>div{animation:ux-app-sheet .24s cubic-bezier(.32,.72,0,1)}
 html.ux-no-apk [role="dialog"],html.ux-no-apk .ux-modal-bg,
 html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
-/* resposta ao toque em tudo que é clicável, sem mexer em quem já tem
-   transform próprio (deck, mini-players) nem em canvas/jogos */
-html.ux-no-apk button,html.ux-no-apk a,html.ux-no-apk [role="button"],
-html.ux-no-apk label,html.ux-no-apk summary{cursor:default}
-html.ux-no-apk button:active,html.ux-no-apk a:active,
-html.ux-no-apk [role="button"]:active{transform:scale(.97);opacity:.88;
-  transition:transform .1s ease,opacity .1s ease}
-html.ux-no-apk .ux-deck button:active,html.ux-no-apk .rd-mini button:active,
-html.ux-no-apk .rd-player button:active,html.ux-no-apk .cr-mini button:active,
-html.ux-no-apk button:disabled:active{transform:none;opacity:1}
-/* foco só aparece navegando por teclado/switch, não no toque */
-html.ux-no-apk :focus:not(input):not(textarea):not(select):not([contenteditable]){outline:none}
-html.ux-no-apk :focus-visible:not(input):not(textarea):not(select):not([contenteditable]){
-  outline:2px solid currentColor;outline-offset:2px}
-/* sem sinais de site dentro do app: contador de visitas, rodapé e
-   qualquer convite pra baixar o app somem no APK */
-html.ux-no-apk .ux-rodape,html.ux-no-apk #ux-visitas,
-html.ux-no-apk .ux-apk,html.ux-no-apk #ux-splash{display:none!important}
-/* barra de rolagem invisível também nos contêineres internos */
-html.ux-no-apk *{scrollbar-width:none}
-/* campo focado não dá zoom: fonte mínima de 16px nos campos */
-html.ux-no-apk input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
-html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
 @media(prefers-reduced-motion:reduce){
   html.ux-no-apk #root main.ux-app-enter-fwd,
   html.ux-no-apk #root main.ux-app-enter-back,
@@ -70046,8 +69963,6 @@ html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
   html.ux-no-apk .ux-home-btn:active,html.ux-no-apk .ux-menu-btn:active,
   html.ux-no-apk .ux-acao:active,html.ux-no-apk .nt-tab:active,
   html.ux-no-apk .nx-btn:active,html.ux-no-apk .sp-nav-btn:active{transform:none}
-  html.ux-no-apk button:active,html.ux-no-apk a:active,
-  html.ux-no-apk [role="button"]:active{transform:none;transition:none}
 }
 </style>
 <script id="utilie-app-feel-js">
@@ -70077,21 +69992,11 @@ html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
     }catch(e){}
     try{ if(navigator.vibrate)navigator.vibrate(ms); }catch(e){}
   }
-  function reducedMotion(){
-    return !!(window.matchMedia
-      &&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }
-  var lastAnimMain=null,lastAnimAt=0;
   function animateMain(dir){
-    if(reducedMotion())return;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     requestAnimationFrame(function(){requestAnimationFrame(function(){
       var main=document.querySelector("#root main");
       if(!main)return;
-      /* clique e observador de tela podem pedir a mesma transição:
-         roda uma vez só, depois da nova tela montada */
-      var now=Date.now();
-      if(main===lastAnimMain&&now-lastAnimAt<320)return;
-      lastAnimMain=main;lastAnimAt=now;
       main.classList.remove("ux-app-enter-fwd","ux-app-enter-back");
       void main.offsetWidth;
       var cls=dir==="back"?"ux-app-enter-back":"ux-app-enter-fwd";
@@ -70207,15 +70112,6 @@ html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
         if(!naHome)animateMain("back");
       }else if(t.closest('.ux-toolcard,[aria-label^="Abrir "]')){
         animateMain("fwd");
-      }else{
-        /* voltar de sub-tela dentro da ferramenta (editor, detalhe) */
-        var vb=t.closest("button");
-        if(vb){
-          var rotulo=(vb.getAttribute("aria-label")||vb.textContent||"")
-            .replace(/\s+/g," ").trim();
-          if(/^\u2190?\s*Voltar\b/.test(rotulo)
-            &&!/15 segundos|ao normal/.test(rotulo))animateMain("back");
-        }
       }
     },true);
     /* barra de status acompanha o tema escolhido */
@@ -70228,124 +70124,6 @@ html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
       if(meta)new MutationObserver(syncBars).observe(meta,
         {attributes:true,attributeFilter:["content"]});
     }
-    /* transição em qualquer troca de tela (deck, busca, favoritas,
-       deep link, voltar): a ferramenta nova monta um <main> novo,
-       então observar a troca dele cobre todos os caminhos */
-    var lastMain=null;
-    function checkScreen(){
-      var main=document.querySelector("#root main");
-      if(!main)return;
-      if(lastMain&&main!==lastMain){
-        var naHome=!!main.querySelector(".ux-greet-block");
-        animateMain(naHome?"back":"fwd");
-      }
-      lastMain=main;
-    }
-    if(window.MutationObserver){
-      var rootEl=document.getElementById("root");
-      if(rootEl){
-        var screenQueued=false;
-        new MutationObserver(function(){
-          if(screenQueued)return;
-          screenQueued=true;
-          requestAnimationFrame(function(){
-            screenQueued=false;checkScreen();
-          });
-        }).observe(rootEl,{childList:true,subtree:true});
-      }
-    }
-    checkScreen();
-    /* gesto de voltar: arrastar da borda esquerda pra direita fecha
-       modal, volta da sub-tela ou volta pra inicial (handleBack),
-       com a tela acompanhando o dedo. Não dispara em canvas/jogos,
-       deck, mini-players, campos nem áreas de rolagem horizontal,
-       nem na tela inicial sem modal. */
-    var swipe=null;
-    function hasOpenDialog(){
-      var list=document.querySelectorAll(
-        '[role="dialog"][aria-modal="true"],.ux-modal-bg,.ux-modes-bg,.ux-apoie-back.open');
-      for(var i=0;i<list.length;i++)if(visible(list[i]))return true;
-      return false;
-    }
-    function canSwipeBack(){
-      if(hasOpenDialog())return true;
-      if(internalBackButton())return true;
-      var home=document.querySelector(".ux-tool-topbar .ux-home-btn");
-      return !!(home&&visible(home));
-    }
-    function swipeExcluded(t){
-      if(!t||!t.closest)return true;
-      if(t.closest("canvas,input,textarea,select,[contenteditable],"
-        +".ux-deck,.rd-mini,.rd-player,.cr-mini"))return true;
-      var el=t,depth=0;
-      while(el&&el!==document.body&&depth<14){
-        if(el.scrollWidth>el.clientWidth+4){
-          var ox=window.getComputedStyle(el).overflowX;
-          if(ox==="auto"||ox==="scroll")return true;
-        }
-        el=el.parentElement;depth++;
-      }
-      return false;
-    }
-    document.addEventListener("touchstart",function(e){
-      swipe=null;
-      if(!e.touches||e.touches.length!==1)return;
-      var t=e.touches[0];
-      if(t.clientX>=28)return;
-      if(swipeExcluded(e.target))return;
-      if(!canSwipeBack())return;
-      swipe={id:t.identifier,x0:t.clientX,y0:t.clientY,dx:0,dragging:false,
-        main:document.querySelector("#root main"),dialog:hasOpenDialog()};
-    },{passive:true});
-    document.addEventListener("touchmove",function(e){
-      if(!swipe||!e.touches)return;
-      var t=null,i;
-      for(i=0;i<e.touches.length;i++)
-        if(e.touches[i].identifier===swipe.id)t=e.touches[i];
-      if(!t)return;
-      var dx=t.clientX-swipe.x0,dy=t.clientY-swipe.y0;
-      if(!swipe.dragging){
-        if(dx<12)return;
-        if(Math.abs(dy)>dx*0.8){swipe=null;return;}
-        swipe.dragging=true;
-      }
-      swipe.dx=dx;
-      if(e.cancelable)e.preventDefault();
-      if(swipe.main&&!swipe.dialog&&!reducedMotion()){
-        var shift=Math.min(Math.max(dx,0)*0.6,window.innerWidth*0.45);
-        swipe.main.style.transition="none";
-        swipe.main.style.transform="translateX("+shift+"px)";
-        swipe.main.style.boxShadow="-18px 0 36px rgba(0,0,0,.28)";
-      }
-    },{passive:false});
-    function endSwipe(cancelled){
-      if(!swipe)return;
-      var s=swipe;swipe=null;
-      var main=s.main;
-      function clearMain(){
-        if(!main)return;
-        main.style.transition="";main.style.transform="";
-        main.style.boxShadow="";main.style.opacity="";
-      }
-      if(!s.dragging){clearMain();return;}
-      if(!cancelled&&s.dx>72){
-        if(main&&!s.dialog&&!reducedMotion()){
-          main.style.transition="transform .16s ease,opacity .16s ease";
-          main.style.transform="translateX("
-            +Math.round(window.innerWidth*0.22)+"px)";
-          main.style.opacity=".55";
-          setTimeout(function(){clearMain();handleBack();},150);
-        }else{clearMain();handleBack();}
-      }else if(main&&!s.dialog&&!reducedMotion()){
-        main.style.transition="transform .18s ease";
-        main.style.transform="translateX(0)";
-        setTimeout(clearMain,190);
-      }else clearMain();
-    }
-    document.addEventListener("touchend",function(){endSwipe(false);},
-      {passive:true});
-    document.addEventListener("touchcancel",function(){endSwipe(true);},
-      {passive:true});
     /* voltar do Android: o app novo chama __utilieAppBack; o app antigo
        usa o histórico da WebView, então deixamos uma entrada de reserva
        e cada voltar fecha uma camada em vez de sair do app. */
@@ -70510,47 +70288,6 @@ html.ux-no-apk textarea,html.ux-no-apk select{font-size:max(16px,1em)}
       });
       cfg.news.sources=cfg.news.sources.slice(0,12);
     }
-    /* Widgets da tela inicial do Android (rádio/podcasts e notas):
-       o Android desenha a partir daqui; tocar abre #radio ou
-       #nota=<id>, e o play/pause do widget usa o player daqui. */
-    var rdState=(window.__UxRadio&&window.__UxRadio.state)||null;
-    var rdCur=rdState?rdState.current:null;
-    var rdKind=rdCur&&rdCur.kind==="podcast"?"podcast":"radio";
-    var rdSub="";
-    if(rdCur){
-      if(rdKind==="podcast"){
-        rdSub=String(rdCur.podcast||rdCur.author||"Podcast").trim();
-      }else{
-        rdSub=[rdCur.state,rdCur.country].filter(Boolean).join(" \u00b7 ")
-          ||String(rdCur.tags||"").split(",")[0].trim()
-          ||"R\u00e1dio online";
-      }
-    }
-    var latestNote=null;
-    var allNotes=ls("utilixs:ferramentas-notas-v1",[]);
-    if(Array.isArray(allNotes))allNotes.forEach(function(n){
-      if(!n||n.trashed||n.archived)return;
-      var upd=Number(n.updatedAt)||Number(n.createdAt)||0;
-      if(!latestNote||upd>latestNote.updatedAt){
-        latestNote={
-          id:String(n.id||""),
-          title:String(n.title||"").trim()||"Nota sem t\u00edtulo",
-          preview:strip(n.body).slice(0,140),
-          updatedAt:upd
-        };
-      }
-    });
-    cfg.widgets={
-      radio:{
-        has:!!rdCur,
-        name:rdCur?String(rdCur.name||"").trim():"",
-        sub:rdSub,
-        kind:rdKind,
-        playing:!!(rdCur&&rdState.wantPlaying&&rdState.audio
-          &&!rdState.audio.paused)
-      },
-      note:latestNote
-    };
     return cfg;
   }
   function sync(){
