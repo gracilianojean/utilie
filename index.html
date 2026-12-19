@@ -8657,11 +8657,13 @@ var exists=f.some(function(x){return x.league===m.league&&String(x.id)===String(
 if(exists)f=f.filter(function(x){return !(x.league===m.league&&String(x.id)===String(m.id));});
 else f.push({league:m.league,id:String(m.id),home:m.home.name,away:m.away.name,date:m.date,leagueLabel:m.leagueLabel||m.league});
 fbLsSet("utilixs:futebol-fixados",f);
+if(window.__UtilieNotifSync)window.__UtilieNotifSync();
 return !exists;
 }
 function fbUnpin(league,id){
 var f=fbPinned().filter(function(x){return !(x.league===league&&String(x.id)===String(id));});
 fbLsSet("utilixs:futebol-fixados",f);
+if(window.__UtilieNotifSync)window.__UtilieNotifSync();
 }
 function fbPerm(){return ("Notification" in window)?Notification.permission:"unsupported";}
 function fbAskPerm(){
@@ -68643,7 +68645,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.45";
+var UTILIXS_VERSAO="6.46";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -70164,7 +70166,7 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
     return (div.textContent||"").replace(/\s+/g," ").trim();
   }
   function build(){
-    var cfg={habits:[],notes:[],timers:[],sports:{notifyAll:false,leagues:[],labels:{},followed:[]},
+    var cfg={habits:[],notes:[],timers:[],sports:{notifyAll:false,leagues:[],labels:{},followed:[],pinned:[]},
       news:{enabled:false,sources:[],minIntervalMin:30,maxPerDay:6}};
     var tk=todayKey();
     var habits=ls("utilixs-habitos-v1",[]);
@@ -70218,19 +70220,41 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
         }
       });
     }
+    function leagueLabel(code,stored){
+      if(stored)return String(stored);
+      if(typeof fbByCode!=="undefined"&&fbByCode[code]&&fbByCode[code].label)
+        return String(fbByCode[code].label);
+      return String(code);
+    }
     var followed=ls("utilixs:futebol-seguindo",[]);
     if(Array.isArray(followed))followed.forEach(function(f){
       if(!f||!f.league||!f.id)return;
       cfg.sports.followed.push({
         league:String(f.league),id:String(f.id),
-        at:f.date?new Date(f.date).getTime():0
+        at:f.date?new Date(f.date).getTime():0,
+        home:String(f.home||""),away:String(f.away||""),
+        label:leagueLabel(f.league,f.leagueLabel)
       });
       if(cfg.sports.leagues.indexOf(String(f.league))<0&&notifyAll){
         /* liga do jogo seguido já entra pelo próprio jogo */
       }
     });
+    /* Jogos fixados: o widget da tela inicial do Android mostra
+       essas partidas; home/away/label vão junto para ele desenhar
+       sem precisar buscar nada antes da hora do jogo. */
+    var pinned=ls("utilixs:futebol-fixados",[]);
+    if(Array.isArray(pinned))pinned.forEach(function(p){
+      if(!p||!p.league||!p.id)return;
+      cfg.sports.pinned.push({
+        league:String(p.league),id:String(p.id),
+        at:p.date?new Date(p.date).getTime():0,
+        home:String(p.home||""),away:String(p.away||""),
+        label:leagueLabel(p.league,p.leagueLabel)
+      });
+    });
     if(typeof fbByCode!=="undefined"){
       cfg.sports.leagues.concat(cfg.sports.followed.map(function(f){return f.league;}))
+        .concat(cfg.sports.pinned.map(function(p){return p.league;}))
         .forEach(function(code){
           if(fbByCode[code])cfg.sports.labels[code]=fbByCode[code].label;
         });
@@ -70267,6 +70291,7 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
     lastSent=json;
     try{b.syncNotifications(json);}catch(e){lastSent="";}
   }
+  window.__UtilieNotifSync=sync;
   sync();
   setInterval(sync,10000);
   document.addEventListener("visibilitychange",function(){if(document.hidden)sync();});
