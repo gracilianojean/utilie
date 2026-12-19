@@ -57916,12 +57916,18 @@ html.ux-no-apk body.ux-deck-oculto.rd-mini-on .cr-toast{bottom:162px}
     acumulado=0;
     if(oculto){oculto=false;document.body.classList.remove("ux-deck-oculto");}
   }
+  function comPlayer(){
+    return !!(document.body&&document.body.classList.contains("ux-player-no-deck"));
+  }
+  window.__UxDeckMostrar=mostrar;
   function esconder(){
     if(mq&&mq.matches)return;
     if(!oculto){oculto=true;document.body.classList.add("ux-deck-oculto");}
-    /* parado de rolar, o deck volta sozinho */
+    /* parado de rolar, o deck volta sozinho — menos com o player
+       da rádio recolhido nele: aí fica até rolar para cima,
+       como nas referências do Jean */
     if(parado)clearTimeout(parado);
-    parado=setTimeout(mostrar,900);
+    if(!comPlayer())parado=setTimeout(function(){if(!comPlayer())mostrar();},900);
   }
   function ocupado(){
     var a=document.activeElement;
@@ -57951,10 +57957,10 @@ html.ux-no-apk body.ux-deck-oculto.rd-mini-on .cr-toast{bottom:162px}
     acumulado+=delta;
     if(acumulado>32){acumulado=0;esconder();}
     else if(acumulado<-10){mostrar();}
-    else if(oculto){
+    else if(oculto&&!comPlayer()){
       /* ainda rolando devagar para baixo: adia a volta */
       if(parado)clearTimeout(parado);
-      parado=setTimeout(mostrar,900);
+      parado=setTimeout(function(){if(!comPlayer())mostrar();},900);
     }
   }
   window.addEventListener("scroll",function(){
@@ -67226,7 +67232,9 @@ html.ux-no-apk body.ux-player-on .rd-mini,html.ux-no-apk body.ux-player-on .rd-p
     var tocando=playerTocando();
     document.body.classList.toggle("ux-player-on",tocando);
     if(tocando){
-      document.body.classList.remove("ux-deck-oculto");
+      /* O deck pode sumir ao rolar mesmo com a rádio tocando:
+         nesse estado o player desce para dentro do deck
+         (utilie-player-no-deck), como nas referências do Jean. */
       garantirTema();
     }
   }
@@ -68645,7 +68653,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.46";
+var UTILIXS_VERSAO="6.47";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -73427,6 +73435,158 @@ html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][dat
 html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .ux-notes.calm .ux-note-card-actions button{
   border:0!important;border-radius:0!important;box-shadow:none!important}
 </style>
+
+
+<style id="utilie-player-no-deck">
+/* ===== Player da rádio dentro do deck (referências do Jean,
+   19/12/2026): com a rádio tocando, o deck inteiro fica embaixo
+   e o player flutua acima dele; ao rolar para baixo e o deck
+   sumir, o player desce para a linha do deck, em pílula no meio,
+   com o item ativo do deck em círculo à esquerda e o Buscar em
+   círculo à direita — como nas imagens. Ao rolar para cima ou
+   parar, o deck volta inteiro e o player sobe de novo. Vale
+   para o mini-player fora da rádio e para o player dentro dela;
+   sem deck (disjuntor desligado) nada muda. Cores do tema ativo:
+   círculos com o fundo/moldura do deck, player como já era. */
+.rd-mini,.rd-player{
+  transition:bottom .38s cubic-bezier(.32,.72,.24,1),
+    left .38s cubic-bezier(.32,.72,.24,1),
+    right .38s cubic-bezier(.32,.72,.24,1),
+    border-radius .38s ease;
+}
+.ux-deck-forma,.ux-deck-bolha{transition:opacity .3s ease}
+
+/* Deck recolhido: só a linha dos círculos, sem forma nem bolha */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck{
+  transform:translateX(-50%)!important;opacity:1!important;
+  visibility:visible!important;pointer-events:none;
+  height:56px!important;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transition:height .38s cubic-bezier(.32,.72,.24,1),
+    bottom .38s cubic-bezier(.32,.72,.24,1);
+}
+html.ux-no-apk.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck{bottom:10px}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck-forma,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck-bolha{opacity:0!important}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn{
+  opacity:0!important;visibility:hidden;pointer-events:none;
+}
+/* Círculos das pontas: item ativo à esquerda, Buscar à direita
+   (se o ativo for o Buscar, o Início fica à esquerda) */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn.ativo,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn.ux-deck-buscar,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck:has(>.ux-deck-btn.ux-deck-buscar.ativo)>.ux-deck-btn.ux-deck-inicio{
+  opacity:1!important;visibility:visible;pointer-events:auto;
+  position:absolute!important;bottom:0;flex:none;
+  width:56px;height:56px!important;padding:0!important;
+  justify-content:center!important;gap:0;
+  border-radius:999px!important;
+  background:var(--dl-bg,var(--panel))!important;
+  border:1.5px solid var(--dl-frame,var(--border))!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.22)!important;
+  backdrop-filter:blur(14px) saturate(1.15);
+  -webkit-backdrop-filter:blur(14px) saturate(1.15);
+}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn.ativo,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck:has(>.ux-deck-btn.ux-deck-buscar.ativo)>.ux-deck-btn.ux-deck-inicio{left:0;right:auto}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn.ux-deck-buscar{right:0;left:auto}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn span{display:none!important}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn svg{
+  width:23px!important;height:23px!important;padding:0!important;
+  opacity:1!important;transform:none!important;color:var(--ink)!important;
+  background:transparent!important;box-shadow:none!important;
+}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck .ux-deck-btn.ativo svg{color:var(--accent)!important}
+
+/* Player em pílula entre os círculos, na largura do deck */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-player{
+  left:calc(50% - min(500px,calc(100vw - 24px))/2 + 64px)!important;
+  right:calc(50% - min(500px,calc(100vw - 24px))/2 + 64px)!important;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  height:56px;max-width:none;margin:0;
+  border-radius:999px;padding:.35rem .45rem;gap:.45rem;
+}
+html.ux-no-apk.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini,
+html.ux-no-apk.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-player{bottom:10px!important}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-open{gap:.5rem}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-logo,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-p-logo{
+  width:38px;height:38px;border-radius:12px;font-size:16px;
+}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-txt b,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-p-name{font-size:13px}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-status,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-p-status{font-size:11px}
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-play,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-p-play{
+  width:40px;height:40px;font-size:14px;
+}
+/* Sem o ✕ na pílula recolhida (como nas imagens): o nome da
+   estação ganha o espaço; parar de vez volta com o deck inteiro */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-close{display:none}
+/* Dentro da rádio, a pílula guarda só capa, nome e play:
+   estrela, volume e seek voltam quando o deck reaparece */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-player .rd-vol,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-player .rd-p-star,
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-player .rd-seek{display:none!important}
+/* Cronômetro/timer continua acima da linha recolhida */
+html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .cr-mini{
+  bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+}
+html.ux-no-apk.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .cr-mini{bottom:76px!important}
+@media(max-width:380px){
+  html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-close,
+  html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-mini-status,
+  html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .rd-p-status{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .rd-mini,.rd-player,.ux-deck-forma,.ux-deck-bolha{transition:none}
+}
+@media print{
+  html.ux-deck-liquido-on body.ux-deck-oculto.ux-player-no-deck .ux-deck{display:none}
+}
+</style>
+<script>
+(function(){
+  /* Player no deck: marca no body quando há player da rádio na
+     tela (mini-player fora da ferramenta, ou player dentro dela
+     com estação escolhida) e etiqueta os botões Início/Buscar do
+     deck para os círculos das pontas. O CSS acima faz o resto
+     quando o deck some ao rolar (ux-deck-oculto). */
+  function checar(){
+    if(!document.body)return;
+    var botoes=document.querySelectorAll(".ux-deck .ux-deck-btn");
+    for(var i=0;i<botoes.length;i++){
+      var rotulo=(botoes[i].textContent||"").trim();
+      botoes[i].classList.toggle("ux-deck-inicio",rotulo==="Início");
+      botoes[i].classList.toggle("ux-deck-buscar",rotulo==="Buscar");
+    }
+    var mini=document.querySelector(".rd-mini:not([hidden])");
+    var dentro=false;
+    try{
+      dentro=!!document.querySelector(".rd-player")&&
+        !!(window.__UxRadio&&window.__UxRadio.state&&window.__UxRadio.state.current);
+    }catch(e){}
+    var tinha=document.body.classList.contains("ux-player-no-deck");
+    var agora=!!(mini||dentro);
+    document.body.classList.toggle("ux-player-no-deck",agora);
+    /* a rádio parou com o deck recolhido: o deck volta inteiro,
+       senão a pessoa fica sem deck e sem player */
+    if(tinha&&!agora&&document.body.classList.contains("ux-deck-oculto")&&
+       window.__UxDeckMostrar)window.__UxDeckMostrar();
+  }
+  var agendado=false;
+  function agendar(){
+    if(agendado)return;agendado=true;
+    setTimeout(function(){agendado=false;checar();},60);
+  }
+  window.addEventListener("scroll",agendar,{passive:true});
+  document.addEventListener("click",agendar,true);
+  setInterval(checar,600);
+  checar();
+})();
+</script>
 
 </body>
 
