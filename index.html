@@ -1371,6 +1371,8 @@ html[data-theme] .ux-bigcard:hover{transform:none}
 .inv-ficha-texto{font-size:14px;line-height:1.6;color:var(--ink);margin:.4rem 0 .7rem}
 @media(prefers-reduced-motion:reduce){.sn-forca span{transition:none}}
 </style>
+<style id="utilixs-sem-deck-cedo">html.ux-sem-deck .ux-deck{display:none!important}</style>
+<script>try{if(localStorage.getItem("utilixs:deck-liquido")==="0")document.documentElement.classList.add("ux-sem-deck")}catch(e){}</script>
 </head>
 <body>
 <div id="ux-splash" role="status" aria-label="Utiliê carregando">
@@ -7949,7 +7951,7 @@ render();
 
 /* ---------- 10) Clima: INMET (dia) + Open-Meteo (hora a hora, UV, sensação) ---------- */
 function toolClima(root){
-root.innerHTML=head("clima","Clima","Previsão do INMET para o seu município, com hora a hora, sensação térmica e índice UV.")+
+root.innerHTML=head("clima","Clima","Previsão para o seu município, com hora a hora, sensação térmica e índice UV.")+
 '<div class="nt-card">'+
 '<div class="nt-row" style="margin-bottom:.8rem"><button type="button" class="btn-primary" id="nt-cloc">Usar minha localização</button>'+
 '<button type="button" class="btn-glass" id="nt-crefresh">Atualizar</button></div>'+
@@ -7958,8 +7960,7 @@ root.innerHTML=head("clima","Clima","Previsão do INMET para o seu município, c
 '<div id="nt-cresults" style="margin-top:.6rem"></div>'+
 '<p class="nt-small" id="nt-cmsg" style="margin-top:.6rem"></p>'+
 '<div id="nt-cbody" style="margin-top:.8rem"></div>'+
-'<p class="nt-small" style="margin-top:.8rem">Previsão do dia, próximos dias e avisos: <b>INMET</b> (Instituto Nacional de Meteorologia), por município. '+
-'Hora a hora, sensação térmica e raios UV: <b>Open-Meteo</b>. O AccuWeather exige cadastro e chave de API, por isso não entra aqui sem uma conta.</p></div>';
+'</div>';
 var body=$(root,"#nt-cbody"),msg=$(root,"#nt-cmsg"),input=$(root,"#nt-ccity"),results=$(root,"#nt-cresults");
 var place={name:"São Paulo",uf:"SP",state:"São Paulo",country:"Brasil",lat:-23.5475,lon:-46.63611};
 var gen=0,days=null,avisos=[],inmetErr=null,om=null,omErr=false,loading=true;
@@ -7986,7 +7987,7 @@ if(code>=95)return{g:"⚡",label:"Trovoada"};
 return{g:"☁",label:"—"};}
 function hourlyHtml(){
 if(omErr)return '<div class="wx-hourly"><p class="nt-small">Hora a hora, sensação térmica e UV indisponíveis agora '+
-'(o Open-Meteo não respondeu). Toque em Atualizar para tentar de novo.</p></div>';
+'Toque em Atualizar para tentar de novo.</p></div>';
 if(!om)return '<div class="wx-hourly"><p class="nt-mut" role="status">Buscando hora a hora, sensação térmica e UV…</p></div>';
 var cur=om.current||{},h=om.hourly||{},times=h.time||[];
 var start=0,curHour=String(cur.time||"").slice(0,13);
@@ -8009,7 +8010,7 @@ cards+='<div class="wx-hour'+(j===start?" now":"")+'"><span class="h">'+(j===sta
 (uv!=null&&uv>=1?'<span class="uv">UV '+Math.round(uv)+"</span>":"")+"</div>";}
 return '<section class="wx-hourly" aria-label="Previsão hora a hora">'+
 '<div class="wx-hourly-head"><h3 class="nt-h3" style="margin:0">Agora e próximas 24 horas</h3>'+
-'<span class="nt-src alt">Fonte: Open-Meteo</span></div>'+
+'</div>'+
 '<div class="wx-stats">'+
 '<div class="wx-stat"><span>Temperatura agora</span><b>'+deg(cur.temperature_2m)+"</b><span>"+
 esc(kind.label)+(cur.wind_speed_10m!=null?" · vento "+Math.round(cur.wind_speed_10m)+" km/h":"")+"</span></div>"+
@@ -8028,18 +8029,18 @@ return '<div class="nt-stat"><span>'+title+'</span><b style="font-size:14.5px;li
 "<span>Vento "+(esc(o.int_vento||"").toLowerCase()||"—")+(o.dir_vento?" · "+esc(o.dir_vento):"")+"</span></div>";}
 function renderBody(){
 if(loading&&!days&&!inmetErr){
-body.innerHTML='<p class="nt-mut" role="status">Buscando a previsão do INMET para '+esc(placeLabel(place))+"…</p>"+hourlyHtml();return;}
+body.innerHTML='<p class="nt-mut" role="status">Buscando a previsão para '+esc(placeLabel(place))+"…</p>"+hourlyHtml();return;}
 var html="";
 if(days){
 var t=days[0];
 html+=(avisos||[]).map(function(a){
-return '<div class="nt-aviso" role="alert"><b>Aviso do INMET: '+esc(a.descricao)+
+return '<div class="nt-aviso" role="alert"><b>Aviso meteorológico: '+esc(a.descricao)+
 (a.severidade?" — "+esc(a.severidade):"")+"</b>"+
 (a.fim?'<p class="nt-mut">Vale até '+esc(a.fim)+".</p>":"")+
 (a.riscos?'<p class="nt-mut" style="margin-top:.35rem">'+esc(a.riscos)+"</p>":"")+
 (a.instrucoes?'<p class="nt-small" style="margin-top:.35rem">'+esc(a.instrucoes)+"</p>":"")+"</div>";}).join("");
 html+='<div class="nt-hero"><div class="nt-row" style="justify-content:space-between"><b>'+esc(placeLabel(place))+"</b>"+
-'<span class="nt-src">Fonte: INMET</span></div>'+
+'</div>'+
 '<p style="margin-top:.7rem;font-size:17px;font-weight:700">'+esc(t.resumo)+"</p>"+
 '<div class="nt-row" style="align-items:baseline;gap:1rem;margin-top:.4rem"><span class="big">'+esc(t.tempMax)+"°</span>"+
 '<span class="mut">máxima de hoje<br>mínima de '+esc(t.tempMin)+"°</span></div>"+
@@ -8052,7 +8053,7 @@ periodCard("Manhã",t.manha)+periodCard("Tarde",t.tarde)+periodCard("Noite",t.no
 html+='<div class="nt-err" style="margin-bottom:1rem">'+esc(inmetErr)+"</div>";}
 html+=hourlyHtml();
 if(days){
-html+='<h3 class="nt-h3">Próximos dias <span class="nt-src" style="vertical-align:2px">INMET</span></h3><div>'+
+html+='<h3 class="nt-h3">Próximos dias</h3><div>'+
 days.map(function(d){
 return '<div class="nt-day"><span class="d">'+esc(d.date.slice(0,5))+
 (d.weekday?'<br><span style="font-weight:500;color:var(--dim);font-size:12px">'+esc(d.weekday.replace("-Feira",""))+"</span>":"")+
@@ -8083,11 +8084,11 @@ days=ds;inmetErr=null;loading=false;renderBody();
 inmetAvisos(code).then(function(av){if(g===gen&&av&&av.length){avisos=av;renderBody();}});
 return;}
 catch(e){if(g!==gen)return;
-inmetErr="O INMET não respondeu agora para "+placeLabel(place)+". Confira a conexão e toque em Atualizar para tentar de novo.";
+inmetErr="A previsão não respondeu agora para "+placeLabel(place)+". Confira a conexão e toque em Atualizar para tentar de novo.";
 loading=false;renderBody();return;}}
 inmetErr=resolveFailed?
-"Não consegui consultar a previsão do INMET agora para "+placeLabel(place)+". Confira a conexão e toque em Atualizar.":
-"Não achei este município na base do INMET. Busque outra cidade pelo nome acima.";
+"Não consegui consultar a previsão agora para "+placeLabel(place)+". Confira a conexão e toque em Atualizar.":
+"Não achei este município. Busque outra cidade pelo nome acima.";
 loading=false;renderBody();}
 function load(force){
 gen++;var g=gen;days=null;avisos=[];inmetErr=null;om=null;omErr=false;loading=true;
@@ -8368,6 +8369,156 @@ function fbDayOf(iso){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/
 function fbTime(iso){return new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo"}).format(new Date(iso));}
 function fbToday(){return fbDayOf(new Date().toISOString());}
 function fbShift(day,d){var x=new Date(day+"T15:00:00Z");x.setUTCDate(x.getUTCDate()+d);return x.toISOString().slice(0,10);}
+/* Transmissão (canal/TV/streaming) só quando a fonte informa — nunca
+   inventar canal. A ESPN costuma informar o canal dos EUA; nesse caso
+   a região vai junto, para não parecer canal do Brasil. */
+var SP_TV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/></svg>';
+function spBroadcastParse(comp){
+var names=[],regions=[];
+((comp&&comp.geoBroadcasts)||[]).forEach(function(g){
+var n=g&&g.media?(g.media.shortName||g.media.name):null;
+if(n&&names.indexOf(n)<0)names.push(n);
+if(g&&g.region&&regions.indexOf(String(g.region).toLowerCase())<0)regions.push(String(g.region).toLowerCase());
+});
+if(!names.length)((comp&&comp.broadcasts)||[]).forEach(function(b){
+(b.names||[]).forEach(function(n){if(n&&names.indexOf(n)<0)names.push(n);});
+});
+var region=regions.length===1?regions[0]:(regions.indexOf("br")>=0?"br":null);
+return{text:names.join(", ")||null,region:region};
+}
+/* Onde passa o jogo de futebol: o canal vem do Futebol na TV
+   (futebolnatv.com.br), que lista ontem, hoje e amanhã com os canais
+   do Brasil. Fora desses dias, só entra canal confirmado para o Brasil.
+   Nos outros esportes, vale o canal que vier com o jogo. */
+function spTvTexto(g){
+if(!g)return null;
+if(g.tv)return g.tv;
+if(!g.broadcast)return null;
+if(g.league)return g.broadcastRegion==="br"?g.broadcast:null;
+return g.broadcast;
+}
+function spTvHtml(g){
+var tv=spTvTexto(g);
+if(!tv||g.state==="post")return "";
+return '<span class="fb-mini-tv" title="Transmissão: '+esc(tv)+'">'+
+SP_TV+'<span>'+esc(tv)+'</span></span>';
+}
+var SP_CANAIS={"DISNEY+":"Disney+","CAZÉTV":"CazéTV","CAZETV":"CazéTV","SPORTV":"SporTV",
+"YOUTUBE":"YouTube","CANAL GOAT":"Canal GOAT","XSPORTS":"XSports","SPORTYNET":"SportyNet",
+"TNT SPORTS":"TNT Sports","PARAMOUNT+":"Paramount+","PRIME VIDEO":"Prime Video",
+"AMAZON PRIME VIDEO":"Prime Video","GLOBOPLAY":"Globoplay","PREMIERE":"Premiere",
+"MAX":"Max","DAZN":"DAZN","ESPN":"ESPN","SBT":"SBT","BAND":"Band","RECORD":"Record",
+"REDETV!":"RedeTV!","TV BRASIL":"TV Brasil","NOSSO FUTEBOL":"Nosso Futebol",
+"ONEFOOTBALL":"OneFootball","FIFA+":"FIFA+","APPLE TV":"Apple TV","APPLE TV+":"Apple TV+",
+"UOL PLAY":"UOL Play","UOL ESPORTE":"UOL Esporte","BANDSPORTS":"BandSports",
+"GE TV":"ge tv","NSPORTS":"NSports","ROMÁRIO TV":"Romário TV","CANAL ZICO 10":"Canal Zico 10",
+"CANAL GOL BRASIL":"Canal Gol Brasil","LINK ALVIVERDE":"Link Alviverde"};
+function spCanalNome(nome){
+var n=String(nome||"").replace(/\s+/g," ").trim();
+if(!n)return "";
+var chave=n.toUpperCase();
+if(SP_CANAIS[chave])return SP_CANAIS[chave];
+var m=chave.match(/^ESPN\s*(\d)$/);
+if(m)return "ESPN "+m[1];
+return n.toLowerCase().replace(/(^|\s)(\S)/g,function(_,a,b){return a+b.toUpperCase();});
+}
+var spTvCache={};
+function spTvDia(day){
+var hoje=fbToday();
+var caminho=day===hoje?"jogos-hoje":day===fbShift(hoje,1)?"jogos-amanha":
+day===fbShift(hoje,-1)?"jogos-ontem":null;
+if(!caminho)return Promise.resolve([]);
+var hit=spTvCache[day];
+if(hit&&Date.now()-hit.ts<10*60*1000)return hit.promessa;
+var url="https://www.futebolnatv.com.br/"+caminho;
+var promessa=(async function(){
+var html=null;
+var vias=["https://corsproxy.site/?url=","https://corsproxy.link/?url="];
+for(var i=0;i<vias.length&&!html;i++){
+try{
+var r=await fetchT(vias[i]+encodeURIComponent(url),15000);
+if(r.ok)html=await r.text();
+}catch(e){}
+}
+if(!html)return [];
+var doc=new DOMParser().parseFromString(html,"text/html");
+var jogos=[];
+Array.prototype.forEach.call(doc.querySelectorAll("article.match"),function(art){
+var nomes=art.querySelectorAll(".m-name");
+var canais=[],vistos={};
+Array.prototype.forEach.call(art.querySelectorAll(".m-channels b"),function(b){
+var nome=spCanalNome(b.textContent);
+if(nome&&!vistos[nome]){vistos[nome]=true;canais.push(nome);}
+});
+if(nomes.length<2||!canais.length)return;
+jogos.push({home:nomes[0].textContent.trim(),away:nomes[1].textContent.trim(),
+ts:Number(art.getAttribute("data-ts")||0)*1000||null,canais:canais.join(", ")});
+});
+return jogos;
+})();
+spTvCache[day]={ts:Date.now(),promessa:promessa};
+return promessa;
+}
+/* Casa cada jogo com a lista do dia e grava o canal em m.tv.
+   Devolve quantos jogos ganharam canal novo. */
+async function spTvEnriquece(matches){
+var porDia={};
+(matches||[]).forEach(function(m){
+if(!m||m.tv||m.state==="post")return;
+var dia=fbDayOf(m.date);
+(porDia[dia]=porDia[dia]||[]).push(m);
+});
+var mudou=0;
+await Promise.all(Object.keys(porDia).map(async function(dia){
+var lista=await spTvDia(dia).catch(function(){return [];});
+if(!lista.length)return;
+porDia[dia].forEach(function(m){
+var achado=lista.filter(function(j){return spSameGame(m,j.home,j.away,j.ts);})[0];
+if(achado){m.tv=achado.canais;mudou++;}
+});
+}));
+return mudou;
+}
+/* Casar o mesmo jogo em outra fonte (Sofascore/365Scores) sem inventar:
+   os dois times precisam conferir pelo nome e o apito, perto do mesmo
+   horário. Sem certeza, a fonte simplesmente não aparece. */
+function spTeamTokens(name){
+return norm(name).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(function(t){
+return t&&["fc","sc","ec","ac","cf","club","clube","de","do","da","the"].indexOf(t)<0;});
+}
+function spTeamScore(a,b){
+var ta=spTeamTokens(a),tb=spTeamTokens(b);
+if(!ta.length||!tb.length)return 0;
+if(norm(a)===norm(b))return 1;
+/* Sigla do estado diferente é outro time: Atlético-MG ≠ Atlético-GO. */
+var estados=["mg","go","pr","rj","sp","ba","rs","sc","ce","pe","pa","rn","al","se","mt","ms","df","es","pb","pi","ma","am","ro","ac","ap","rr","to"];
+var ea=ta.filter(function(t){return estados.indexOf(t)>=0;});
+var eb=tb.filter(function(t){return estados.indexOf(t)>=0;});
+if(ea.length&&eb.length&&!ea.some(function(t){return eb.indexOf(t)>=0;}))return 0;
+/* Nome com uma letra trocada/faltando ainda é o mesmo time
+   (Coventry × Conventry, Villarreal × Villareal). */
+function perto(x,y){
+if(x===y)return true;
+if(Math.min(x.length,y.length)<6||Math.abs(x.length-y.length)>1)return false;
+var i=0,j=0,dif=0;
+while(i<x.length&&j<y.length){
+if(x[i]===y[j]){i++;j++;}
+else if(++dif>1)return false;
+else if(x.length>y.length)i++;
+else if(y.length>x.length)j++;
+else{i++;j++;}
+}
+return dif+(x.length-i)+(y.length-j)<=1;
+}
+var matched=ta.filter(function(t){return tb.some(function(u){return perto(t,u);});}).length;
+return matched/Math.min(ta.length,tb.length);
+}
+function spSameGame(m,homeName,awayName,kickoffMs){
+var hs=spTeamScore(m.home.name,homeName),as=spTeamScore(m.away.name,awayName);
+if(hs<0.5||as<0.5||hs+as<1.25)return false;
+if(kickoffMs&&Math.abs(kickoffMs-new Date(m.date).getTime())>2*3600*1000)return false;
+return true;
+}
 function fbParse(ev,code){
 if(!ev||!ev.id||!ev.date)return null;
 var comp=(ev.competitions||[])[0];
@@ -8397,12 +8548,11 @@ if(dt.ownGoal===true)forHome=!forHome;
 (forHome?home:away).scorers.push(who+(clock?" "+clock:"")+(dt.ownGoal?" (contra)":dt.penaltyKick?" (pênalti)":""));
 }
 });
-var bc=[];
-(comp.broadcasts||[]).forEach(function(b){(b.names||[]).forEach(function(n){if(bc.indexOf(n)<0)bc.push(n);});});
+var bc=spBroadcastParse(comp);
 return{id:String(ev.id),league:code,leagueLabel:(fbByCode[code]||{}).label||code,
 date:ev.date,state:state,statusName:type.name||"",detail:type.shortDetail||type.detail||"",
 clock:state==="in"?(status.displayClock||null):null,
-venue:comp.venue?comp.venue.fullName:null,broadcast:bc.join(", ")||null,
+venue:comp.venue?comp.venue.fullName:null,broadcast:bc.text,broadcastRegion:bc.region,
 home:home,away:away};
 }
 async function fbFetchLeague(code,day){
@@ -8693,7 +8843,7 @@ var SPORTS=[
 ];
 var TEAM_SPORTS={
 basquete:{label:"Basquete",leagues:[{code:"basketball/nba",label:"NBA"},{code:"basketball/wnba",label:"WNBA (feminino)"}],period:"quarto",periods:["1º","2º","3º","4º"]},
-volei:{label:"Vôlei",leagues:[{code:"volleyball/womens-college-volleyball",label:"NCAA feminino (EUA)"},{code:"volleyball/mens-college-volleyball",label:"NCAA masculino (EUA)"}],period:"set",periods:["1º","2º","3º","4º","5º"],note:"A fonte gratuita (ESPN) só entrega o vôlei universitário dos EUA, feminino e masculino — Superliga, Liga das Nações e seleções não estão nela, então não aparecem aqui."},
+volei:{label:"Vôlei",leagues:[{code:"volleyball/womens-college-volleyball",label:"NCAA feminino (EUA)"},{code:"volleyball/mens-college-volleyball",label:"NCAA masculino (EUA)"}],period:"set",periods:["1º","2º","3º","4º","5º"] },
 nfl:{label:"NFL — futebol americano",leagues:[{code:"football/nfl",label:"NFL"}],period:"quarto",periods:["1º","2º","3º","4º"]},
 beisebol:{label:"Beisebol",leagues:[{code:"baseball/mlb",label:"MLB"}],period:"entrada",periods:null},
 hoquei:{label:"Hóquei no gelo",leagues:[{code:"hockey/nhl",label:"NHL"}],period:"período",periods:["1º","2º","3º"]}
@@ -8708,10 +8858,11 @@ var savedFavs=fbLsGet("utilixs:esportes-ligas-favoritas",null);
 var favorites=(Array.isArray(savedFavs)?savedFavs.filter(function(c){return fbByCode[c];}):["bra.1"]);
 var notifyMsg="",liveOnly=false,womenOnly=false,search="",showPanel=false,leagueSearch="",showNotify=false;
 var fbFind={q:"",status:"idle",teams:[]},fbFindTimer=null,fbFindGen=0;
-var dataByLeague={},stateByLeague={},gen=0,timer=null,view={kind:"list"};
+var dataByLeague={},stateByLeague={},gen=0,timer=null,view={kind:"list"},detailRefresh=null;
 var teamState={},teamLeague={basquete:"basketball/nba",volei:"volleyball/womens-college-volleyball",nfl:"football/nfl",beisebol:"baseball/mlb",hoquei:"hockey/nhl"};
 var teamDay={},teamSearch="",teamTab="jogos";
-var f1State={status:"idle",data:null,tab:"pilotos"};
+var f1State={status:"idle",data:null,tab:"pilotos",view:"corrida"};
+var f1News={status:"idle",items:[],translated:true};
 var tenisState={status:"idle",tour:"atp",data:null,tab:"jogos",ranking:null,rankStatus:"idle"};
 var ufcState={status:"idle",data:null};
 root.innerHTML=head("futebol","Esportes ao vivo","")+
@@ -8813,22 +8964,20 @@ return true;
 }));
 }
 function displayOrdered(){
-/* Destaque às principais ligas: favoritas (estrela) no topo, depois as
-   principais na ordem de importância, e só então as outras competições
-   pelos próximos jogos (ao vivo primeiro, depois horário de início).
-   Sem jogo no dia (ou fora da busca), a competição fica fora da lista. */
-var first={};
-var codes=ordered().filter(function(c){var ms=leagueMatches(c);if(ms.length)first[c]=ms[0];return ms.length;});
-function tier(c){return favorites.indexOf(c)>=0?0:fbIsMain(c)?1:2;}
-return codes.sort(function(a,b){
-var ta=tier(a),tb=tier(b);
-if(ta!==tb)return ta-tb;
-if(ta<2)return fbRank(a)-fbRank(b);
-var ma=first[a],mb=first[b];
-var ra=ma.state==="in"?0:ma.state==="pre"?1:2,rb=mb.state==="in"?0:mb.state==="pre"?1:2;
-if(ra!==rb)return ra-rb;
-if(ma.date!==mb.date)return ma.date<mb.date?-1:1;
-return fbIndex[a]-fbIndex[b];
+/* Competições com jogo no dia (e dentro da busca). A ordem dos jogos
+   não é por liga: é por horário, com os das principais ligas (e das
+   favoritas da estrela) primeiro — ver leaguesHtml. */
+return ordered().filter(function(c){return leagueMatches(c).length;});
+}
+/* Por horário de início, do mais cedo ao mais tarde; no mesmo horário,
+   a liga mais importante primeiro e depois os nomes dos times. */
+function fbTimeSort(list){
+return list.slice().sort(function(a,b){
+if(a.date!==b.date)return a.date<b.date?-1:1;
+var r=fbRank(a.league)-fbRank(b.league);
+if(r)return r;
+var ka=a.home.name+" "+a.away.name,kb=b.home.name+" "+b.away.name;
+return ka<kb?-1:ka>kb?1:0;
 });
 }
 function teamRow(t,m){
@@ -8845,35 +8994,38 @@ var pinned=fbIsPinned(m);
 return '<div class="sp-match-wrap fb-mini-wrap'+(pinned?" fixada":"")+'"><button type="button" class="sp-match fb-mini-card '+(m.state==="in"?"live":m.state==="post"?"post":"pre")+(vitoria?" vitoria":"")+'" data-match="'+esc(m.league)+":"+esc(m.id)+'" aria-label="Detalhes de '+esc(m.home.name)+" × "+esc(m.away.name)+'">'+
 '<span class="fb-mini-top"><span class="fb-mini-crests"><span class="fb-mini-crest">'+logoHtml(m.home.logo,m.home.name)+'</span><span class="fb-mini-crest fb-mini-crest-away">'+logoHtml(m.away.logo,m.away.name)+'</span></span></span>'+
 '<span class="fb-mini-teams">'+teamRow(m.home,m)+teamRow(m.away,m)+'</span>'+
-'<span class="fb-mini-status">'+statusChip(m)+(m.state==="pre"?'<span class="fb-mini-sub">Brasília</span>':m.state==="post"?'<span class="fb-mini-sub">'+fbTime(m.date)+'</span>':"")+'</span></button>'+
+'<span class="fb-mini-status">'+statusChip(m)+(m.state==="pre"?'<span class="fb-mini-sub">Brasília</span>':m.state==="post"?'<span class="fb-mini-sub">'+fbTime(m.date)+'</span>':"")+'</span>'+spTvHtml(m)+'</button>'+
 '<button type="button" class="sp-pin" data-pin="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+pinned+'" aria-label="'+(pinned?"Desafixar ":"Fixar no topo: ")+esc(m.home.name)+" × "+esc(m.away.name)+'" title="'+(pinned?"Desafixar partida":"Fixar partida no topo")+'">'+FB_PIN+'</button>'+
 '<button type="button" class="sp-bell" data-bell="'+esc(m.league)+":"+esc(m.id)+'" aria-pressed="'+following+'" aria-label="'+(following?"Parar de seguir ":"Seguir e receber escalação, início, gol e fim de jogo de ")+esc(m.home.name)+" × "+esc(m.away.name)+'">'+FB_BELL+'</button></div>';
 }
-function leagueSection(code){
-var label=(fbByCode[code]||{}).label||code;
-var st=stateByLeague[code]||"loading";
-var matches=(dataByLeague[code]||[]).filter(function(m){
-if(liveOnly&&m.state!=="in")return false;
-if(search&&norm(m.home.name).indexOf(norm(search))<0&&norm(m.away.name).indexOf(norm(search))<0)return false;
-return true;
-});
-matches=fbSortMatches(matches);
-if(!matches.length)return "";
-var inner=matches.map(matchHtml).join("");
-var liveN=(dataByLeague[code]||[]).filter(function(m){return m.state==="in";}).length;
-return '<section class="sp-card sp-league fb-mini-league'+(fbIsMain(code)?" sp-league-main":"")+'"><div class="sp-league-head"><h3>'+(favorites.indexOf(code)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</h3>'+
-(liveN?'<span class="sp-live-count"><span class="fb-dot"></span>'+liveN+' ao vivo</span>':"")+
-(dataByLeague[code]&&dataByLeague[code].length?'<span class="sp-count">'+dataByLeague[code].length+(dataByLeague[code].length===1?" jogo":" jogos")+'</span>':"")+
-'<button type="button" class="sp-table-btn" data-table="'+esc(code)+'">Tabela</button></div><div class="fb-mini-grid">'+inner+'</div></section>';
+/* Card do jogo com o nome da liga acima (a lista não é mais agrupada
+   por liga) e o botão da tabela daquela competição ao lado. */
+function matchItemHtml(m){
+var label=(fbByCode[m.league]||{}).label||m.leagueLabel||m.league;
+return '<div class="fb-mini-item"><div class="fb-mini-liga-row"><p class="sp-fixada-liga" title="'+esc(label)+'">'+
+(favorites.indexOf(m.league)>=0?'<span class="sp-star-on" aria-hidden="true">★</span> ':"")+esc(label)+'</p>'+
+'<button type="button" class="sp-table-btn fb-mini-table-btn" data-table="'+esc(m.league)+'" aria-label="Tabela: '+esc(label)+'">Tabela</button></div>'+
+matchHtml(m)+'</div>';
 }
 function leaguesHtml(shown){
-/* Rótulos separando o destaque (favoritas + principais) das outras
-   competições — só quando os dois blocos têm jogos no dia. */
-var top=shown.filter(function(c){return favorites.indexOf(c)>=0||fbIsMain(c);});
-var rest=shown.filter(function(c){return top.indexOf(c)<0;});
-if(!top.length||!rest.length)return shown.map(leagueSection).join("");
-return '<p class="sp-group-label">Principais ligas</p>'+top.map(leagueSection).join("")+
-'<p class="sp-group-label">Outras competições</p>'+rest.map(leagueSection).join("");
+/* Ordem por horário, não por liga: primeiro os jogos das principais
+   ligas (e das favoritas da estrela), do mais cedo ao mais tarde;
+   depois os das outras competições, também por horário. Os rótulos
+   só aparecem quando os dois blocos têm jogos no dia. */
+var top=[],rest=[];
+shown.forEach(function(c){
+var destino=(favorites.indexOf(c)>=0||fbIsMain(c))?top:rest;
+leagueMatches(c).forEach(function(m){destino.push(m);});
+});
+top=fbTimeSort(top);rest=fbTimeSort(rest);
+function bloco(matches,main){
+if(!matches.length)return "";
+return '<section class="sp-card sp-league fb-mini-league'+(main?" sp-league-main":"")+'"><div class="fb-mini-grid">'+
+matches.map(matchItemHtml).join("")+'</div></section>';
+}
+if(!top.length||!rest.length)return bloco(top.concat(rest),top.length>0);
+return '<p class="sp-group-label">Principais ligas · '+top.length+(top.length===1?" jogo":" jogos")+'</p>'+bloco(top,true)+
+'<p class="sp-group-label">Outras competições · '+rest.length+(rest.length===1?" jogo":" jogos")+'</p>'+bloco(rest,false);
 }
 function leagueChip(l){
 return '<span class="sp-league-chip"><button type="button" class="chip" data-league="'+l.code+'" aria-pressed="'+(selected.indexOf(l.code)>=0)+'">'+esc(l.label)+'</button>'+
@@ -9012,6 +9164,9 @@ matches.push(m);
 });
 matches.sort(function(a,b){return a.date<b.date?-1:1;});
 team.matches=matches.slice(0,6);
+spTvEnriquece(team.matches).then(function(mudou){
+if(mudou&&sport==="futebol"&&view.kind==="list")renderSoccerKeepFocus();
+}).catch(function(){});
 }catch(e){
 team.error=true;team.matches=[];
 }
@@ -9037,7 +9192,7 @@ logoHtml(tm.logo,tm.name)+
 if(tm.open){
 if(tm.loading)inner+=loadingHtml("Buscando os próximos jogos de "+tm.name+"…");
 else if(tm.error)inner+='<p class="sp-empty">Não consegui buscar os jogos de '+esc(tm.name)+' agora.</p>';
-else if(!tm.matches||!tm.matches.length)inner+='<p class="sp-empty">Sem próximos jogos de '+esc(tm.name)+' na fonte agora.</p>';
+else if(!tm.matches||!tm.matches.length)inner+='<p class="sp-empty">Sem próximos jogos de '+esc(tm.name)+'.</p>';
 else inner+='<div class="fb-mini-grid fb-mini-find-grid">'+tm.matches.map(function(m){
 return '<div class="fb-mini-item"><p class="sp-fixada-liga">'+esc(dayLabelOf(fbDayOf(m.date)))+" · "+fbTime(m.date)+" · "+esc(m.leagueLabel)+'</p>'+matchHtml(m)+'</div>';
 }).join("")+'</div>';
@@ -9070,7 +9225,7 @@ dayChipsHtml("data-setday",day)+
 '<button type="button" class="chip" id="nt-fblive" aria-pressed="'+liveOnly+'">'+(liveCount?"Ao vivo ("+liveCount+")":"Ao vivo")+'</button>'+
 '<button type="button" class="chip" id="nt-fbwomen" aria-pressed="'+womenOnly+'">Futebol feminino</button></div></div>'+
 (showPanel?'<div class="sp-card sp-panel"><input type="search" class="sp-input" id="nt-fbleaguesearch" style="width:100%" placeholder="Buscar liga, país ou competição…" aria-label="Buscar liga" value="'+esc(leagueSearch)+'">'+
- '<p class="sp-hint">São todas as '+FB_LEAGUES.length+' competições que a ESPN entrega, masculino e feminino de todos os continentes. Na lista de jogos, as principais ligas têm destaque e vêm primeiro; depois, as outras competições. O Brasileirão feminino e a Libertadores feminina não estão na fonte, por isso não aparecem. Toque numa competição para mostrar ou esconder; a estrela fixa no topo. Competição sem jogo no dia não aparece na lista.</p>'+
+  '<p class="sp-hint">'+FB_LEAGUES.length+' competições, masculino e feminino. Toque numa competição para mostrar ou esconder; a estrela fixa no topo.</p>'+
 '<div class="sp-bar"><button type="button" class="chip" id="nt-fball" aria-pressed="'+(selected.length===FB_LEAGUES.length)+'">Mostrar todas ('+FB_LEAGUES.length+')</button>'+
 '<button type="button" class="chip" id="nt-fbmain">Só as principais</button></div>'+
 panelGroups.map(function(g){
@@ -9081,7 +9236,7 @@ fbFindHtml()+pinnedHtml()+vitoriaHtml()+progressHtml+emptyHtml+
 '<div id="nt-fbleagues">'+leaguesHtml(shown)+'</div>'+
 (liveOnly&&liveCount===0&&ordered().every(function(c){return stateByLeague[c]!=="loading";})?'<p class="sp-empty sp-card">Nenhum jogo ao vivo agora'+(womenOnly?" no futebol feminino":"")+'</p>':"")+
 (search&&ordered().every(function(c){return stateByLeague[c]!=="loading";})&&!ordered().some(function(c){return (dataByLeague[c]||[]).some(function(m){return norm(m.home.name).indexOf(norm(search))>=0||norm(m.away.name).indexOf(norm(search))>=0;});})?'<p class="sp-empty sp-card">Nenhum time com “'+esc(search)+'” joga nesta data — os próximos jogos dele, em qualquer dia, ficam na busca de times acima.</p>':"")+
-'<p class="sp-hint sp-foot">As principais ligas vêm primeiro; depois as outras competições, pelos próximos jogos (ao vivo primeiro). Competição sem jogo no dia fica fora da lista. Toque no sino de um jogo para receber escalação, início, gol e fim de jogo dele, e no alfinete para fixar a partida no topo. Fonte: ESPN. Horários de Brasília.'+(day===fbToday()?" Atualiza sozinho a cada minuto.":"")+'</p>');
+ '<p class="sp-hint sp-foot">Horários de Brasília.</p>');
 bindSoccer(body);
 }
 function bindSoccer(body){
@@ -9226,6 +9381,9 @@ try{
 var matches=await fbFetchLeague(code,day);
 if(g!==gen)return;
 dataByLeague[code]=matches;stateByLeague[code]="ok";
+spTvEnriquece(matches).then(function(mudou){
+if(mudou&&g===gen&&sport==="futebol"&&view.kind==="list")renderSoccerKeepFocus();
+}).catch(function(){});
 }catch(e){
 if(g!==gen)return;
 stateByLeague[code]="error";
@@ -9263,7 +9421,7 @@ loadLeague(code,g).then(function(){running--;next();});
 next();
 }
 function standingsHtml(groups,code){
-if(!groups.length)return '<p class="sp-empty">A tabela dessa competição não está disponível na fonte agora (copas e mata-mata costumam não ter tabela).</p>';
+if(!groups.length)return '<p class="sp-empty">Sem tabela para esta competição.</p>';
 return groups.map(function(g){
 return (groups.length>1?'<h3 class="sp-sec-title">'+esc(g.name)+'</h3>':"")+
 '<table class="sp-table"><thead><tr><th>#</th><th class="sp-tl">Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th class="sp-hide-sm">GP</th><th class="sp-hide-sm">GC</th><th>SG</th></tr></thead><tbody>'+
@@ -9352,12 +9510,12 @@ var lab=r==="W"?"V":r==="L"?"D":r==="D"?"E":r;
 return '<i class="sp-form-'+lab+'">'+lab+'</i>';
 }).join("")+'</span>';
 }
-return '<div class="sp-match-hero"><p class="sp-hero-lab">'+esc(m.leagueLabel)+'</p>'+
+return '<div class="sp-match-hero" id="nt-spmatchhero"><p class="sp-hero-lab">'+esc(m.leagueLabel)+'</p>'+
 '<div class="sp-hero-teams"><div class="sp-hero-team">'+(m.home.logo?'<img src="'+esc(m.home.logo)+'" alt="">':logoHtml(null,m.home.name,"sp-logo-lg"))+'<span>'+esc(m.home.name)+'</span>'+formChips(m.home.form)+'</div>'+
 '<div class="sp-hero-score">'+score+'</div>'+
 '<div class="sp-hero-team">'+(m.away.logo?'<img src="'+esc(m.away.logo)+'" alt="">':logoHtml(null,m.away.name,"sp-logo-lg"))+'<span>'+esc(m.away.name)+'</span>'+formChips(m.away.form)+'</div></div>'+
 status+
-((m.venue||m.broadcast)?'<p class="sp-hero-meta">'+esc([m.venue,m.broadcast].filter(Boolean).join(" · "))+'</p>':"")+'</div>';
+((m.venue||spTvTexto(m))?'<p class="sp-hero-meta">'+esc([m.venue,spTvTexto(m)?"TV: "+spTvTexto(m):null].filter(Boolean).join(" · "))+'</p>':"")+'</div>';
 }
 var body=shell('<button type="button" class="sp-back" id="nt-spback">← Voltar aos jogos</button>'+hero()+
 '<div class="sp-card"><div class="sp-tabs" role="group" aria-label="Detalhes do jogo">'+
@@ -9366,6 +9524,91 @@ return '<button type="button" class="chip" data-tab="'+t[0]+'" aria-pressed="'+(
 }).join("")+'</div><div id="nt-spdetail">'+loadingHtml("Buscando os detalhes do jogo…")+'</div></div>');
 $(body,"#nt-spback").addEventListener("click",function(){view={kind:"list"};render();});
 var summary=null,summaryErr=false;
+var fontes={status:"idle",rows:[]};
+function fontesHtml(){
+if(fontes.status!=="ok"||!fontes.rows.length)return "";
+return '<div class="sp-info" style="margin-top:8px">'+
+fontes.rows.map(function(r){return '<div class="sp-info-row"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join("")+
+'</div>';
+}
+async function loadFontes(){
+if(fontes.status!=="idle")return;
+fontes.status="loading";
+var rows=[];
+var tvNovo=false;
+try{
+/* Canal do jogo (ontem, hoje e amanhã). */
+if(!m.tv&&m.state!=="post"){
+var mudou=await spTvEnriquece([m]).catch(function(){return 0;});
+if(mudou)tvNovo=true;
+}
+}catch(e){}
+try{
+/* Canal de TV e estádio. */
+var dia=fbDayOf(m.date),dd=dia.slice(8,10)+"/"+dia.slice(5,7)+"/"+dia.slice(0,4);
+var d365=await fetchJSON("https://webws.365scores.com/web/games/?appTypeId=5&langId=31&sports=1&timezoneName=America/Sao_Paulo&startDate="+dd+"&endDate="+dd,15000).catch(function(){return null;});
+var g365=((d365&&d365.games)||[]).filter(function(g){
+return g.homeCompetitor&&g.awayCompetitor&&
+spSameGame(m,g.homeCompetitor.name,g.awayCompetitor.name,new Date(g.startTime).getTime());
+})[0];
+if(g365){
+var det=await fetchJSON("https://webws.365scores.com/web/game/?appTypeId=5&langId=31&timezoneName=America/Sao_Paulo&gameId="+g365.id,12000).catch(function(){return null;});
+var gd=(det&&det.game)||{};
+var tv=(gd.tvNetworks||[]).map(function(t){return t.name;}).filter(Boolean);
+if(tv.length&&!spTvTexto(m))rows.push(["Transmissão",tv.join(", ")]);
+if(gd.venue&&gd.venue.name&&!m.venue&&!(summary&&summary.venue))rows.push(["Estádio",gd.venue.name]);
+}
+}catch(e){}
+try{
+/* Formação, desfalques e estádio. */
+var busca=await fetchJSON("https://api.sofascore.com/api/v1/search/all?q="+encodeURIComponent(m.home.name),12000).catch(function(){return null;});
+var time=((busca&&busca.results)||[]).filter(function(r){
+return r.type==="team"&&r.entity&&r.entity.sport&&r.entity.sport.slug==="football"&&
+spTeamScore(m.home.name,r.entity.name)>=0.5;
+})[0];
+if(time){
+var futuro=new Date(m.date).getTime()>Date.now()-3*3600*1000;
+var evs=null;
+for(var tent=0;tent<2&&!evs;tent++){
+var lado=(tent===0)===(futuro)?"next":"last";
+var lista=await fetchJSON("https://api.sofascore.com/api/v1/team/"+time.entity.id+"/events/"+lado+"/0",12000).catch(function(){return null;});
+evs=((lista&&lista.events)||[]).filter(function(e){
+return e.homeTeam&&e.awayTeam&&spSameGame(m,e.homeTeam.name,e.awayTeam.name,e.startTimestamp*1000);
+})[0]||null;
+}
+if(evs){
+var detS=await fetchJSON("https://api.sofascore.com/api/v1/event/"+evs.id,12000).catch(function(){return null;});
+var evS=(detS&&detS.event)||evs;
+if(evS.venue&&evS.venue.name&&!m.venue&&!(summary&&summary.venue)&&!rows.some(function(r){return r[0]==="Estádio";}))rows.push(["Estádio",evS.venue.name+
+(evS.venue.capacity?" · capacidade "+Number(evS.venue.capacity).toLocaleString("pt-BR"):"")]);
+var lin=await fetchJSON("https://api.sofascore.com/api/v1/event/"+evs.id+"/lineups",12000).catch(function(){return null;});
+if(lin&&(lin.home||lin.away)){
+var forms=[];
+[["home",m.home.name],["away",m.away.name]].forEach(function(par){
+var s=lin[par[0]];
+if(s&&s.formation)forms.push(par[1]+" "+s.formation);
+});
+if(forms.length)rows.push(["Formação",forms.join(" · ")]);
+var desf=[];
+[["home",m.home.name],["away",m.away.name]].forEach(function(par){
+var s=lin[par[0]];
+((s&&s.missingPlayers)||[]).forEach(function(mp){
+if(mp.player&&mp.player.name)desf.push(mp.player.name+" ("+par[1]+")");
+});
+});
+if(desf.length)rows.push(["Desfalques",desf.join(", ")]);
+}
+}
+}
+}catch(e){}
+fontes={status:"ok",rows:rows};
+if(view.kind!=="match"||view.match!==m)return;
+var heroEl=$(box,"#nt-spmatchhero");
+if(tvNovo&&heroEl)heroEl.outerHTML=hero();
+if(tvNovo&&view.tab==="resumo"){renderTab();return;}
+var alvo=$(box,"#nt-spfontes");
+if(alvo)alvo.innerHTML=fontesHtml();
+}
 function renderTab(){
 $$(box,"[data-tab]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-tab")===view.tab));});
 var el=$(box,"#nt-spdetail");if(!el)return;
@@ -9385,7 +9628,7 @@ infoRows.push(["Data e hora",dateTimeFull(m.date)+" (Brasília)"]);
 if(summary.venue)infoRows.push(["Estádio",summary.venue.name+(summary.venue.city?" · "+summary.venue.city:"")]);
 else if(m.venue)infoRows.push(["Estádio",m.venue]);
 if(summary.attendance)infoRows.push(["Público",Number(summary.attendance).toLocaleString("pt-BR")]);
-if(m.broadcast)infoRows.push(["Transmissão",m.broadcast]);
+if(spTvTexto(m))infoRows.push(["Transmissão",spTvTexto(m)]);
 if(summary.officials&&summary.officials.length)infoRows.push(["Arbitragem",summary.officials.join(" · ")]);
 var infoHtml='<h3 class="sp-sec-title">Informações do jogo</h3><div class="sp-info">'+
 infoRows.map(function(r){return '<div class="sp-info-row"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join("")+'</div>';
@@ -9412,12 +9655,14 @@ return '<div class="sp-row"><span class="sp-row-main">'+esc(e.home)+" × "+esc(e
 }).join("");
 }
 if(!summary.events.length){
-el.innerHTML=infoHtml+formHtml+h2hHtml+
-'<p class="sp-empty" style="margin-top:10px">'+(m.state==="pre"?"O jogo ainda não começou. A escalação sai na aba Escalações, perto do apito.":"Sem lances registrados para este jogo na fonte.")+'</p>';
+loadFontes();
+el.innerHTML=infoHtml+'<div id="nt-spfontes">'+fontesHtml()+'</div>'+formHtml+h2hHtml+
+'<p class="sp-empty" style="margin-top:10px">'+(m.state==="pre"?"O jogo ainda não começou. A escalação sai na aba Escalações, perto do apito.":"Sem lances registrados para este jogo.")+'</p>';
 return;
 }
 var run={home:0,away:0};
-el.innerHTML=infoHtml+'<h3 class="sp-sec-title">Lances do jogo</h3>'+summary.events.map(function(ev){
+loadFontes();
+el.innerHTML=infoHtml+'<div id="nt-spfontes">'+fontesHtml()+'</div>'+'<h3 class="sp-sec-title">Lances do jogo</h3>'+summary.events.map(function(ev){
 var info=eventKind(ev);if(!info)return "";
 var teamId=ev.team?String(ev.team.id||""):"";
 var teamName=teamId===m.home.id?m.home.name:teamId===m.away.id?m.away.name:((ev.team||{}).displayName||"");
@@ -9457,21 +9702,68 @@ return;
 }
 if(view.tab==="escalacoes"){
 if(!summary.rosters.length){el.innerHTML='<p class="sp-empty">Escalações ainda não divulgadas para este jogo. Elas costumam sair perto do apito inicial.</p>';return;}
-var POS_PT={"G":"Goleiro","GK":"Goleiro","LB":"Lateral-esquerdo","RB":"Lateral-direito","LWB":"Ala esquerda","RWB":"Ala direita","CD":"Zagueiro","CD-L":"Zagueiro","CD-R":"Zagueiro","SW":"Líbero","DM":"Volante","CDM":"Volante","CM":"Meia","LM":"Meia-esquerda","RM":"Meia-direita","AM":"Meia-atacante","AM-L":"Meia-atacante","AM-R":"Meia-atacante","LW":"Ponta-esquerda","RW":"Ponta-direita","F":"Atacante","CF":"Centroavante","ST":"Centroavante","SS":"Segundo atacante"};
-function posRow(p){
+var POS_PT={"G":"Goleiro","GK":"Goleiro","LB":"Lateral-esquerdo","RB":"Lateral-direito","LWB":"Ala esquerda","RWB":"Ala direita","CD":"Zagueiro","CB":"Zagueiro","SW":"Líbero","DM":"Volante","CDM":"Volante","CM":"Meia","LM":"Meia-esquerda","RM":"Meia-direita","AM":"Meia-atacante","CAM":"Meia-atacante","LW":"Ponta-esquerda","RW":"Ponta-direita","F":"Atacante","FW":"Atacante","CF":"Centroavante","ST":"Centroavante","SS":"Segundo atacante"};
+function posBase(p){return String(p.pos||"").toUpperCase().replace(/-(L|R)$/,"");}
+function posPt(p){
 var a=String(p.pos||"").toUpperCase();
-if(a==="G"||a==="GK")return 0;
-if(/(^|-)DM$|CDM/.test(a))return 2;
-if(a.indexOf("AM")>=0)return 4;
-if(/^(LW|RW|F|CF|ST|SS)/.test(a))return 5;
-if(/B$/.test(a)||a.indexOf("CD")>=0||a==="SW")return 1;
+if(POS_PT[a])return POS_PT[a];
+var base=POS_PT[posBase(p)];
+if(!base)return p.pos||"";
+if(/-L$/.test(a))return base+" (esquerda)";
+if(/-R$/.test(a))return base+" (direita)";
+return base;
+}
+/* Altura no campo pela posição: goleiro 0, defesa 1, volantes/alas 2,
+   meias 3, meia-atacante 4, pontas 4.6, centroavante 5. Serve para
+   ordenar os titulares da defesa ao ataque e repartir nas linhas da
+   formação (4-2-3-1, 5-3-2…), que é quem manda no desenho. */
+function posRowVal(p){
+var b=posBase(p);
+if(b==="G"||b==="GK")return 0;
+if(b==="LB"||b==="RB"||b==="CD"||b==="CB"||b==="SW"||b==="D")return 1;
+if(b==="LWB"||b==="RWB"||b==="DM"||b==="CDM")return 2;
+if(b==="CM"||b==="LM"||b==="RM"||b==="M")return 3;
+if(b==="AM"||b==="CAM")return 4;
+if(b==="LW"||b==="RW")return 4.6;
+if(b==="SS")return 4.8;
+if(b==="F"||b==="FW"||b==="CF"||b==="ST")return 5;
 return 3;
 }
-function posSide(p){
+/* Lado no campo: lateral/ala/ponta bem aberto, -L/-R por dentro. */
+function posSideVal(p){
 var a=String(p.pos||"").toUpperCase();
-if(/^(LB|LWB|LM|LW)$/.test(a)||/-L$/.test(a))return -1;
-if(/^(RB|RWB|RM|RW)$/.test(a)||/-R$/.test(a))return 1;
+if(/^(LB|LWB|LM|LW)$/.test(a))return -2;
+if(/-L$/.test(a))return -1;
+if(/^(RB|RWB|RM|RW)$/.test(a))return 2;
+if(/-R$/.test(a))return 1;
 return 0;
+}
+/* Linhas do time: goleiro + linhas da formação. Sem formação que
+   feche com os titulares, agrupa pela posição de cada um. */
+function linesOf(r){
+var starters=r.players.filter(function(p){return p.starter;});
+var gk=starters.filter(function(p){return posRowVal(p)===0;})[0]||null;
+var out=starters.filter(function(p){return p!==gk;}).slice().sort(function(a,b){
+return posRowVal(a)-posRowVal(b)||posSideVal(a)-posSideVal(b)||
+(a.name<b.name?-1:a.name>b.name?1:0);
+});
+var parts=String(r.formation||"").split("-").map(function(n){return parseInt(n,10);})
+.filter(function(n){return n>0&&n<=6;});
+var soma=parts.reduce(function(s,n){return s+n;},0);
+var lines=[];
+if(parts.length>=2&&soma===out.length){
+var i=0;
+parts.forEach(function(n){lines.push(out.slice(i,i+n));i+=n;});
+}else{
+var byRow={};
+out.forEach(function(p){var k=Math.round(posRowVal(p));(byRow[k]=byRow[k]||[]).push(p);});
+Object.keys(byRow).sort(function(a,b){return a-b;}).forEach(function(k){lines.push(byRow[k]);});
+}
+lines.forEach(function(line){line.sort(function(a,b){
+return posSideVal(a)-posSideVal(b)||posRowVal(a)-posRowVal(b)||
+(a.name<b.name?-1:a.name>b.name?1:0);});});
+var sorted=(gk?[gk]:[]).concat(lines.reduce(function(s,l){return s.concat(l);},[]));
+return{gk:gk,lines:lines,sorted:sorted,starters:starters};
 }
 function faceHtml(p,team,color){
 var key=esc(norm(p.name)+"|"+norm(team));
@@ -9552,55 +9844,57 @@ next();
 }
 for(var w=0;w<4;w++)next();
 }
+/* Um campo por time, atacando para cima: goleiro embaixo, linhas da
+   formação espaçadas pelo campo inteiro — foto, nome e número sem
+   sobrepor o vizinho. Lateral-esquerdo à esquerda, como no campo. */
 function pitchHtml(){
 var home=summary.rosters.filter(function(r){return r.homeAway==="home";})[0]||summary.rosters[0];
 var away=summary.rosters.filter(function(r){return r.homeAway==="away";})[0]||summary.rosters[1];
-if(!home||!away)return "";
-function dots(r,isHome){
-var starters=r.players.filter(function(p){return p.starter;});
-if(starters.length<7)return null;
-var rows={};
-starters.forEach(function(p){var k=posRow(p);(rows[k]=rows[k]||[]).push(p);});
-var yHome={0:94,1:83,2:74,3:66,4:59,5:53};
-var out="";
-Object.keys(rows).forEach(function(k){
-var list=rows[k].slice().sort(function(a,b){return posSide(a)-posSide(b);});
-list.forEach(function(p,i){
-var x=(i+1)/(list.length+1)*100;
-var y=isHome?yHome[k]:100-yHome[k];
-var nome=p.shortName||p.name.split(" ").slice(-1)[0];
-out+='<span class="sp-dot-p" style="left:'+x+'%;top:'+y+'%">'+
-faceHtml(p,r.team,r.color||(isHome?"var(--strong)":"var(--accent)"))+
+var XS={1:[50],2:[34,66],3:[21,50,79],4:[13.5,37.8,62.2,86.5],
+5:[11,30.5,50,69.5,89],6:[9,25.5,42,58,74.5,91]};
+function dot(p,r,x,y){
+var nome=(p.shortName||p.name).replace(/^[A-Za-zÀ-Þ]\.\s*/,"");
+return '<span class="sp-dot-p" style="left:'+x+'%;top:'+y+'%" title="'+
+esc(p.name+(p.jersey&&p.jersey!=="–"?" · nº "+p.jersey:"")+(posPt(p)?" · "+posPt(p):""))+'">'+
+faceHtml(p,r.team,r.color||"var(--strong)")+
 '<span class="sp-dot-name">'+esc(nome)+
 (p.goals?' <b class="sp-dot-goal">gol'+(p.goals>1?" ×"+p.goals:"")+'</b>':"")+
 (p.yellow?'<b class="fb-yellow"></b>':"")+(p.red?'<b class="fb-red"></b>':"")+
 '</span></span>';
-});
-});
-return out;
 }
-var dh=dots(home,true),da=dots(away,false);
-if(!dh||!da)return "";
-return '<div class="sp-pitch" aria-label="Escalações no campo">'+
+function onePitch(r){
+if(!r)return "";
+var info=linesOf(r);
+if(info.starters.length<7)return "";
+var dots="";
+if(info.gk)dots+=dot(info.gk,r,50,91);
+info.lines.forEach(function(line,i){
+var y=info.lines.length===1?45:74-i*(61/(info.lines.length-1));
+var xs=XS[line.length]||line.map(function(_,j){return (j+1)/(line.length+1)*100;});
+line.forEach(function(p,j){dots+=dot(p,r,xs[j],Math.round(y*10)/10);});
+});
+return '<p class="sp-pitch-head">'+esc(r.team)+
+(r.formation?' <span>· '+esc(r.formation)+'</span>':"")+'</p>'+
+'<div class="sp-pitch" aria-label="Escalação de '+esc(r.team)+' no campo">'+
 '<span class="sp-pitch-box top"></span><span class="sp-pitch-box bottom"></span>'+
 '<span class="sp-pitch-small top"></span><span class="sp-pitch-small bottom"></span>'+
 '<span class="sp-pitch-spot" style="top:9%"></span><span class="sp-pitch-spot" style="top:91%"></span>'+
-'<span class="sp-pitch-spot" style="top:50%"></span>'+
-'<span class="sp-pitch-team top">'+esc(away.team)+(away.formation?" · "+esc(away.formation):"")+'</span>'+
-'<span class="sp-pitch-team bottom">'+esc(home.team)+(home.formation?" · "+esc(home.formation):"")+'</span>'+
-da+dh+'</div>';
+'<span class="sp-pitch-spot" style="top:50%"></span>'+dots+'</div>';
 }
-el.innerHTML=pitchHtml()+'<p class="sp-foto-cred">Foto do jogador quando a fonte tem (ESPN e TheSportsDB, conferindo nome e time). Sem foto, a camisa do time com o número.</p>'+summary.rosters.map(function(r){
+return onePitch(home)+onePitch(away);
+}
+el.innerHTML=pitchHtml()+summary.rosters.map(function(r){
 function playerLine(p){
 return '<div class="sp-player">'+faceHtml(p,r.team,r.color)+
+'<span class="sp-pnum" aria-label="Número '+esc(p.jersey)+'">'+esc(p.jersey)+'</span>'+
 '<span class="sp-pname">'+esc(p.name)+
 (p.goals?' <span class="sp-goal-tag">gol'+(p.goals>1?" ×"+p.goals:"")+'</span>':"")+
 (p.assists?' <span class="sp-assist-tag">assistência'+(p.assists>1?" ×"+p.assists:"")+'</span>':"")+
 (p.yellow?'<span class="fb-yellow"></span>':"")+(p.red?'<span class="fb-red"></span>':"")+
 (p.subbedIn?' <span class="sp-sub-in">entrou</span>':"")+(p.subbedOut?' <span class="sp-sub-out">saiu</span>':"")+'</span>'+
-'<span class="sp-pos">'+esc(POS_PT[String(p.pos||"").toUpperCase()]||p.pos||"")+'</span></div>';
+'<span class="sp-pos">'+esc(posPt(p))+'</span></div>';
 }
-var starters=r.players.filter(function(p){return p.starter;});
+var starters=linesOf(r).sorted;
 var bench=r.players.filter(function(p){return !p.starter;});
 return '<h3 class="sp-sec-title">'+esc(r.team)+(r.formation?" · "+esc(r.formation):"")+'</h3>'+
 (r.coach?'<p class="sp-hint">Técnico: '+esc(r.coach)+'</p>':"")+
@@ -9612,8 +9906,20 @@ return;
 }
 }
 $$(body,"[data-tab]").forEach(function(b){b.addEventListener("click",function(){view.tab=b.getAttribute("data-tab");renderTab();});});
-fetchJSON("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.league+"/summary?event="+m.id,12000)
+function loadSummary(){
+return fetchJSON("https://site.api.espn.com/apis/site/v2/sports/soccer/"+m.league+"/summary?event="+m.id,12000)
 .then(function(data){
+/* Placar/estado frescos no topo do detalhe (atualização com sino). */
+var compH=data&&data.header&&(data.header.competitions||[])[0];
+if(compH){
+var fresh=fbParse({id:m.id,date:compH.date||m.date,competitions:[compH],status:compH.status},m.league);
+if(fresh){m.state=fresh.state;m.clock=fresh.clock;m.statusName=fresh.statusName;
+m.home.score=fresh.home.score;m.away.score=fresh.away.score;
+m.home.winner=fresh.home.winner;m.away.winner=fresh.away.winner;
+if(fresh.broadcast){m.broadcast=fresh.broadcast;m.broadcastRegion=fresh.broadcastRegion;}
+var heroEl=$(box,"#nt-spmatchhero");
+if(heroEl&&view.kind==="match"&&view.match===m)heroEl.outerHTML=hero();}
+}
 var defs=[["possessionPct","Posse de bola","%"],["totalShots","Chutes"],["shotsOnTarget","Chutes no gol"],
 ["blockedShots","Chutes bloqueados"],["wonCorners","Escanteios"],["foulsCommitted","Faltas"],
 ["yellowCards","Cartões amarelos"],["redCards","Cartões vermelhos"],["offsides","Impedimentos"],
@@ -9698,11 +10004,16 @@ return{team:g.team?g.team.displayName||"":"",items:items};
 summary={events:(data.keyEvents||[]).filter(function(ev){return !!eventKind(ev);}),stats:stats,rosters:rosters,
 venue:venueInfo,attendance:gi.attendance||null,officials:officials,
 lastFive:lastFive,h2h:h2h,leaders:leaders};
-if(view.kind==="match")renderTab();
+if(view.kind==="match"&&view.tab!=="tabela")renderTab();
 }).catch(function(){
-summaryErr=true;
-if(view.kind==="match")renderTab();
+if(!summary){summaryErr=true;if(view.kind==="match")renderTab();}
 });
+}
+/* Só jogo com sino ativado atualiza sozinho no detalhe. */
+detailRefresh=function(){
+if(view.kind==="match"&&view.match===m&&fbIsFollowing(m))loadSummary();
+};
+loadSummary();
 renderTab();
 }
 
@@ -9722,8 +10033,7 @@ record:rec?rec.summary:null,lines:(c.linescores||[]).map(function(l){return l.va
 var home=side("home"),away=side("away");
 if(!home||!away||!home.name||!away.name)return null;
 var status=ev.status||comp.status||{},type=status.type||{};
-var bc=[];
-(comp.broadcasts||[]).forEach(function(b){(b.names||[]).forEach(function(n){if(bc.indexOf(n)<0)bc.push(n);});});
+var bc=spBroadcastParse(comp);
 var LEADER_PT2={points:"Pontos",rebounds:"Rebotes",assists:"Assistências",passingYards:"Jardas de passe",
 rushingYards:"Jardas corridas",receivingYards:"Jardas recebidas",goals:"Gols",saves:"Defesas",
 hits:"Rebatidas",homeRuns:"Home runs",strikeouts:"Strikeouts",RBIs:"Corridas impulsionadas"};
@@ -9746,7 +10056,7 @@ photo:typeof hs2==="string"?hs2:(hs2&&hs2.href)||null});
 return{id:String(ev.id),leagueLabel:leagueLabel,date:ev.date,leaders:leaders.slice(0,4),
 state:type.state==="in"?"in":type.state==="post"?"post":"pre",statusName:type.name||"",
 clock:status.displayClock||null,period:status.period||0,
-venue:comp.venue?comp.venue.fullName:null,broadcast:bc.join(", ")||null,home:home,away:away};
+venue:comp.venue?comp.venue.fullName:null,broadcast:bc.text,broadcastRegion:bc.region,home:home,away:away};
 }
 async function fetchTeamGames(code,label,d){
 var buckets=[d,fbShift(d,-1)],seen={},games=[],errors=0;
@@ -9761,7 +10071,8 @@ seen[g.id]=true;games.push(g);
 }catch(e){errors++;}
 }
 if(errors===buckets.length)throw new Error("fonte não respondeu");
-games.sort(function(a,b){var ra=a.state==="in"?0:1,rb=b.state==="in"?0:1;if(ra!==rb)return ra-rb;return a.date<b.date?-1:1;});
+/* Por horário de início, do mais cedo ao mais tarde. */
+games.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
 return games;
 }
 async function fetchTeamUpcoming(code,label){
@@ -9792,7 +10103,7 @@ return '<div class="sp-match-wrap fb-mini-wrap"><button type="button" class="sp-
 '<span class="fb-mini-top"><span class="fb-mini-crests">'+spLogoCrestHtml(g.away.logo,g.away.name)+spLogoCrestHtml(g.home.logo,g.home.name,true)+'</span></span>'+
 '<span class="fb-mini-teams">'+row(g.away)+row(g.home)+'</span>'+extra+leaders+
 '<span class="fb-mini-status">'+(g.state==="in"?'<span class="sp-chip-live"><span class="fb-dot"></span>'+esc(clock)+'</span>':statusChip(g))+
-'<span class="fb-mini-sub">'+(g.state==="pre"?dateFull(g.date):fbTime(g.date))+'</span></span></button></div>';
+'<span class="fb-mini-sub">'+(g.state==="pre"?dateFull(g.date):fbTime(g.date))+'</span></span>'+spTvHtml(g)+'</button></div>';
 }
 function confLabel(name){
 return String(name||"").replace("Eastern Conference","Conferência Leste").replace("Western Conference","Conferência Oeste")
@@ -9821,7 +10132,7 @@ if(entries.length)groups.push({name:confLabel(child.name),entries:entries});
 return groups;
 }
 function teamStandingsHtml(groups,sportId){
-if(!groups.length)return '<p class="sp-empty">A classificação não está disponível na fonte agora.</p>';
+if(!groups.length)return '<p class="sp-empty">Classificação ainda não disponível.</p>';
 var isNhl=sportId==="hoquei";
 return groups.map(function(g){
 return '<h3 class="sp-sec-title sp-mini-sec-title">'+esc(g.name)+'</h3>'+
@@ -9898,7 +10209,7 @@ up.map(function(g){return teamGameHtml(g,sportId);}).join("")+'</div></section>'
 }
 }
 if(cfg.note)inner+='<p class="sp-hint">'+esc(cfg.note)+'</p>';
-inner+='<p class="sp-hint sp-foot">Fonte: ESPN. Toque num jogo para ver o placar por '+cfg.period+'.</p>';
+inner+='<p class="sp-hint sp-foot">Horários de Brasília.</p>';
 var body=shell(inner);
 $$(body,"[data-team-league]").forEach(function(b){b.addEventListener("click",function(){teamLeague[sportId]=b.getAttribute("data-team-league");renderTeamSport(sportId);});});
 $$(body,"[data-tday]").forEach(function(b){b.addEventListener("click",function(){teamDay[sportId]=fbShift(teamDay[sportId],Number(b.getAttribute("data-tday")));renderTeamSport(sportId);});});
@@ -9965,8 +10276,8 @@ var body=shell('<button type="button" class="sp-back" id="nt-spback">← Voltar 
 '<div class="sp-hero-score">'+score+'</div>'+
 '<div class="sp-hero-team">'+(g.home.logo?'<img class="sp-mini-hero-logo" src="'+esc(g.home.logo)+'" alt="">':logoHtml(null,g.home.name,"sp-logo-lg sp-mini-hero-fallback"))+'<span>'+esc(g.home.name)+(g.home.record?'<br><small>'+esc(g.home.record)+'</small>':"")+'</span></div></div>'+
 status+
-((g.venue||g.broadcast)?'<p class="sp-hero-meta">'+esc([g.venue,g.broadcast].filter(Boolean).join(" · "))+'</p>':"")+'</div>'+
-(lines?'<section class="sp-card">'+lines+'</section>':'<section class="sp-card"><p class="sp-empty">'+(g.state==="pre"?"O jogo ainda não começou. Volte na hora da partida para acompanhar o placar.":"Sem placar por "+cfg.period+" registrado para este jogo na fonte.")+'</p></section>')+
+((g.venue||spTvTexto(g))?'<p class="sp-hero-meta">'+esc([g.venue,spTvTexto(g)?"TV: "+spTvTexto(g):null].filter(Boolean).join(" · "))+'</p>':"")+'</div>'+
+(lines?'<section class="sp-card">'+lines+'</section>':'<section class="sp-card"><p class="sp-empty">'+(g.state==="pre"?"O jogo ainda não começou. Volte na hora da partida para acompanhar o placar.":"Sem placar por "+cfg.period+" registrado para este jogo.")+'</p></section>')+
 (g.leaders&&g.leaders.length?'<section class="sp-card"><h3 class="sp-sec-title">Destaques</h3><div class="sp-leaders">'+
 g.leaders.map(function(l){
 return '<span class="sp-leader">'+(l.photo?'<img src="'+esc(l.photo)+'" alt="Foto de '+esc(l.name)+'" loading="lazy">':"")+
@@ -10285,11 +10596,85 @@ el.textContent="faltam "+(d>0?d+(d===1?" dia ":" dias "):"")+
 (h>0||d>0?h+"h ":"")+m+"min "+(d===0?s+"s":"");
 }
 if(!window.__f1Tick){window.__f1Tick=setInterval(f1TickContagem,1000);}
+/* Notícias da F1 de fontes internacionais públicas (Motorsport.com e
+   Autosport, via RSS; ESPN de reserva), traduzidas para português.
+   Cada notícia mostra a fonte e liga para o texto original. */
+function f1StripHtml(s){
+var d=document.createElement("div");d.innerHTML=String(s||"");
+return (d.textContent||"").replace(/\s+/g," ").trim();
+}
+async function f1Traduzir(textos){
+var joined=textos.join("\n@@@\n");
+var url="https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=en&tl=pt&q="+encodeURIComponent(joined);
+var data=await fetchJSON(url,15000);
+var out=((data&&data[0])||[]).map(function(seg){return seg&&seg[0]?seg[0]:"";}).join("");
+var parts=out.split(/\n@@@\n/);
+if(parts.length!==textos.length)throw new Error("tradução incompleta");
+return parts.map(function(p){return p.trim();});
+}
+async function loadF1News(){
+if(f1News.status==="loading")return;
+f1News.status="loading";
+var fontes=[["Motorsport.com","https://www.motorsport.com/rss/f1/news/"],
+["Autosport","https://www.autosport.com/rss/f1/news/"]];
+var items=[];
+await Promise.all(fontes.map(async function(f){
+try{
+var d=await fetchJSON("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(f[1]),15000);
+((d&&d.items)||[]).forEach(function(it){
+if(it.title&&it.link)items.push({title:f1StripHtml(it.title),
+desc:f1StripHtml(it.description).slice(0,240),link:it.link,
+date:it.pubDate,source:f[0],thumb:it.thumbnail||""});
+});
+}catch(e){}
+}));
+if(!items.length){
+try{
+var espn=await fetchJSON("https://site.api.espn.com/apis/site/v2/sports/racing/f1/news?limit=12",12000);
+((espn&&espn.articles)||[]).forEach(function(a){
+var link=a.links&&a.links.web?a.links.web.href:null;
+if(a.headline&&link)items.push({title:a.headline,desc:f1StripHtml(a.description).slice(0,240),
+link:link,date:a.published,source:"ESPN",thumb:(a.images&&a.images[0]&&a.images[0].url)||""});
+});
+}catch(e){}
+}
+if(!items.length){f1News={status:"error",items:[],translated:true};}
+else{
+var seen={};
+items=items.filter(function(it){
+var k=norm(it.title);
+if(seen[k])return false;seen[k]=true;return true;
+}).sort(function(a,b){return new Date(b.date)-new Date(a.date);}).slice(0,12);
+var translated=true;
+try{
+var textos=[];
+items.forEach(function(it){textos.push(it.title);textos.push(it.desc||it.title);});
+var traduzidos=await f1Traduzir(textos);
+items.forEach(function(it,i){it.titlePt=traduzidos[i*2];it.descPt=traduzidos[i*2+1];});
+}catch(e){translated=false;}
+f1News={status:"ok",items:items,translated:translated};
+}
+if(sport==="f1"&&f1State.view==="noticias")renderF1();
+}
+function f1NewsHtml(){
+if(f1News.status==="idle"){loadF1News();return '<section class="sp-card">'+loadingHtml("Buscando notícias da F1…")+'</section>';}
+if(f1News.status==="loading")return '<section class="sp-card">'+loadingHtml("Buscando e traduzindo as notícias…")+'</section>';
+if(f1News.status==="error")return '<section class="sp-card">'+errHtml("Não consegui buscar as notícias da F1 agora. Verifique a conexão e tente de novo.",'data-f1-news-retry="1"')+'</section>';
+var out=f1News.translated?"":'<p class="sp-hint">Manchetes em inglês agora.</p>';
+out+='<div class="f1-news-list">'+f1News.items.map(function(it){
+return '<a class="f1-news" href="'+esc(it.link)+'" target="_top" rel="noreferrer">'+
+(it.thumb?'<img src="'+esc(it.thumb)+'" alt="" loading="lazy" onerror="this.remove()">':"")+
+'<span class="f1-news-txt"><b>'+esc(it.titlePt||it.title)+'</b>'+
+(it.descPt||it.desc?'<span>'+esc(it.descPt||it.desc)+'</span>':"")+
+'<small>'+esc(it.source)+(it.date?" · "+esc(dateFull(it.date)):"")+' ↗</small></span></a>';
+}).join("")+'</div>';
+return out;
+}
 function renderF1(){
-if(f1State.status==="idle"){loadF1();}
+if(f1State.status==="idle"&&f1State.view==="corrida"){loadF1();}
 var inner='<div class="sp-hero f1-hero"><div class="f1-xadrez" aria-hidden="true"></div><div><p class="sp-hero-lab">Fórmula 1</p>'+
 '<p class="sp-hero-big">Corrida, calendário e classificação</p>'+
-'<p class="sp-hero-sub">Horários de Brasília · fonte ESPN</p></div>';
+ '<p class="sp-hero-sub">Horários de Brasília</p></div>';
 if(f1State.status==="ok"&&f1State.data){
 var evs=f1State.data.events,ano=f1State.data.year;
 var temporada=evs.filter(function(e){return e.race&&String(e.race.date).slice(0,4)===String(ano);});
@@ -10310,6 +10695,17 @@ inner+='<div class="f1-lider">'+f1PhotoHtml(lider,"f1-foto-lider")+
 }
 }
 inner+='</div>';
+inner+='<div class="sp-tabs" role="group" aria-label="Corrida ou notícias da F1">'+
+'<button type="button" class="chip" data-f1-view="corrida" aria-pressed="'+(f1State.view==="corrida")+'">Corrida e classificação</button>'+
+'<button type="button" class="chip" data-f1-view="noticias" aria-pressed="'+(f1State.view==="noticias")+'">Notícias</button></div>';
+if(f1State.view==="noticias"){
+inner+=f1NewsHtml();
+inner+='<p class="sp-hint sp-foot">Toque numa notícia para ler o texto completo.</p>';
+var bodyN=shell(inner);
+$$(bodyN,"[data-f1-view]").forEach(function(b){b.addEventListener("click",function(){f1State.view=b.getAttribute("data-f1-view");renderF1();});});
+$$(bodyN,"[data-f1-news-retry]").forEach(function(b){b.addEventListener("click",function(){f1News.status="idle";renderF1();});});
+return;
+}
 if(f1State.status==="loading"||f1State.status==="idle"){
 inner+='<section class="sp-card">'+loadingHtml("Buscando a Fórmula 1…")+'</section>';
 }else if(f1State.status==="error"){
@@ -10407,10 +10803,11 @@ return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-event f1-anim" st
 '<span class="fb-mini-status"><span class="sp-chip-end">Fim</span></span></div>';
 }).join("")+'</div></section>';
 }
-if(!next&&!last&&!upcoming.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhuma corrida encontrada na fonte agora.</p></section>';
+if(!next&&!last&&!upcoming.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhuma corrida encontrada.</p></section>';
 }
-inner+='<p class="sp-hint sp-foot">Fonte: ESPN (resultados, fotos, bandeiras e cores das equipes). Nomes dos GPs, países e circuitos traduzidos para português. Treinos, classificação e corrida no horário de Brasília.</p>';
+inner+='<p class="sp-hint sp-foot">Treinos, classificação e corrida no horário de Brasília.</p>';
 var body=shell(inner);
+$$(body,"[data-f1-view]").forEach(function(b){b.addEventListener("click",function(){f1State.view=b.getAttribute("data-f1-view");renderF1();});});
 $$(body,"[data-f1-tab]").forEach(function(b){b.addEventListener("click",function(){f1State.tab=b.getAttribute("data-f1-tab");renderF1();});});
 $$(body,"[data-f1-retry]").forEach(function(b){b.addEventListener("click",function(){f1State.status="idle";renderF1();});});
 f1TickContagem();
@@ -10510,7 +10907,7 @@ if(tenisState.tab==="ranking"){
 if(tenisState.rankStatus==="idle")loadTenisRanking();
 if(tenisState.rankStatus==="loading"||tenisState.rankStatus==="idle")inner+='<section class="sp-card">'+loadingHtml("Buscando o ranking "+tourLabel+"…")+'</section>';
 else if(tenisState.rankStatus==="error")inner+='<section class="sp-card">'+errHtml("Não consegui buscar o ranking agora.",'data-tenis-retry="ranking"')+'</section>';
-else if(!tenisState.ranking||!tenisState.ranking.length)inner+='<section class="sp-card"><p class="sp-empty">Ranking não disponível na fonte agora.</p></section>';
+else if(!tenisState.ranking||!tenisState.ranking.length)inner+='<section class="sp-card"><p class="sp-empty">Ranking ainda não disponível.</p></section>';
 else inner+='<section class="sp-card sp-mini-plain"><div class="sp-league-head"><h3>Ranking mundial · '+tourLabel+'</h3></div><div class="fb-mini-grid sp-mini-grid">'+
 tenisState.ranking.map(function(r,i){
 return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank">'+
@@ -10522,7 +10919,7 @@ return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank">'+
 }else{
 if(tenisState.status==="loading"||tenisState.status==="idle")inner+='<section class="sp-card">'+loadingHtml("Buscando os torneios "+tourLabel+"…")+'</section>';
 else if(tenisState.status==="error")inner+='<section class="sp-card">'+errHtml("Não consegui buscar o tênis agora. Verifique a conexão e tente de novo.",'data-tenis-retry="jogos"')+'</section>';
-else if(!tenisState.data||!tenisState.data.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhum torneio '+tourLabel+' em andamento na fonte agora. Veja o ranking na aba Ranking.</p></section>';
+else if(!tenisState.data||!tenisState.data.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhum torneio '+tourLabel+' em andamento. Veja o ranking na aba Ranking.</p></section>';
 else{
 tenisState.data.forEach(function(t){
 var live=t.matches.filter(function(m){return m.state==="in";});
@@ -10539,7 +10936,7 @@ inner+='</section>';
 });
 }
 }
-inner+='<p class="sp-hint sp-foot">Fonte: ESPN. Horários de Brasília.</p>';
+inner+='<p class="sp-hint sp-foot">Horários de Brasília.</p>';
 var body=shell(inner);
 $$(body,"[data-tenis-tour]").forEach(function(b){b.addEventListener("click",function(){
 if(tenisState.tour===b.getAttribute("data-tenis-tour"))return;
@@ -10632,7 +11029,7 @@ inner+='<section class="sp-card sp-next sp-mini-plain"><p class="sp-next-lab">'+
 '<p class="sp-next-when"><b>'+dateTimeFull(next.date)+'</b> (Brasília) · '+next.fights.length+' lutas no card</p>'+
 '<div class="fb-mini-grid sp-mini-grid">'+ufcMainHtml(next.fights[next.fights.length-1])+
 next.fights.slice().reverse().slice(1).map(function(f){return ufcFightHtml(f);}).join("")+'</div>'+
-'<p class="sp-hint">A ESPN não entrega foto dos lutadores nesta fonte — vão as bandeiras e o cartel, sem inventar imagem.</p></section>';
+ '</section>';
 var others=events.filter(function(e){return e!==next&&new Date(e.date).getTime()>now;}).slice(0,6);
 if(others.length){
 inner+='<section class="sp-card sp-mini-plain"><div class="sp-league-head"><h3>Eventos seguintes</h3></div><div class="fb-mini-grid sp-mini-grid">'+
@@ -10650,23 +11047,51 @@ var last=past[0];
 inner+='<section class="sp-card sp-league fb-mini-league"><div class="sp-league-head"><h3>Último evento · '+esc(last.name)+'</h3><span class="sp-count">'+dateFull(last.date)+'</span></div><div class="fb-mini-grid sp-mini-grid">'+
 last.fights.slice().reverse().map(function(f){return ufcFightHtml(f);}).join("")+'</div></section>';
 }
-if(!next&&!past.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhum evento do UFC encontrado na fonte agora.</p></section>';
+if(!next&&!past.length)inner+='<section class="sp-card"><p class="sp-empty">Nenhum evento do UFC encontrado.</p></section>';
 }
-inner+='<p class="sp-hint sp-foot">Fonte: ESPN. Horários de Brasília. O cartel é vitórias-derrotas-empates.</p>';
+inner+='<p class="sp-hint sp-foot">Horários de Brasília. O cartel é vitórias-derrotas-empates.</p>';
 var body=shell(inner);
 $$(body,"[data-ufc-retry]").forEach(function(b){b.addEventListener("click",function(){ufcState.status="idle";renderUfc();});});
 }
 
 /* ================= início ================= */
 loadAll();
-timer=setInterval(function(){
+/* Tempo real só para jogo com sino ativado: busca de novo só as ligas
+   dos jogos seguidos que estão no dia aberto e troca só esses cards.
+   O resto da lista (e os outros esportes) só muda ao abrir a tela ou
+   tocar em Atualizar. */
+function refreshFollowed(){
+if(sport!=="futebol")return;
+if(view.kind==="match"){if(detailRefresh)detailRefresh();return;}
 if(view.kind!=="list")return;
-if(sport==="futebol"&&day===fbToday()&&!selected.some(function(c){return stateByLeague[c]==="loading";}))loadAll(true);
-else if(TEAM_SPORTS[sport]){
-var d=teamDay[sport]||fbToday();
-if(d===fbToday()){delete teamState[sport+"|"+teamLeague[sport]+"|"+d];render();}
+var followed=fbFollowed().filter(function(x){
+return x.date&&fbDayOf(x.date)===day&&dataByLeague[x.league];
+});
+if(!followed.length)return;
+var codes=[];
+followed.forEach(function(x){if(codes.indexOf(x.league)<0)codes.push(x.league);});
+codes.forEach(function(code){
+fbFetchLeague(code,day).then(function(matches){
+if(sport!=="futebol"||view.kind!=="list"||!dataByLeague[code])return;
+var changed=false;
+matches.forEach(function(fresh){
+if(!fbIsFollowing(fresh))return;
+var list=dataByLeague[code];
+for(var i=0;i<list.length;i++){
+if(String(list[i].id)===String(fresh.id)){
+var a=list[i];
+if(a.state!==fresh.state||a.clock!==fresh.clock||a.statusName!==fresh.statusName||
+String(a.home.score)!==String(fresh.home.score)||String(a.away.score)!==String(fresh.away.score)||
+a.broadcast!==fresh.broadcast){list[i]=fresh;changed=true;}
+return;
 }
-},60000);
+}
+});
+if(changed)renderSoccerKeepFocus();
+}).catch(function(){});
+});
+}
+timer=setInterval(refreshFollowed,45000);
 window.__uxSpOpenMatch=function(){
 if(!fbPendingMatch||Date.now()-fbPendingMatch.ts>5*60*1000)return;
 var pedido=fbPendingMatch;fbPendingMatch=null;
@@ -22039,7 +22464,7 @@ var sun="";
 if(d.daily.sunrise&&d.daily.sunset){
 sun='<p class="nt-small" style="margin-top:.5rem">☀️ Hoje o sol nasce às '+esc(String(d.daily.sunrise[0]).slice(11,16))+' e se põe às '+esc(String(d.daily.sunset[0]).slice(11,16))+' — bom para planejar mirante e pôr do sol.</p>';
 }
-box.innerHTML='<div class="u8-stats">'+days+'</div>'+sun+'<p class="nt-small" style="margin:-.4rem 0 .8rem">Previsão: Open-Meteo. Para escolher a época da viagem, compare a chuva e a temperatura dos próximos dias com o que você prefere — sem chute.</p>';
+box.innerHTML='<div class="u8-stats">'+days+'</div>'+sun+'<p class="nt-small" style="margin:-.4rem 0 .8rem">Para escolher a época da viagem, compare a chuva e a temperatura dos próximos dias com o que você prefere — sem chute.</p>';
 }catch(e){box.innerHTML="";}
 }
 async function search(){
@@ -35075,7 +35500,7 @@ TIPOS.map(function(t){return '<button type="button" class="u8-chip" data-ev-tipo
 [["todos","Tudo"],["gratis","Grátis"],["pago","Pago"]].map(function(p){
 return '<button type="button" class="u8-chip" data-ev-preco="'+p[0]+'" aria-pressed="'+(p[0]===preco)+'">'+p[1]+'</button>';}).join("")+"</div></div></div>"+
 '<div id="ev-out" aria-live="polite"></div>'+
-'<p class="nt-small ev2-nota">A lista junta o que cada fonte pública responde na hora da busca — nenhuma agenda reúne tudo, e evento pequeno de bairro muitas vezes só aparece nas redes sociais da prefeitura ou do espaço. Depois da busca, o cartão “Fontes consultadas” mostra o que cada uma respondeu e por que alguma falhou. Confira horário e ingresso na página da fonte antes de sair de casa.</p></div>';
+ '<p class="nt-small ev2-nota">Confira horário e ingresso antes de sair de casa.</p></div>';
 var out=$(root,"#ev-out"),msg=$(root,"#ev-msg"),city=$(root,"#ev-city");
 var picker=nxPlaceInput(root,"ev-city",function(p){
 placeFromCoords(p.lat,p.lon).then(function(pl){
@@ -35486,7 +35911,7 @@ return '<article class="ev2-card '+EV_CORES[(idx||0)%EV_CORES.length]+'">'+
 '<span class="ev2-tipo">'+esc(tipoNome(ev.tipo))+"</span></div>"+
 "<h3>"+esc(ev.titulo)+"</h3>"+evMeta(ev)+
 '<div class="ev2-rodape">'+evPills(ev)+
-'<a class="ev2-btn" href="'+esc(ev.url)+'" target="_top" rel="noreferrer">Ver na fonte ↗</a>'+
+'<a class="ev2-btn" href="'+esc(ev.url)+'" target="_top" rel="noreferrer">Ver evento ↗</a>'+
 "</div></div></article>";
 }
 function destaqueHtml(ev){
@@ -35496,33 +35921,19 @@ return '<article class="ev2-destaque"><div class="ev2-destaque-corpo">'+
 '<span class="ev2-selo">Próximo da lista · '+esc(tipoNome(ev.tipo))+"</span>"+
 "<h3>"+esc(ev.titulo)+"</h3>"+evMeta(ev)+
 '<div class="ev2-rodape">'+evPills(ev)+"</div>"+
-'<a class="ev2-btn" href="'+esc(ev.url)+'" target="_top" rel="noreferrer">Ver na fonte ↗</a>'+
+'<a class="ev2-btn" href="'+esc(ev.url)+'" target="_top" rel="noreferrer">Ver evento ↗</a>'+
 "</div>"+
 (ev.img?'<img class="ev2-destaque-foto" src="'+esc(ev.img)+'" alt="" loading="lazy" onerror="this.remove()">':
 '<div class="ev2-destaque-data" aria-hidden="true"><b>'+d.getDate()+"</b><span>"+esc(mes)+"</span></div>")+
 "</article>";
 }
-function fontesHtml(){
-if(!fontes.length)return"";
-return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Fontes consultadas</h3>'+
-fontes.map(function(f){
-var icone=f.estado==="ok"?"✅":(f.estado==="vazio"?"⚪":"⚠️");
-return '<p class="nt-small" style="margin:.3rem 0">'+icone+" <b>"+esc(f.nome)+"</b> — "+esc(f.detalhe)+"</p>";
-}).join("")+
-'<h3 class="nt-h3" style="margin-top:.9rem">Por que alguma fonte falha?</h3>'+
-'<p class="nt-small" style="margin:.3rem 0">Não é a sua internet: cada agenda tem uma regra própria para deixar outro site ler a lista dela.</p>'+
-'<p class="nt-small" style="margin:.3rem 0">• <b>Sympla</b> não libera essa leitura, então o Utiliê usa um intermediário público para buscar. Se o intermediário cair, a Sympla some da lista naquela tentativa — o link dela continua em “Ver também”.</p>'+
-'<p class="nt-small" style="margin:.3rem 0">• <b>Mapas da Cultura</b> (governo federal e alguns estados, como a Bahia) está atrás de uma proteção anti-robô que barra a leitura automática. Em outros estados ela responde normalmente.</p>'+
-'<p class="nt-small" style="margin:.3rem 0">• <b>Ingresso.com</b> desligou a consulta pública dela, o <b>Eventbrite</b> bloqueia consulta de outro site e a <b>Ticketmaster</b> exige chave de desenvolvedor — os três ficam só como link em “Ver também”.</p>'+
-'<p class="nt-small" style="margin:.3rem 0">• Cidade pequena muitas vezes não tem evento em nenhuma agenda. Por isso a busca inclui também a <b>capital do estado</b>, com o selo da cidade em cada cartão'+
-(place&&place.uf==="BA"?' — e, para Salvador, a agenda oficial <b>Visit Salvador</b> da Prefeitura':"")+'.</p></div>';
-}
+function fontesHtml(){return "";}
 function espacosHtml(){
 if(!espacos)return"";
-if(espacos.erro)return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Espaços culturais por perto</h3><p class="nt-small">O OpenStreetMap não respondeu agora para listar teatros, cinemas e museus perto de '+esc(place.name)+'.</p></div>';
-if(!espacos.lista.length)return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Espaços culturais por perto</h3><p class="nt-small">Nenhum teatro, cinema, museu ou centro cultural cadastrado no OpenStreetMap num raio de '+espacos.raio+" km de "+esc(place.name)+". O cadastro é colaborativo e incompleto — não prova que não exista.</p></div>";
+if(espacos.erro)return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Espaços culturais por perto</h3><p class="nt-small">Não consegui listar teatros, cinemas e museus perto de '+esc(place.name)+' agora.</p></div>';
+if(!espacos.lista.length)return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Espaços culturais por perto</h3><p class="nt-small">Nenhum teatro, cinema, museu ou centro cultural num raio de '+espacos.raio+" km de "+esc(place.name)+".</p></div>";
 return '<div class="nx-card" style="margin-top:1rem"><h3 class="nt-h3">Espaços culturais por perto</h3>'+
-'<p class="nt-small" style="margin-bottom:.6rem">Teatros, cinemas, museus e centros culturais cadastrados no OpenStreetMap (raio de '+espacos.raio+" km). É o lugar, não a programação — toque em Rota e confira a agenda do espaço.</p>"+
+ '<p class="nt-small" style="margin-bottom:.6rem">Teatros, cinemas, museus e centros culturais num raio de '+espacos.raio+" km. Toque em Rota e confira a agenda do espaço.</p>"+
 '<div class="u8-list">'+espacos.lista.map(function(e){
 return '<article class="u8-row-card"><div class="grow"><span class="u8-badge">'+esc(e.tipo)+"</span>"+
 "<h3 style=\"margin-top:.3rem\">"+esc(e.nome)+"</h3>"+
@@ -35549,19 +35960,19 @@ return '<a class="u8-btn" href="'+esc(l[1])+'" target="_top" rel="noreferrer">'+
 }
 function render(){
 if(!place){
-out.innerHTML='<div class="nx-soft ev2-vazio">Toque em <b>Localização</b> ou digite uma cidade — os eventos aparecem aqui, com a fonte de cada um.</div>';
+out.innerHTML='<div class="nx-soft ev2-vazio">Toque em <b>Localização</b> ou digite uma cidade — os eventos aparecem aqui.</div>';
 return;
 }
 var lista=filtrados();
 var h="";
-if(buscando)h+=nxLoading("Buscando eventos em "+place.name+(place.uf?" ("+place.uf+")":"")+" em todas as fontes…");
+if(buscando)h+=nxLoading("Buscando eventos em "+place.name+(place.uf?" ("+place.uf+")":"")+"…");
 h+='<div class="u8-stats"><div class="u8-stat"><b>'+lista.length+"</b><span>eventos no filtro</span></div>"+
-'<div class="u8-stat"><b>'+eventos.length+"</b><span>achados nas fontes</span></div>"+
+'<div class="u8-stat"><b>'+eventos.length+"</b><span>eventos achados</span></div>"+
 '<div class="u8-stat"><b>'+esc(place.name)+"</b><span>"+esc(place.uf||"cidade escolhida")+"</span></div></div>";
 if(!lista.length&&!buscando){
 h+='<div class="nx-soft">Nenhum evento '+(tipo!=="todos"?"de "+esc(tipoNome(tipo).toLowerCase())+" ":"")+
-"em <b>"+esc(place.name)+"</b> neste período nas fontes que responderam. "+
-"Isso não quer dizer que não haja nada na cidade: festa de bairro, agenda da prefeitura e programação de teatro pequeno nem sempre entram nessas agendas. "+
+ "em <b>"+esc(place.name)+"</b> neste período. "+
+ ""+
 "Tente ampliar para <b>30 dias</b>, tirar os filtros ou ver os espaços culturais e links abaixo.</div>";
 }else if(lista.length){
 h+=destaqueHtml(lista[0]);
@@ -37280,7 +37691,7 @@ u("p",{className:"lb-meta",style:{marginTop:"1rem"},children:"Disponibilidade no
 ]})
 ]});
 }
-var lm="jeansacramentograciliano@gmail.com",uxQrPix="00020101021126560014br.gov.bcb.pix0134jeansacramentograciliano@gmail.com5204000053039865802BR5922JEAN DE S S GRACILIANO6008CANDEIAS62070503***6304F4E9",uxQrPath="M0 0h7v1h-7zM9 0h3v1h-3zM17 0h1v1h-1zM25 0h1v1h-1zM29 0h4v1h-4zM36 0h1v1h-1zM38 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM12 1h4v1h-4zM17 1h1v1h-1zM19 1h3v1h-3zM23 1h2v1h-2zM26 1h1v1h-1zM33 1h1v1h-1zM35 1h1v1h-1zM38 1h1v1h-1zM44 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM18 2h2v1h-2zM23 2h5v1h-5zM30 2h1v1h-1zM32 2h2v1h-2zM35 2h1v1h-1zM38 2h1v1h-1zM40 2h3v1h-3zM44 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM15 3h4v1h-4zM20 3h2v1h-2zM23 3h2v1h-2zM26 3h1v1h-1zM30 3h1v1h-1zM33 3h1v1h-1zM35 3h2v1h-2zM38 3h1v1h-1zM40 3h3v1h-3zM44 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h1v1h-1zM14 4h2v1h-2zM19 4h7v1h-7zM29 4h4v1h-4zM34 4h3v1h-3zM38 4h1v1h-1zM40 4h3v1h-3zM44 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h3v1h-3zM12 5h2v1h-2zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM27 5h1v1h-1zM29 5h2v1h-2zM38 5h1v1h-1zM44 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h7v1h-7zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM18 7h3v1h-3zM24 7h1v1h-1zM27 7h2v1h-2zM30 7h1v1h-1zM32 7h2v1h-2zM36 7h1v1h-1zM0 8h5v1h-5zM6 8h4v1h-4zM12 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h6v1h-6zM31 8h1v1h-1zM35 8h1v1h-1zM37 8h1v1h-1zM39 8h1v1h-1zM41 8h1v1h-1zM43 8h1v1h-1zM1 9h3v1h-3zM5 9h1v1h-1zM9 9h1v1h-1zM11 9h5v1h-5zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h2v1h-2zM27 9h2v1h-2zM30 9h1v1h-1zM32 9h2v1h-2zM36 9h1v1h-1zM41 9h4v1h-4zM1 10h1v1h-1zM6 10h3v1h-3zM11 10h2v1h-2zM15 10h1v1h-1zM19 10h6v1h-6zM26 10h3v1h-3zM34 10h1v1h-1zM36 10h4v1h-4zM41 10h2v1h-2zM0 11h3v1h-3zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h4v1h-4zM17 11h2v1h-2zM25 11h3v1h-3zM30 11h2v1h-2zM33 11h1v1h-1zM36 11h1v1h-1zM38 11h1v1h-1zM40 11h1v1h-1zM42 11h1v1h-1zM0 12h2v1h-2zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h1v1h-1zM15 12h4v1h-4zM22 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h3v1h-3zM39 12h1v1h-1zM41 12h1v1h-1zM0 13h1v1h-1zM4 13h2v1h-2zM7 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM30 13h1v1h-1zM36 13h1v1h-1zM42 13h3v1h-3zM0 14h1v1h-1zM6 14h3v1h-3zM10 14h1v1h-1zM12 14h2v1h-2zM17 14h2v1h-2zM20 14h1v1h-1zM23 14h6v1h-6zM33 14h1v1h-1zM35 14h4v1h-4zM0 15h2v1h-2zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM15 15h5v1h-5zM23 15h7v1h-7zM32 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM1 16h2v1h-2zM4 16h6v1h-6zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h4v1h-4zM23 16h1v1h-1zM26 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM41 16h1v1h-1zM2 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h4v1h-4zM15 17h1v1h-1zM17 17h1v1h-1zM24 17h2v1h-2zM27 17h1v1h-1zM29 17h2v1h-2zM32 17h1v1h-1zM36 17h1v1h-1zM39 17h2v1h-2zM42 17h3v1h-3zM1 18h4v1h-4zM6 18h2v1h-2zM11 18h1v1h-1zM13 18h2v1h-2zM16 18h1v1h-1zM18 18h4v1h-4zM23 18h4v1h-4zM29 18h1v1h-1zM31 18h4v1h-4zM36 18h4v1h-4zM41 18h1v1h-1zM1 19h5v1h-5zM8 19h1v1h-1zM11 19h1v1h-1zM13 19h3v1h-3zM17 19h2v1h-2zM23 19h3v1h-3zM27 19h1v1h-1zM30 19h1v1h-1zM32 19h3v1h-3zM36 19h1v1h-1zM40 19h1v1h-1zM42 19h1v1h-1zM2 20h1v1h-1zM4 20h10v1h-10zM15 20h4v1h-4zM20 20h5v1h-5zM26 20h1v1h-1zM30 20h1v1h-1zM33 20h9v1h-9zM1 21h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM35 21h2v1h-2zM40 21h1v1h-1zM42 21h3v1h-3zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h1v1h-1zM13 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM30 22h2v1h-2zM33 22h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM40 22h1v1h-1zM42 22h1v1h-1zM2 23h3v1h-3zM8 23h2v1h-2zM11 23h3v1h-3zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM32 23h2v1h-2zM36 23h1v1h-1zM40 23h1v1h-1zM42 23h1v1h-1zM0 24h3v1h-3zM4 24h6v1h-6zM11 24h2v1h-2zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h8v1h-8zM30 24h1v1h-1zM33 24h9v1h-9zM2 25h2v1h-2zM5 25h1v1h-1zM9 25h1v1h-1zM12 25h4v1h-4zM17 25h1v1h-1zM19 25h4v1h-4zM24 25h2v1h-2zM28 25h3v1h-3zM32 25h1v1h-1zM39 25h1v1h-1zM42 25h3v1h-3zM0 26h2v1h-2zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h8v1h-8zM20 26h3v1h-3zM26 26h2v1h-2zM31 26h1v1h-1zM34 26h1v1h-1zM39 26h2v1h-2zM42 26h1v1h-1zM2 27h4v1h-4zM12 27h2v1h-2zM23 27h2v1h-2zM27 27h1v1h-1zM29 27h2v1h-2zM35 27h4v1h-4zM42 27h1v1h-1zM4 28h1v1h-1zM6 28h2v1h-2zM9 28h1v1h-1zM11 28h1v1h-1zM15 28h4v1h-4zM20 28h1v1h-1zM23 28h2v1h-2zM29 28h1v1h-1zM31 28h1v1h-1zM36 28h1v1h-1zM40 28h2v1h-2zM4 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM12 29h3v1h-3zM19 29h1v1h-1zM21 29h1v1h-1zM24 29h1v1h-1zM29 29h2v1h-2zM35 29h1v1h-1zM38 29h2v1h-2zM42 29h3v1h-3zM4 30h4v1h-4zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM18 30h1v1h-1zM22 30h1v1h-1zM24 30h8v1h-8zM33 30h1v1h-1zM39 30h1v1h-1zM41 30h2v1h-2zM2 31h4v1h-4zM8 31h2v1h-2zM11 31h3v1h-3zM16 31h2v1h-2zM19 31h2v1h-2zM22 31h3v1h-3zM28 31h1v1h-1zM31 31h3v1h-3zM35 31h5v1h-5zM42 31h1v1h-1zM0 32h1v1h-1zM2 32h5v1h-5zM8 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM29 32h3v1h-3zM33 32h2v1h-2zM36 32h1v1h-1zM40 32h2v1h-2zM0 33h1v1h-1zM2 33h1v1h-1zM5 33h1v1h-1zM9 33h3v1h-3zM15 33h1v1h-1zM19 33h4v1h-4zM24 33h2v1h-2zM29 33h5v1h-5zM35 33h2v1h-2zM38 33h2v1h-2zM42 33h3v1h-3zM4 34h1v1h-1zM6 34h5v1h-5zM13 34h1v1h-1zM15 34h3v1h-3zM21 34h1v1h-1zM26 34h2v1h-2zM29 34h1v1h-1zM31 34h4v1h-4zM37 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM1 35h4v1h-4zM9 35h3v1h-3zM13 35h1v1h-1zM15 35h3v1h-3zM19 35h1v1h-1zM23 35h2v1h-2zM27 35h1v1h-1zM30 35h1v1h-1zM33 35h1v1h-1zM35 35h2v1h-2zM39 35h2v1h-2zM42 35h1v1h-1zM44 35h1v1h-1zM0 36h1v1h-1zM3 36h2v1h-2zM6 36h1v1h-1zM9 36h3v1h-3zM15 36h4v1h-4zM20 36h5v1h-5zM31 36h1v1h-1zM36 36h6v1h-6zM43 36h1v1h-1zM8 37h2v1h-2zM12 37h3v1h-3zM18 37h3v1h-3zM24 37h1v1h-1zM28 37h3v1h-3zM35 37h2v1h-2zM40 37h1v1h-1zM42 37h3v1h-3zM0 38h7v1h-7zM8 38h1v1h-1zM12 38h3v1h-3zM16 38h1v1h-1zM19 38h2v1h-2zM22 38h1v1h-1zM24 38h4v1h-4zM30 38h1v1h-1zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h1v1h-1zM0 39h1v1h-1zM6 39h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM20 39h1v1h-1zM24 39h1v1h-1zM28 39h1v1h-1zM32 39h1v1h-1zM34 39h3v1h-3zM40 39h1v1h-1zM42 39h1v1h-1zM0 40h1v1h-1zM2 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h7v1h-7zM18 40h1v1h-1zM20 40h8v1h-8zM30 40h2v1h-2zM33 40h2v1h-2zM36 40h6v1h-6zM0 41h1v1h-1zM2 41h3v1h-3zM6 41h1v1h-1zM8 41h1v1h-1zM12 41h1v1h-1zM15 41h1v1h-1zM19 41h2v1h-2zM25 41h1v1h-1zM27 41h1v1h-1zM30 41h3v1h-3zM35 41h3v1h-3zM40 41h1v1h-1zM43 41h1v1h-1zM0 42h1v1h-1zM2 42h3v1h-3zM6 42h1v1h-1zM8 42h1v1h-1zM11 42h2v1h-2zM15 42h2v1h-2zM18 42h1v1h-1zM24 42h4v1h-4zM29 42h1v1h-1zM31 42h1v1h-1zM33 42h4v1h-4zM38 42h2v1h-2zM41 42h2v1h-2zM44 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM10 43h1v1h-1zM12 43h1v1h-1zM14 43h3v1h-3zM18 43h3v1h-3zM24 43h1v1h-1zM26 43h2v1h-2zM30 43h1v1h-1zM32 43h1v1h-1zM34 43h1v1h-1zM42 43h1v1h-1zM0 44h7v1h-7zM8 44h1v1h-1zM11 44h1v1h-1zM15 44h5v1h-5zM22 44h3v1h-3zM29 44h2v1h-2zM33 44h2v1h-2zM36 44h4v1h-4zM41 44h1v1h-1zM43 44h1v1h-1z";function e5(){let[a,o]=I(null),n=async(e,t)=>{if(await pt(e))o(t),setTimeout(()=>o(null),2000)};return u("section",{className:"mt-5 rounded-[20px] border border-[#DCE6D2] bg-white p-4 shadow-[0_8px_24px_rgba(27,67,50,0.07)] sm:p-5","aria-label":"Contribuir com o site via Pix",children:d("div",{className:"flex flex-col items-center gap-4 sm:flex-row",children:[d("div",{className:"min-w-0 flex-1 text-center sm:text-left",children:[d("h2",{className:"flex items-center justify-center gap-2 text-[17px] font-semibold text-[#1B4332] sm:justify-start",children:[u(fi,{className:"h-5 w-5 text-[#2F6B4E]",strokeWidth:1.7,"aria-hidden":!0}),"Gostou das ferramentas?"]}),u("p",{className:"mt-1.5 text-[13.5px] leading-snug text-[var(--dim)]",children:"Se o site te ajudou, contribua com qualquer valor via Pix para ajudar a manter tudo funcionando. Aponte a câmera para o QR Code ou copie a chave — você escolhe o valor no seu banco. Obrigado!"}),d("p",{className:"mt-3 break-all text-[13px] font-medium text-[#1B4332]",children:["Chave Pix: ",lm]}),d("div",{className:"mt-2.5 flex flex-wrap justify-center gap-2 sm:justify-start",children:[d("button",{type:"button",className:"btn-glass !min-h-[38px] text-sm",onClick:()=>void n(lm,"chave"),children:[a==="chave"?u(Me,{className:"h-4 w-4","aria-hidden":!0}):u(Ve,{className:"h-4 w-4",strokeWidth:1.7,"aria-hidden":!0}),a==="chave"?"Copiado!":"Copiar chave"]}),d("button",{type:"button",className:"btn-glass !min-h-[38px] text-sm",onClick:()=>void n(uxQrPix,"codigo"),children:[a==="codigo"?u(Me,{className:"h-4 w-4","aria-hidden":!0}):u(Ve,{className:"h-4 w-4",strokeWidth:1.7,"aria-hidden":!0}),a==="codigo"?"Copiado!":"Copiar código Pix"]})]})]}),d("figure",{className:"shrink-0 text-center",style:{margin:0},children:[u("div",{className:"rounded-2xl p-2.5",style:{backgroundColor:"#ffffff",border:"1px solid var(--border)",boxShadow:"0 4px 16px rgba(27,67,50,0.08)"},children:u("svg",{viewBox:"-4 -4 53 53",style:{display:"block",width:"min(184px,70vw)",height:"auto"},role:"img","aria-label":"QR Code Pix de Jean Graciliano, chave jeansacramentograciliano@gmail.com, valor livre",children:d("g",{children:[u("rect",{x:-4,y:-4,width:53,height:53,fill:"#ffffff"}),u("path",{d:uxQrPath,fill:"#000000"})]})})}),u("figcaption",{className:"mt-2 leading-snug",style:{fontSize:12,color:"var(--dim)",maxWidth:208,marginLeft:"auto",marginRight:"auto"},children:"Aponte a câmera para contribuir com qualquer valor"})]})]})})}var W7=[{id:"todas",label:"Todas"},{id:"dia-a-dia",label:"Dia a dia"},{id:"texto",label:"Texto"},{id:"lugares",label:"Lugares"},{id:"lazer",label:"Lazer"},{id:"estudo",label:"Estudo"}],Co=[{id:"qr",name:"Leitor de QR",short:"QR",desc:"Escanear com a câmera ou de uma imagem — e também gerar",tag:"escanear",icon:Ia,component:Xg,keywords:"qr code codigo leitor ler escanear camera pix wifi link contato gerar",cats:["dia-a-dia"]},{id:"arquivos",name:"Arquivos",short:"Arquivos",nav:"Arq.",desc:"Converter arquivos, cuidar dos seus PDFs, digitalizar documentos e extrair texto de foto (OCR)",tag:"PDF e converter",icon:$o,component:function(){return d("div",{children:[u(w2,{}),d("div",{id:"ux-digitalizar",className:"mt-12 scroll-mt-24",children:u(V2,{})}),d("div",{id:"ux-ocr",className:"mt-12 scroll-mt-24",children:u(S2,{})})]});},keywords:"arquivo converter pdf digitalizar scanner documento foto pagina escanear juntar dividir girar assinar assinatura marca dagua comprimir numerar paginas docx xlsx imagem png jpg mp3",cats:["dia-a-dia"]},{id:"cursos",name:"Cursos gratuitos",short:"Cursos",desc:"Cursos online gratuitos com certificado também gratuito: Bradesco, Sebrae, ENAP e MEC",tag:"certificado grátis",icon:__NT.icon("cursos"),component:__NT.c("cursos"),keywords:"cursos gratuitos online certificado gratis estudar aprender ingles excel marketing vendas administracao saude concurso sebrae enap mec fundacao bradesco aprenda mais capacitacao curriculo",cats:["estudo","dia-a-dia"]},{id:"livrarias",name:"Livrarias por perto",short:"Livrarias",desc:"Livrarias e sebos de livros usados perto de você, com mapa, distância e rota",tag:"perto de mim",icon:__NT.icon("livrarias"),component:__NT.c("livrarias"),keywords:"livraria livrarias sebo sebos livros usados livro usado mapa perto biblioteca comprar livro rota endereco horario",cats:["lugares","dia-a-dia"]},{id:"assistir",name:"Onde assistir",short:"Streaming",desc:"Em qual streaming está o filme ou a série",tag:"filmes e séries",icon:Ko,component:$2,keywords:"onde assistir filme serie streaming netflix globoplay max prime justwatch",cats:["lazer"]},{id:"eventos",name:"Eventos culturais",short:"Eventos",nav:"Eventos",desc:"Shows, teatro, exposições, feiras e cinema hoje e nos próximos dias na sua cidade, de todas as fontes públicas",tag:"na cidade",icon:__NT.icon("eventos"),component:__NT.c("eventos"),keywords:"eventos culturais agenda show teatro exposicao feira cinema festa festival cidade hoje fim de semana sympla ingresso cultura programacao",cats:["lazer","lugares"]},{id:"radio",name:"Rádio e podcasts",short:"Rádio",desc:"Estações do Brasil e do mundo e todos os podcasts brasileiros do catálogo para ouvir aqui mesmo",tag:"ouvir",icon:__NT.icon("radio"),component:__NT.c("radio"),keywords:"radio online podcasts podcast episodios estacao ouvir musica noticias mundo paises sertanejo gospel mpb rock pop fm bbc",cats:["lazer"]},{id:"futebol",name:"Esportes ao vivo",short:"Esportes",desc:"Futebol de 228 competições do mundo todo (masculino e feminino), vôlei, Fórmula 1, basquete, tênis, UFC, NFL, beisebol e hóquei",tag:"ao vivo",icon:rr,component:__NT.c("futebol"),keywords:"esportes futebol ao vivo placar resultado tabela brasileirao vitoria premier league italiano serie a italia champions libertadores jogo notificacao sino volei volleyball ncaa feminino masculino formula 1 f1 corrida gp basquete nba wnba tenis atp wta ufc mma luta nfl futebol americano beisebol mlb hoquei nhl",cats:["lazer"]},{id:"noticias",name:"Notícias do dia",short:"Notícias",desc:"Manchetes do G1, Agência Brasil, BBC, Folha, O Globo, CNN, Poder360 e mais — e o RSS de qualquer site que você adicionar",tag:"manchetes",icon:__NT.icon("noticias"),component:__NT.c("noticias"),keywords:"noticias dia manchetes brasil mundo politica economia esporte tecnologia jornal atualidades g1 agencia brasil bbc folha globo cnn poder360 uol inmet avisos tempo rss feed adicionar site meus sites" ,cats:["dia-a-dia"]},{id:"notas",name:"Notas",short:"Notas",desc:"Notas em marfim e verde: fixar, etiquetas, lembretes, foto, desenho, áudio e [[links]] entre notas",tag:"anotar",icon:sa,component:__NT.c("notas"),keywords:"notas bloco anotacao escrever lembrete lista checklist foto",cats:["dia-a-dia","texto"]},{id:"simulado",name:"Simulado ENEM oficial",short:"Simulado",nav:"Simulado",desc:"Questões reais de provas oficiais do ENEM (INEP) 2009–2023, com ano e número da questão",tag:"estudar",icon:__NT.icon("simulado"),component:__NT.c("simulado"),keywords:"simulado enem concurso questoes prova gabarito redacao vestibular estudar treino portugues matematica informatica",cats:["estudo"]},{id:"jogos-classicos",name:"Jogos",short:"Jogos",desc:"37 jogos num lugar só: xadrez, sinuca, trivia, arcade clássico, caça-palavras, cruzadas, soletrando, Uno, truco, dominó, Ludo e mais — com favoritos",tag:"jogar",icon:__NT.icon("jogos-classicos"),component:__NT.c("jogos-classicos"),keywords:"jogos ludo xadrez truco uno batalha naval domino buraco canastra memoria stop adedonha velha forca campo minado 2048 paciencia cartas damas sudoku lig 4 reversi cobras escadas mancala pontinhos deslizante caca palavras cruzadas soletrando arcade come-come invasores asteroides quebra-blocos sapinho cobrinha blocos caindo pongue galaxia sinuca bilhar trivia perguntas quiz conhecimento favoritos tabuleiro dado jogo jogar dois jogadores",cats:["lazer"]},{id:"loterias",name:"Loterias",short:"Loterias",desc:"Resultado da Mega-Sena, Lotofácil, Quina e mais, com conferência do seu jogo",tag:"resultados",icon:__NT.icon("loterias"),component:__NT.c("loterias"),keywords:"loteria mega sena megasena lotofacil quina lotomania timemania dupla sena dia de sorte super sete federal resultado dezenas sorteio premio acumulado conferir jogo caixa",cats:["dia-a-dia"]},{id:"cep",name:"Buscar CEP",short:"CEP",desc:"Endereço pelo CEP ou CEP pela rua, com DDD e IBGE",tag:"endereço",icon:Vt,component:j2,keywords:"cep endereco rua bairro cidade correios ddd ibge buscar",cats:["dia-a-dia","lugares"]},{id:"moedas",name:"Moedas",short:"Moedas",desc:"Cotação atual de 160+ moedas, nos dois sentidos",tag:"cotação",icon:Kr,component:_g,keywords:"moeda cambio dolar euro real cotacao converter dinheiro",cats:["dia-a-dia"]},{id:"conversor",name:"Conversor de medidas",short:"Medidas",nav:"Medidas",desc:"Comprimento, peso, volume, temperatura, área, cozinha e mais",tag:"converter",icon:__NT.icon("conversor"),component:__NT.c("conversor"),keywords:"conversor medidas comprimento metro quilometro milha polegada peso quilo libra volume litro galao temperatura celsius fahrenheit area hectare alqueire xicara colher gramas cozinha velocidade dados gigabyte",cats:["dia-a-dia"]},{id:"tradutor",name:"Tradutor",short:"Tradutor",nav:"Traduz.",desc:"Mais de 100 idiomas, com detecção automática",tag:"idiomas",icon:er,component:Jg,keywords:"tradutor traducao idioma ingles espanhol",cats:["texto"]},{id:"dicionario",name:"Vocabulário",short:"Vocabulário",nav:"Vocab.",desc:"419.486 palavras reais do português, palavra do dia, prática com definições reais, significados, sinônimos e rimas",tag:"palavras",icon:__NT.icon("dicionario"),component:__NT.c("dicionario"),keywords:"vocabulario palavra significado sinonimo antonimo rima rimas plural feminino classe gramatical exemplo palavra do dia pratica pronuncia palavras reais dicionario aberto",cats:["texto"]},{id:"transcrever",name:"Transcrever áudio",short:"Transcrever",nav:"Transcr.",desc:"Falar no microfone ou enviar um áudio e virar texto, no aparelho",tag:"áudio → texto",icon:__NT.icon("transcrever"),component:__NT.c("transcrever"),keywords:"transcrever audio voz fala microfone ditado legenda srt whisper gravacao texto",cats:["texto","dia-a-dia"]},{id:"mares",name:"Marés",short:"Marés",desc:"Tábua oficial da Marinha (CHM/DHN) do porto mais próximo, com fonte e distância",tag:"praias",icon:lr,component:e2,keywords:"mare tabua preamar baixa-mar praia pesca salvador",cats:["lugares"]},{id:"clima",name:"Clima",short:"Clima",desc:"Previsão do INMET para o seu município, com avisos",tag:"INMET",icon:Gt,component:__NT.c("clima"),keywords:"clima tempo previsao inmet chuva temperatura cidade aviso meteorologico",cats:["lugares"]},{id:"fuso",name:"Fuso horário",short:"Fuso",desc:"Relógio mundial e conversor de horários",tag:"relógio",icon:La,component:k2,keywords:"fuso horario relogio mundial hora cidade",cats:["lugares"]},{id:"ocr",name:"Extrair texto",short:"OCR",desc:"Foto de papel ou de tela vira texto copiável (OCR)",tag:"foto → texto",icon:tn,component:S2,keywords:"ocr extrair texto foto imagem documento digitalizar escanear",cats:["dia-a-dia","texto"]},{id:"sol-lua",name:"Sol e lua",short:"Sol/lua",nav:"Sol/lua",desc:"Nascer e pôr do sol e fases da lua de qualquer lugar",tag:"céu",icon:xo,component:N2,keywords:"sol lua nascer por do sol fase lua cheia calendario",cats:["lugares"]},{id:"astronomia",name:"Astronomia",short:"Astronomia",nav:"Astro.",desc:"Evolução do universo em detalhe, do Big Bang ao futuro, e comparação de corpos em escala verdadeira",tag:"universo",icon:__NT.icon("astronomia"),component:__NT.c("astronomia"),keywords:"astronomia evolucao do universo big bang inflacao linha do tempo cosmica planetas sistema solar planetario ceu lua estrelas universo escala jupiter saturno betelgeuse buraco negro nebulosa galaxia via lactea andromeda constelacao cruzeiro do sul exoplaneta comparador tamanho distancia ano-luz",cats:["estudo","lugares"]},{id:"evolucao",name:"Evolução das espécies",short:"Evolução",nav:"Evolução",desc:"Características, linhagem e história de 50 espécies com imagens — das bactérias ao Homo sapiens, com linhagem humana, linha do tempo e quiz",tag:"vida na Terra",icon:__NT.icon("evolucao"),component:__NT.c("evolucao"),keywords:"evolucao especies darwin selecao natural fosseis dinossauros animais plantas caracteristicas linhagem ancestral adaptacao extincao biologia vida terra homo sapiens",cats:["estudo"]},{id:"cronometro",name:"Cronômetro",short:"Timer",desc:"Cronômetro com voltas, timer com anel de progresso e Pomodoro configurável",tag:"tempo",icon:rn,component:__NT.c("cronometro"),keywords:"cronometro timer temporizador pomodoro alarme volta contagem",cats:["dia-a-dia"]},{id:"listas",name:"Compras e tarefas",short:"Listas",desc:"Lista de compras com total e tarefas com data, salvas no aparelho",tag:"mercado",icon:Jo,component:Y2,keywords:"lista compras mercado tarefas checklist preco total",cats:["dia-a-dia"]},{id:"habitos",name:"Rastreador de hábitos",short:"Hábitos",desc:"Sequência, força do hábito, mapa de calor de 15 semanas, lembretes e calendário",tag:"rotina",icon:__NT.icon("habitos"),component:__NT.c("habitos"),keywords:"habitos rastreador rotina sequencia streak calendario meta saude exercicio leitura",cats:["dia-a-dia"]},{id:"receitas",name:"Receitas",short:"Receitas",desc:"62 receitas detalhadas com porções ajustáveis, modo cozinhar e vídeo",tag:"cozinha",icon:__NT.icon("receitas"),component:__NT.c("receitas"),keywords:"receitas receita comida cozinha bolo feijoada moqueca brigadeiro frango chocolate ingredientes como fazer prato almoco jantar sobremesa",cats:["dia-a-dia","lazer"]},{id:"rastreio",name:"Rastrear encomenda",short:"Rastreio",desc:"Cole o código e abra o rastreio oficial da transportadora",tag:"encomenda",icon:__NT.icon("rastreio"),component:__NT.c("rastreio"),keywords:"rastrear encomenda correios jadlog loggi azul cargo total express shopee mercado livre pacote entrega codigo",cats:["dia-a-dia"]},{id:"velocidade",name:"Teste de velocidade",short:"Velocidade",desc:"Download, upload, ping e jitter da sua internet, medidos no aparelho",tag:"internet",icon:__NT.icon("velocidade"),component:__NT.c("velocidade"),keywords:"teste velocidade internet wifi download upload ping jitter mbps conexao banda larga 4g 5g speedtest",cats:["dia-a-dia"]},{id:"sons",name:"Sons para relaxar",short:"Sons",desc:"Chuva, mar, floresta e cantos reais de pássaros brasileiros para relaxar",tag:"dormir",icon:__NT.icon("sons"),component:__NT.c("sons"),keywords:"passaros canto bem-te-vi sabia joao-de-barro som chuva relaxar dormir mar floresta ruido branco rosa trovao meditacao calma",cats:["lazer"]},{id:"farmacia",name:"Farmácia perto",short:"Farmácia",desc:"Farmácias, hospitais, clínicas e postos perto de você, com rota e filtro 24h",tag:"perto de mim",icon:__NT.icon("farmacia"),component:__NT.c("farmacia"),keywords:"farmacia perto hospital clinica posto saude emergencia remedio mapa rota",cats:["lugares","dia-a-dia"]},{id:"socorros",name:"Primeiros socorros",short:"Socorros",nav:"Socorros",desc:"16 guias passo a passo: engasgo, RCP com ritmo, queimadura, alergia grave e mais, com 192/193/190",tag:"emergência",icon:__NT.icon("socorros"),component:__NT.c("socorros"),keywords:"primeiros socorros emergencia engasgo heimlich rcp parada cardiaca sangramento queimadura desmaio convulsao picada cobra escorpiao afogamento choque eletrico fratura infarto avc samu 192 alergia anafilaxia intoxicacao envenenamento nariz bebe crianca",cats:["dia-a-dia"]},{id:"mapa",name:"Mapa-múndi e capitais",short:"Capitais",desc:"Ficha completa de cada país, evolução do mundo e do território do Brasil animada ano a ano, e quiz de capitais",tag:"geografia",icon:__NT.icon("mapa"),component:__NT.c("mapa"),keywords:"mapa mundi paises capitais bandeiras geografia quiz moeda idioma linguas etnias povos curiosidades pontos turisticos turismo historia evolucao fronteiras antigas continente populacao fuso evolucao territorial brasil tordesilhas capitanias bandeiras acre cisplatina uruguai tratado madri historia do brasil",cats:["estudo","lugares"]},{id:"distancia",name:"Distância entre lugares",short:"Distância",nav:"Distância",desc:"Km por estrada e em linha reta, tempo de viagem e custo de combustível",tag:"viagem",icon:__NT.icon("distancia"),component:__NT.c("distancia"),keywords:"distancia lugares cidades km quilometros rota estrada tempo viagem combustivel custo gasolina de onde para onde",cats:["lugares"]},{id:"guia",name:"Guia turístico",short:"Turismo",nav:"Turismo",desc:"Atrações de qualquer cidade, com foto, categorias, favoritos e roteiro do dia",tag:"viagem",icon:__NT.icon("guia"),component:__NT.c("guia"),keywords:"guia turistico turismo viagem cidade pontos turisticos atracoes museu praia passeio ferias o que fazer",cats:["lugares","lazer"]},{id:"flashcards",name:"Flashcards",short:"Flashcards",desc:"Cartões reais de vários temas, com contagem exata por tema: aprender, teste e combinar",tag:"estudar",icon:__NT.icon("flashcards"),component:__NT.c("flashcards"),keywords:"flashcards cartoes estudo revisar memorizar ingles espanhol tabuada matematica capitais ciencias historia geografia literatura pergunta resposta bilhao",cats:["estudo"]},{id:"libras",name:"Libras",short:"Libras",desc:"Tradutor de português para Libras com avatar, alfabeto manual e sinais do dia a dia",tag:"traduzir",icon:__NT.icon("libras"),component:__NT.c("libras"),keywords:"libras tradutor lingua de sinais surdo surda acessibilidade vlibras alfabeto manual datilologia sinais maos",cats:["dia-a-dia","texto","estudo"]},{id:"wikipedia",name:"Wikipédia de bolso",short:"Wikipédia",nav:"Wiki",desc:"Revista da Wikipédia: mais lidos, temas, feed de artigos aleatórios um por tela e salvar offline",tag:"ler e aprender",icon:__NT.icon("wikipedia"),component:__NT.c("wikipedia"),keywords:"wikipedia enciclopedia artigo buscar ler conhecimento historia ciencia",cats:["estudo"]},{id:"atlas",name:"Atlas de idiomas",short:"Idiomas",desc:"Línguas do mundo por família e escrita, com frases úteis para ouvir",tag:"línguas do mundo",icon:__NT.icon("atlas"),component:__NT.c("atlas"),keywords:"atlas idiomas linguas mundo paises familia escrita frases ingles espanhol japones guarani",cats:["estudo","lugares"]},{id:"invencoes",name:"Linha do tempo das invenções",short:"Invenções",nav:"Invenções",desc:"Mais de 100 invenções reais com ficha e foto: da agricultura ao smartphone, quem fez, onde e por que mudou o mundo",tag:"história",icon:__NT.icon("invencoes"),component:__NT.c("invencoes"),keywords:"invencoes linha do tempo historia inventor roda telefone aviao internet vacina",cats:["estudo"]},{id:"cientistas",name:"Cientistas",short:"Cientistas",desc:"Centenas de cientistas do Brasil e do mundo, com fotos e descobertas",tag:"descobertas",icon:__NT.icon("cientistas"),component:__NT.c("cientistas"),keywords:"cientistas mulheres brasileiros marie curie bertha lutz cesar lattes ciencia descoberta nobel",cats:["estudo"]},{id:"letras",name:"Letras de música",short:"Letras",desc:"Letra completa pelo nome, artista ou trecho, com capa do álbum, sincronizada, favoritas e compartilhar",tag:"cantar junto",icon:__NT.icon("letras"),component:__NT.c("letras"),keywords:"letras de musica letra musica artista trecho cantar karaoke sincronizada lrclib",cats:["lazer"]},{id:"citacoes",name:"Citações",short:"Citações",desc:"Versos e frases de Camões, Pessoa, Clarice e mais, com citação do dia, cartão e favoritas",tag:"poesia",icon:__NT.icon("citacoes"),component:__NT.c("citacoes"),keywords:"citacoes poesia versos frases camoes pessoa castro alves bilac shakespeare clarice",cats:["lazer","texto"]},{id:"quadros",name:"Arte",short:"Arte",desc:"Obras em alta resolução, artistas, movimentos, museus, linha do tempo e quiz",tag:"arte",icon:__NT.icon("quadros"),component:__NT.c("quadros"),keywords:"arte quadros pinturas estilos impressionismo barroco renascimento museu van gogh monet quiz artistas obras",cats:["lazer","estudo"]},{id:"transporte",name:"Ônibus e metrô",short:"Ônibus/metrô",desc:"Horários, linhas, pontos perto e trajeto de ônibus/metrô da sua cidade ou de onde você quer ir",tag:"transporte",icon:__NT.icon("transporte"),component:__NT.c("transporte"),keywords:"onibus metro trem vlt horario de onibus transporte publico linhas estacoes ponto de onibus trajeto rota passagem tarifa metro bahia salvador candeias",cats:["dia-a-dia","lugares"]},{id:"codigo-barras",name:"Leitor de código de barras",short:"Cód. barras",desc:"Ler produto e boleto pela câmera ou foto, copiar o número e guardar o histórico",tag:"escanear",icon:__NT.icon("codigo-barras"),component:__NT.c("codigo-barras"),keywords:"codigo de barras leitor escanear camera ean produto boleto linha digitavel preco mercado loja scanner",cats:["dia-a-dia"]},{id:"etiquetas",name:"Etiquetas para lojas",short:"Etiquetas",desc:"Etiquetas de preço com código de barras para imprimir, em lote e vários modelos",tag:"loja",icon:__NT.icon("etiquetas"),component:__NT.c("etiquetas"),keywords:"etiqueta etiquetas preco loja gondola codigo de barras imprimir pdf promocao produto mercado precificador",cats:["dia-a-dia"]},{id:"treino",name:"Plano de treino em casa",short:"Treino",desc:"81 exercícios com avatar animado mostrando como faz, planos semanais e treino guiado",tag:"saúde",icon:__NT.icon("treino"),component:__NT.c("treino"),keywords:"treino em casa exercicios academia musculacao flexao agachamento plano semanal saude emagrecer ganhar massa abdominal",cats:["dia-a-dia","lazer"]},{id:"imc",name:"Calcular IMC",short:"IMC",desc:"Índice de massa corporal pelo peso e altura, com faixa, barra visual, peso ideal e histórico salvo",tag:"saúde",icon:__NT.icon("imc"),component:__NT.c("imc"),keywords:"imc indice massa corporal peso altura obesidade sobrepeso peso ideal saude calcular bmi emagrecer",cats:["dia-a-dia"]},{id:"fake-news",name:"Detector de fake news",short:"Fake news",desc:"Cole a notícia ou o link: sinais de alerta, nível de risco e onde checar",tag:"checar antes",icon:__NT.icon("fake-news"),component:__NT.c("fake-news"),keywords:"fake news noticia falsa boato checagem detector verdade mentira whatsapp corrente golpe verificar aos fatos lupa",cats:["dia-a-dia","texto"]},{id:"simbolos",name:"Símbolos e fontes",short:"Símbolos",desc:"894 símbolos, kaomojis, fontes decorativas e molduras para copiar e colar",tag:"copiar",icon:__NT.icon("simbolos"),component:__NT.c("simbolos"),keywords:"simbolos fontes letras decorativas kaomoji copiar colar coracao estrela seta moeda fonte bonita nick bio",cats:["texto","lazer"]},{id:"plantas",name:"Plantas e plantio",short:"Plantas",nav:"Plantas",desc:"O que plantar em cada mês, sol, rega, colheita — e identificar a planta pela folha",tag:"horta",icon:__NT.icon("plantas"),component:__NT.c("plantas"),keywords:"identificar folha planta foto reconhecer plantas plantio horta calendario plantar mes lua rega sol colheita tomate alface tempero muda semente jardinagem",cats:["dia-a-dia","lugares"]},{id:"calculadora",name:"Calculadora",short:"Calculadora",nav:"Calc.",desc:"Básica com porcentagem fácil e científica, com histórico das contas",tag:"contas",icon:Wr,component:Zg,keywords:"calculadora conta soma porcentagem raiz cientifica matematica",cats:["dia-a-dia"]},{id:"remover-fundo",name:"Remover fundo",short:"Sem fundo",nav:"Sem fundo",desc:"Tirar o fundo da foto e baixar PNG transparente, no aparelho",tag:"foto → PNG",icon:__NT.icon("remover-fundo"),component:__NT.c("remover-fundo"),keywords:"remover fundo foto imagem transparente png recortar pessoa produto fundo branco apagar fundo",cats:["dia-a-dia"]}],Z7=["Lua nova","Lua crescente","Quarto crescente","Lua gibosa crescente","Lua cheia","Lua gibosa minguante","Quarto minguante","Lua minguante"];function __UxClock(){let[n,s]=I(()=>new Date);me(()=>{let id=setInterval(()=>s(new Date),10000);return()=>clearInterval(id)},[]);let hora=new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(n),data=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(n);data=data.charAt(0).toUpperCase()+data.slice(1);return d("div",{className:"ux-clock","aria-label":"Horário local: "+hora+", "+data,children:[d("span",{className:"ux-clock-time",children:[d("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:[u("circle",{cx:12,cy:12,r:9}),u("path",{d:"M12 7v5l3 2"})]}),u("time",{dateTime:n.toISOString(),children:hora})]}),u("span",{className:"ux-clock-date",children:data})]})}
+var lm="jeansacramentograciliano@gmail.com",uxQrPix="00020101021126560014br.gov.bcb.pix0134jeansacramentograciliano@gmail.com5204000053039865802BR5922JEAN DE S S GRACILIANO6008CANDEIAS62070503***6304F4E9",uxQrPath="M0 0h7v1h-7zM9 0h3v1h-3zM17 0h1v1h-1zM25 0h1v1h-1zM29 0h4v1h-4zM36 0h1v1h-1zM38 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM12 1h4v1h-4zM17 1h1v1h-1zM19 1h3v1h-3zM23 1h2v1h-2zM26 1h1v1h-1zM33 1h1v1h-1zM35 1h1v1h-1zM38 1h1v1h-1zM44 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM18 2h2v1h-2zM23 2h5v1h-5zM30 2h1v1h-1zM32 2h2v1h-2zM35 2h1v1h-1zM38 2h1v1h-1zM40 2h3v1h-3zM44 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h3v1h-3zM15 3h4v1h-4zM20 3h2v1h-2zM23 3h2v1h-2zM26 3h1v1h-1zM30 3h1v1h-1zM33 3h1v1h-1zM35 3h2v1h-2zM38 3h1v1h-1zM40 3h3v1h-3zM44 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h2v1h-2zM12 4h1v1h-1zM14 4h2v1h-2zM19 4h7v1h-7zM29 4h4v1h-4zM34 4h3v1h-3zM38 4h1v1h-1zM40 4h3v1h-3zM44 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h3v1h-3zM12 5h2v1h-2zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM24 5h1v1h-1zM27 5h1v1h-1zM29 5h2v1h-2zM38 5h1v1h-1zM44 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM36 6h1v1h-1zM38 6h7v1h-7zM12 7h1v1h-1zM14 7h1v1h-1zM16 7h1v1h-1zM18 7h3v1h-3zM24 7h1v1h-1zM27 7h2v1h-2zM30 7h1v1h-1zM32 7h2v1h-2zM36 7h1v1h-1zM0 8h5v1h-5zM6 8h4v1h-4zM12 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h6v1h-6zM31 8h1v1h-1zM35 8h1v1h-1zM37 8h1v1h-1zM39 8h1v1h-1zM41 8h1v1h-1zM43 8h1v1h-1zM1 9h3v1h-3zM5 9h1v1h-1zM9 9h1v1h-1zM11 9h5v1h-5zM17 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM24 9h2v1h-2zM27 9h2v1h-2zM30 9h1v1h-1zM32 9h2v1h-2zM36 9h1v1h-1zM41 9h4v1h-4zM1 10h1v1h-1zM6 10h3v1h-3zM11 10h2v1h-2zM15 10h1v1h-1zM19 10h6v1h-6zM26 10h3v1h-3zM34 10h1v1h-1zM36 10h4v1h-4zM41 10h2v1h-2zM0 11h3v1h-3zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h2v1h-2zM12 11h4v1h-4zM17 11h2v1h-2zM25 11h3v1h-3zM30 11h2v1h-2zM33 11h1v1h-1zM36 11h1v1h-1zM38 11h1v1h-1zM40 11h1v1h-1zM42 11h1v1h-1zM0 12h2v1h-2zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h2v1h-2zM11 12h1v1h-1zM13 12h1v1h-1zM15 12h4v1h-4zM22 12h2v1h-2zM25 12h2v1h-2zM29 12h1v1h-1zM31 12h1v1h-1zM33 12h3v1h-3zM39 12h1v1h-1zM41 12h1v1h-1zM0 13h1v1h-1zM4 13h2v1h-2zM7 13h2v1h-2zM10 13h2v1h-2zM14 13h1v1h-1zM30 13h1v1h-1zM36 13h1v1h-1zM42 13h3v1h-3zM0 14h1v1h-1zM6 14h3v1h-3zM10 14h1v1h-1zM12 14h2v1h-2zM17 14h2v1h-2zM20 14h1v1h-1zM23 14h6v1h-6zM33 14h1v1h-1zM35 14h4v1h-4zM0 15h2v1h-2zM3 15h1v1h-1zM7 15h1v1h-1zM11 15h1v1h-1zM15 15h5v1h-5zM23 15h7v1h-7zM32 15h1v1h-1zM40 15h1v1h-1zM42 15h1v1h-1zM1 16h2v1h-2zM4 16h6v1h-6zM12 16h2v1h-2zM16 16h1v1h-1zM18 16h4v1h-4zM23 16h1v1h-1zM26 16h1v1h-1zM31 16h1v1h-1zM33 16h1v1h-1zM35 16h1v1h-1zM37 16h1v1h-1zM39 16h1v1h-1zM41 16h1v1h-1zM2 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h4v1h-4zM15 17h1v1h-1zM17 17h1v1h-1zM24 17h2v1h-2zM27 17h1v1h-1zM29 17h2v1h-2zM32 17h1v1h-1zM36 17h1v1h-1zM39 17h2v1h-2zM42 17h3v1h-3zM1 18h4v1h-4zM6 18h2v1h-2zM11 18h1v1h-1zM13 18h2v1h-2zM16 18h1v1h-1zM18 18h4v1h-4zM23 18h4v1h-4zM29 18h1v1h-1zM31 18h4v1h-4zM36 18h4v1h-4zM41 18h1v1h-1zM1 19h5v1h-5zM8 19h1v1h-1zM11 19h1v1h-1zM13 19h3v1h-3zM17 19h2v1h-2zM23 19h3v1h-3zM27 19h1v1h-1zM30 19h1v1h-1zM32 19h3v1h-3zM36 19h1v1h-1zM40 19h1v1h-1zM42 19h1v1h-1zM2 20h1v1h-1zM4 20h10v1h-10zM15 20h4v1h-4zM20 20h5v1h-5zM26 20h1v1h-1zM30 20h1v1h-1zM33 20h9v1h-9zM1 21h1v1h-1zM4 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM19 21h2v1h-2zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM35 21h2v1h-2zM40 21h1v1h-1zM42 21h3v1h-3zM2 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h1v1h-1zM13 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h3v1h-3zM28 22h1v1h-1zM30 22h2v1h-2zM33 22h1v1h-1zM36 22h1v1h-1zM38 22h1v1h-1zM40 22h1v1h-1zM42 22h1v1h-1zM2 23h3v1h-3zM8 23h2v1h-2zM11 23h3v1h-3zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM32 23h2v1h-2zM36 23h1v1h-1zM40 23h1v1h-1zM42 23h1v1h-1zM0 24h3v1h-3zM4 24h6v1h-6zM11 24h2v1h-2zM16 24h1v1h-1zM18 24h1v1h-1zM20 24h8v1h-8zM30 24h1v1h-1zM33 24h9v1h-9zM2 25h2v1h-2zM5 25h1v1h-1zM9 25h1v1h-1zM12 25h4v1h-4zM17 25h1v1h-1zM19 25h4v1h-4zM24 25h2v1h-2zM28 25h3v1h-3zM32 25h1v1h-1zM39 25h1v1h-1zM42 25h3v1h-3zM0 26h2v1h-2zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h8v1h-8zM20 26h3v1h-3zM26 26h2v1h-2zM31 26h1v1h-1zM34 26h1v1h-1zM39 26h2v1h-2zM42 26h1v1h-1zM2 27h4v1h-4zM12 27h2v1h-2zM23 27h2v1h-2zM27 27h1v1h-1zM29 27h2v1h-2zM35 27h4v1h-4zM42 27h1v1h-1zM4 28h1v1h-1zM6 28h2v1h-2zM9 28h1v1h-1zM11 28h1v1h-1zM15 28h4v1h-4zM20 28h1v1h-1zM23 28h2v1h-2zM29 28h1v1h-1zM31 28h1v1h-1zM36 28h1v1h-1zM40 28h2v1h-2zM4 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM12 29h3v1h-3zM19 29h1v1h-1zM21 29h1v1h-1zM24 29h1v1h-1zM29 29h2v1h-2zM35 29h1v1h-1zM38 29h2v1h-2zM42 29h3v1h-3zM4 30h4v1h-4zM10 30h1v1h-1zM12 30h1v1h-1zM14 30h1v1h-1zM18 30h1v1h-1zM22 30h1v1h-1zM24 30h8v1h-8zM33 30h1v1h-1zM39 30h1v1h-1zM41 30h2v1h-2zM2 31h4v1h-4zM8 31h2v1h-2zM11 31h3v1h-3zM16 31h2v1h-2zM19 31h2v1h-2zM22 31h3v1h-3zM28 31h1v1h-1zM31 31h3v1h-3zM35 31h5v1h-5zM42 31h1v1h-1zM0 32h1v1h-1zM2 32h5v1h-5zM8 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM18 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h1v1h-1zM29 32h3v1h-3zM33 32h2v1h-2zM36 32h1v1h-1zM40 32h2v1h-2zM0 33h1v1h-1zM2 33h1v1h-1zM5 33h1v1h-1zM9 33h3v1h-3zM15 33h1v1h-1zM19 33h4v1h-4zM24 33h2v1h-2zM29 33h5v1h-5zM35 33h2v1h-2zM38 33h2v1h-2zM42 33h3v1h-3zM4 34h1v1h-1zM6 34h5v1h-5zM13 34h1v1h-1zM15 34h3v1h-3zM21 34h1v1h-1zM26 34h2v1h-2zM29 34h1v1h-1zM31 34h4v1h-4zM37 34h1v1h-1zM39 34h1v1h-1zM41 34h1v1h-1zM1 35h4v1h-4zM9 35h3v1h-3zM13 35h1v1h-1zM15 35h3v1h-3zM19 35h1v1h-1zM23 35h2v1h-2zM27 35h1v1h-1zM30 35h1v1h-1zM33 35h1v1h-1zM35 35h2v1h-2zM39 35h2v1h-2zM42 35h1v1h-1zM44 35h1v1h-1zM0 36h1v1h-1zM3 36h2v1h-2zM6 36h1v1h-1zM9 36h3v1h-3zM15 36h4v1h-4zM20 36h5v1h-5zM31 36h1v1h-1zM36 36h6v1h-6zM43 36h1v1h-1zM8 37h2v1h-2zM12 37h3v1h-3zM18 37h3v1h-3zM24 37h1v1h-1zM28 37h3v1h-3zM35 37h2v1h-2zM40 37h1v1h-1zM42 37h3v1h-3zM0 38h7v1h-7zM8 38h1v1h-1zM12 38h3v1h-3zM16 38h1v1h-1zM19 38h2v1h-2zM22 38h1v1h-1zM24 38h4v1h-4zM30 38h1v1h-1zM33 38h1v1h-1zM36 38h1v1h-1zM38 38h1v1h-1zM40 38h1v1h-1zM42 38h1v1h-1zM0 39h1v1h-1zM6 39h1v1h-1zM12 39h1v1h-1zM14 39h1v1h-1zM20 39h1v1h-1zM24 39h1v1h-1zM28 39h1v1h-1zM32 39h1v1h-1zM34 39h3v1h-3zM40 39h1v1h-1zM42 39h1v1h-1zM0 40h1v1h-1zM2 40h3v1h-3zM6 40h1v1h-1zM8 40h1v1h-1zM10 40h7v1h-7zM18 40h1v1h-1zM20 40h8v1h-8zM30 40h2v1h-2zM33 40h2v1h-2zM36 40h6v1h-6zM0 41h1v1h-1zM2 41h3v1h-3zM6 41h1v1h-1zM8 41h1v1h-1zM12 41h1v1h-1zM15 41h1v1h-1zM19 41h2v1h-2zM25 41h1v1h-1zM27 41h1v1h-1zM30 41h3v1h-3zM35 41h3v1h-3zM40 41h1v1h-1zM43 41h1v1h-1zM0 42h1v1h-1zM2 42h3v1h-3zM6 42h1v1h-1zM8 42h1v1h-1zM11 42h2v1h-2zM15 42h2v1h-2zM18 42h1v1h-1zM24 42h4v1h-4zM29 42h1v1h-1zM31 42h1v1h-1zM33 42h4v1h-4zM38 42h2v1h-2zM41 42h2v1h-2zM44 42h1v1h-1zM0 43h1v1h-1zM6 43h1v1h-1zM8 43h1v1h-1zM10 43h1v1h-1zM12 43h1v1h-1zM14 43h3v1h-3zM18 43h3v1h-3zM24 43h1v1h-1zM26 43h2v1h-2zM30 43h1v1h-1zM32 43h1v1h-1zM34 43h1v1h-1zM42 43h1v1h-1zM0 44h7v1h-7zM8 44h1v1h-1zM11 44h1v1h-1zM15 44h5v1h-5zM22 44h3v1h-3zM29 44h2v1h-2zM33 44h2v1h-2zM36 44h4v1h-4zM41 44h1v1h-1zM43 44h1v1h-1z";function e5(){let[a,o]=I(null),n=async(e,t)=>{if(await pt(e))o(t),setTimeout(()=>o(null),2000)};return u("section",{className:"mt-5 rounded-[20px] border border-[#DCE6D2] bg-white p-4 shadow-[0_8px_24px_rgba(27,67,50,0.07)] sm:p-5","aria-label":"Contribuir com o site via Pix",children:d("div",{className:"flex flex-col items-center gap-4 sm:flex-row",children:[d("div",{className:"min-w-0 flex-1 text-center sm:text-left",children:[d("h2",{className:"flex items-center justify-center gap-2 text-[17px] font-semibold text-[#1B4332] sm:justify-start",children:[u(fi,{className:"h-5 w-5 text-[#2F6B4E]",strokeWidth:1.7,"aria-hidden":!0}),"Gostou das ferramentas?"]}),u("p",{className:"mt-1.5 text-[13.5px] leading-snug text-[var(--dim)]",children:"Se o site te ajudou, contribua com qualquer valor via Pix para ajudar a manter tudo funcionando. Aponte a câmera para o QR Code ou copie a chave — você escolhe o valor no seu banco. Obrigado!"}),d("p",{className:"mt-3 break-all text-[13px] font-medium text-[#1B4332]",children:["Chave Pix: ",lm]}),d("div",{className:"mt-2.5 flex flex-wrap justify-center gap-2 sm:justify-start",children:[d("button",{type:"button",className:"btn-glass !min-h-[38px] text-sm",onClick:()=>void n(lm,"chave"),children:[a==="chave"?u(Me,{className:"h-4 w-4","aria-hidden":!0}):u(Ve,{className:"h-4 w-4",strokeWidth:1.7,"aria-hidden":!0}),a==="chave"?"Copiado!":"Copiar chave"]}),d("button",{type:"button",className:"btn-glass !min-h-[38px] text-sm",onClick:()=>void n(uxQrPix,"codigo"),children:[a==="codigo"?u(Me,{className:"h-4 w-4","aria-hidden":!0}):u(Ve,{className:"h-4 w-4",strokeWidth:1.7,"aria-hidden":!0}),a==="codigo"?"Copiado!":"Copiar código Pix"]})]})]}),d("figure",{className:"shrink-0 text-center",style:{margin:0},children:[u("div",{className:"rounded-2xl p-2.5",style:{backgroundColor:"#ffffff",border:"1px solid var(--border)",boxShadow:"0 4px 16px rgba(27,67,50,0.08)"},children:u("svg",{viewBox:"-4 -4 53 53",style:{display:"block",width:"min(184px,70vw)",height:"auto"},role:"img","aria-label":"QR Code Pix de Jean Graciliano, chave jeansacramentograciliano@gmail.com, valor livre",children:d("g",{children:[u("rect",{x:-4,y:-4,width:53,height:53,fill:"#ffffff"}),u("path",{d:uxQrPath,fill:"#000000"})]})})}),u("figcaption",{className:"mt-2 leading-snug",style:{fontSize:12,color:"var(--dim)",maxWidth:208,marginLeft:"auto",marginRight:"auto"},children:"Aponte a câmera para contribuir com qualquer valor"})]})]})})}var W7=[{id:"todas",label:"Todas"},{id:"dia-a-dia",label:"Dia a dia"},{id:"texto",label:"Texto"},{id:"lugares",label:"Lugares"},{id:"lazer",label:"Lazer"},{id:"estudo",label:"Estudo"}],Co=[{id:"qr",name:"Leitor de QR",short:"QR",desc:"Escanear com a câmera ou de uma imagem — e também gerar",tag:"escanear",icon:Ia,component:Xg,keywords:"qr code codigo leitor ler escanear camera pix wifi link contato gerar",cats:["dia-a-dia"]},{id:"arquivos",name:"Arquivos",short:"Arquivos",nav:"Arq.",desc:"Converter arquivos, cuidar dos seus PDFs, digitalizar documentos e extrair texto de foto (OCR)",tag:"PDF e converter",icon:$o,component:function(){return d("div",{children:[u(w2,{}),d("div",{id:"ux-digitalizar",className:"mt-12 scroll-mt-24",children:u(V2,{})}),d("div",{id:"ux-ocr",className:"mt-12 scroll-mt-24",children:u(S2,{})})]});},keywords:"arquivo converter pdf digitalizar scanner documento foto pagina escanear juntar dividir girar assinar assinatura marca dagua comprimir numerar paginas docx xlsx imagem png jpg mp3",cats:["dia-a-dia"]},{id:"cursos",name:"Cursos gratuitos",short:"Cursos",desc:"Cursos online gratuitos com certificado também gratuito: Bradesco, Sebrae, ENAP e MEC",tag:"certificado grátis",icon:__NT.icon("cursos"),component:__NT.c("cursos"),keywords:"cursos gratuitos online certificado gratis estudar aprender ingles excel marketing vendas administracao saude concurso sebrae enap mec fundacao bradesco aprenda mais capacitacao curriculo",cats:["estudo","dia-a-dia"]},{id:"livrarias",name:"Livrarias por perto",short:"Livrarias",desc:"Livrarias e sebos de livros usados perto de você, com mapa, distância e rota",tag:"perto de mim",icon:__NT.icon("livrarias"),component:__NT.c("livrarias"),keywords:"livraria livrarias sebo sebos livros usados livro usado mapa perto biblioteca comprar livro rota endereco horario",cats:["lugares","dia-a-dia"]},{id:"assistir",name:"Onde assistir",short:"Streaming",desc:"Em qual streaming está o filme ou a série",tag:"filmes e séries",icon:Ko,component:$2,keywords:"onde assistir filme serie streaming netflix globoplay max prime justwatch",cats:["lazer"]},{id:"eventos",name:"Eventos culturais",short:"Eventos",nav:"Eventos",desc:"Shows, teatro, exposições, feiras e cinema hoje e nos próximos dias na sua cidade, de todas as fontes públicas",tag:"na cidade",icon:__NT.icon("eventos"),component:__NT.c("eventos"),keywords:"eventos culturais agenda show teatro exposicao feira cinema festa festival cidade hoje fim de semana sympla ingresso cultura programacao",cats:["lazer","lugares"]},{id:"radio",name:"Rádio e podcasts",short:"Rádio",desc:"Estações do Brasil e do mundo e todos os podcasts brasileiros do catálogo para ouvir aqui mesmo",tag:"ouvir",icon:__NT.icon("radio"),component:__NT.c("radio"),keywords:"radio online podcasts podcast episodios estacao ouvir musica noticias mundo paises sertanejo gospel mpb rock pop fm bbc",cats:["lazer"]},{id:"futebol",name:"Esportes ao vivo",short:"Esportes",desc:"Futebol de 228 competições do mundo todo (masculino e feminino), vôlei, Fórmula 1, basquete, tênis, UFC, NFL, beisebol e hóquei",tag:"ao vivo",icon:rr,component:__NT.c("futebol"),keywords:"esportes futebol ao vivo placar resultado tabela brasileirao vitoria premier league italiano serie a italia champions libertadores jogo notificacao sino volei volleyball ncaa feminino masculino formula 1 f1 corrida gp basquete nba wnba tenis atp wta ufc mma luta nfl futebol americano beisebol mlb hoquei nhl",cats:["lazer"]},{id:"noticias",name:"Notícias do dia",short:"Notícias",desc:"Manchetes do G1, Agência Brasil, BBC, Folha, O Globo, CNN, Poder360 e mais — e o RSS de qualquer site que você adicionar",tag:"manchetes",icon:__NT.icon("noticias"),component:__NT.c("noticias"),keywords:"noticias dia manchetes brasil mundo politica economia esporte tecnologia jornal atualidades g1 agencia brasil bbc folha globo cnn poder360 uol inmet avisos tempo rss feed adicionar site meus sites" ,cats:["dia-a-dia"]},{id:"notas",name:"Notas",short:"Notas",desc:"Notas em marfim e verde: fixar, etiquetas, lembretes, foto, desenho, áudio e [[links]] entre notas",tag:"anotar",icon:sa,component:__NT.c("notas"),keywords:"notas bloco anotacao escrever lembrete lista checklist foto",cats:["dia-a-dia","texto"]},{id:"simulado",name:"Simulado ENEM oficial",short:"Simulado",nav:"Simulado",desc:"Questões reais de provas oficiais do ENEM (INEP) 2009–2023, com ano e número da questão",tag:"estudar",icon:__NT.icon("simulado"),component:__NT.c("simulado"),keywords:"simulado enem concurso questoes prova gabarito redacao vestibular estudar treino portugues matematica informatica",cats:["estudo"]},{id:"jogos-classicos",name:"Jogos",short:"Jogos",desc:"37 jogos num lugar só: xadrez, sinuca, trivia, arcade clássico, caça-palavras, cruzadas, soletrando, Uno, truco, dominó, Ludo e mais — com favoritos",tag:"jogar",icon:__NT.icon("jogos-classicos"),component:__NT.c("jogos-classicos"),keywords:"jogos ludo xadrez truco uno batalha naval domino buraco canastra memoria stop adedonha velha forca campo minado 2048 paciencia cartas damas sudoku lig 4 reversi cobras escadas mancala pontinhos deslizante caca palavras cruzadas soletrando arcade come-come invasores asteroides quebra-blocos sapinho cobrinha blocos caindo pongue galaxia sinuca bilhar trivia perguntas quiz conhecimento favoritos tabuleiro dado jogo jogar dois jogadores",cats:["lazer"]},{id:"loterias",name:"Loterias",short:"Loterias",desc:"Resultado da Mega-Sena, Lotofácil, Quina e mais, com conferência do seu jogo",tag:"resultados",icon:__NT.icon("loterias"),component:__NT.c("loterias"),keywords:"loteria mega sena megasena lotofacil quina lotomania timemania dupla sena dia de sorte super sete federal resultado dezenas sorteio premio acumulado conferir jogo caixa",cats:["dia-a-dia"]},{id:"cep",name:"Buscar CEP",short:"CEP",desc:"Endereço pelo CEP ou CEP pela rua, com DDD e IBGE",tag:"endereço",icon:Vt,component:j2,keywords:"cep endereco rua bairro cidade correios ddd ibge buscar",cats:["dia-a-dia","lugares"]},{id:"moedas",name:"Moedas",short:"Moedas",desc:"Cotação atual de 160+ moedas, nos dois sentidos",tag:"cotação",icon:Kr,component:_g,keywords:"moeda cambio dolar euro real cotacao converter dinheiro",cats:["dia-a-dia"]},{id:"conversor",name:"Conversor de medidas",short:"Medidas",nav:"Medidas",desc:"Comprimento, peso, volume, temperatura, área, cozinha e mais",tag:"converter",icon:__NT.icon("conversor"),component:__NT.c("conversor"),keywords:"conversor medidas comprimento metro quilometro milha polegada peso quilo libra volume litro galao temperatura celsius fahrenheit area hectare alqueire xicara colher gramas cozinha velocidade dados gigabyte",cats:["dia-a-dia"]},{id:"tradutor",name:"Tradutor",short:"Tradutor",nav:"Traduz.",desc:"Mais de 100 idiomas, com detecção automática",tag:"idiomas",icon:er,component:Jg,keywords:"tradutor traducao idioma ingles espanhol",cats:["texto"]},{id:"dicionario",name:"Vocabulário",short:"Vocabulário",nav:"Vocab.",desc:"419.486 palavras reais do português, palavra do dia, prática com definições reais, significados, sinônimos e rimas",tag:"palavras",icon:__NT.icon("dicionario"),component:__NT.c("dicionario"),keywords:"vocabulario palavra significado sinonimo antonimo rima rimas plural feminino classe gramatical exemplo palavra do dia pratica pronuncia palavras reais dicionario aberto",cats:["texto"]},{id:"transcrever",name:"Transcrever áudio",short:"Transcrever",nav:"Transcr.",desc:"Falar no microfone ou enviar um áudio e virar texto, no aparelho",tag:"áudio → texto",icon:__NT.icon("transcrever"),component:__NT.c("transcrever"),keywords:"transcrever audio voz fala microfone ditado legenda srt whisper gravacao texto",cats:["texto","dia-a-dia"]},{id:"mares",name:"Marés",short:"Marés",desc:"Tábua oficial da Marinha (CHM/DHN) do porto mais próximo, com fonte e distância",tag:"praias",icon:lr,component:e2,keywords:"mare tabua preamar baixa-mar praia pesca salvador",cats:["lugares"]},{id:"clima",name:"Clima",short:"Clima",desc:"Previsão para o seu município, com avisos",tag:"previsão",icon:Gt,component:__NT.c("clima"),keywords:"clima tempo previsao inmet chuva temperatura cidade aviso meteorologico",cats:["lugares"]},{id:"fuso",name:"Fuso horário",short:"Fuso",desc:"Relógio mundial e conversor de horários",tag:"relógio",icon:La,component:k2,keywords:"fuso horario relogio mundial hora cidade",cats:["lugares"]},{id:"ocr",name:"Extrair texto",short:"OCR",desc:"Foto de papel ou de tela vira texto copiável (OCR)",tag:"foto → texto",icon:tn,component:S2,keywords:"ocr extrair texto foto imagem documento digitalizar escanear",cats:["dia-a-dia","texto"]},{id:"sol-lua",name:"Sol e lua",short:"Sol/lua",nav:"Sol/lua",desc:"Nascer e pôr do sol e fases da lua de qualquer lugar",tag:"céu",icon:xo,component:N2,keywords:"sol lua nascer por do sol fase lua cheia calendario",cats:["lugares"]},{id:"astronomia",name:"Astronomia",short:"Astronomia",nav:"Astro.",desc:"Evolução do universo em detalhe, do Big Bang ao futuro, e comparação de corpos em escala verdadeira",tag:"universo",icon:__NT.icon("astronomia"),component:__NT.c("astronomia"),keywords:"astronomia evolucao do universo big bang inflacao linha do tempo cosmica planetas sistema solar planetario ceu lua estrelas universo escala jupiter saturno betelgeuse buraco negro nebulosa galaxia via lactea andromeda constelacao cruzeiro do sul exoplaneta comparador tamanho distancia ano-luz",cats:["estudo","lugares"]},{id:"evolucao",name:"Evolução das espécies",short:"Evolução",nav:"Evolução",desc:"Características, linhagem e história de 50 espécies com imagens — das bactérias ao Homo sapiens, com linhagem humana, linha do tempo e quiz",tag:"vida na Terra",icon:__NT.icon("evolucao"),component:__NT.c("evolucao"),keywords:"evolucao especies darwin selecao natural fosseis dinossauros animais plantas caracteristicas linhagem ancestral adaptacao extincao biologia vida terra homo sapiens",cats:["estudo"]},{id:"cronometro",name:"Cronômetro",short:"Timer",desc:"Cronômetro com voltas, timer com anel de progresso e Pomodoro configurável",tag:"tempo",icon:rn,component:__NT.c("cronometro"),keywords:"cronometro timer temporizador pomodoro alarme volta contagem",cats:["dia-a-dia"]},{id:"listas",name:"Compras e tarefas",short:"Listas",desc:"Lista de compras com total e tarefas com data, salvas no aparelho",tag:"mercado",icon:Jo,component:Y2,keywords:"lista compras mercado tarefas checklist preco total",cats:["dia-a-dia"]},{id:"habitos",name:"Rastreador de hábitos",short:"Hábitos",desc:"Sequência, força do hábito, mapa de calor de 15 semanas, lembretes e calendário",tag:"rotina",icon:__NT.icon("habitos"),component:__NT.c("habitos"),keywords:"habitos rastreador rotina sequencia streak calendario meta saude exercicio leitura",cats:["dia-a-dia"]},{id:"receitas",name:"Receitas",short:"Receitas",desc:"62 receitas detalhadas com porções ajustáveis, modo cozinhar e vídeo",tag:"cozinha",icon:__NT.icon("receitas"),component:__NT.c("receitas"),keywords:"receitas receita comida cozinha bolo feijoada moqueca brigadeiro frango chocolate ingredientes como fazer prato almoco jantar sobremesa",cats:["dia-a-dia","lazer"]},{id:"rastreio",name:"Rastrear encomenda",short:"Rastreio",desc:"Cole o código e abra o rastreio oficial da transportadora",tag:"encomenda",icon:__NT.icon("rastreio"),component:__NT.c("rastreio"),keywords:"rastrear encomenda correios jadlog loggi azul cargo total express shopee mercado livre pacote entrega codigo",cats:["dia-a-dia"]},{id:"velocidade",name:"Teste de velocidade",short:"Velocidade",desc:"Download, upload, ping e jitter da sua internet, medidos no aparelho",tag:"internet",icon:__NT.icon("velocidade"),component:__NT.c("velocidade"),keywords:"teste velocidade internet wifi download upload ping jitter mbps conexao banda larga 4g 5g speedtest",cats:["dia-a-dia"]},{id:"sons",name:"Sons para relaxar",short:"Sons",desc:"Chuva, mar, floresta e cantos reais de pássaros brasileiros para relaxar",tag:"dormir",icon:__NT.icon("sons"),component:__NT.c("sons"),keywords:"passaros canto bem-te-vi sabia joao-de-barro som chuva relaxar dormir mar floresta ruido branco rosa trovao meditacao calma",cats:["lazer"]},{id:"farmacia",name:"Farmácia perto",short:"Farmácia",desc:"Farmácias, hospitais, clínicas e postos perto de você, com rota e filtro 24h",tag:"perto de mim",icon:__NT.icon("farmacia"),component:__NT.c("farmacia"),keywords:"farmacia perto hospital clinica posto saude emergencia remedio mapa rota",cats:["lugares","dia-a-dia"]},{id:"socorros",name:"Primeiros socorros",short:"Socorros",nav:"Socorros",desc:"16 guias passo a passo: engasgo, RCP com ritmo, queimadura, alergia grave e mais, com 192/193/190",tag:"emergência",icon:__NT.icon("socorros"),component:__NT.c("socorros"),keywords:"primeiros socorros emergencia engasgo heimlich rcp parada cardiaca sangramento queimadura desmaio convulsao picada cobra escorpiao afogamento choque eletrico fratura infarto avc samu 192 alergia anafilaxia intoxicacao envenenamento nariz bebe crianca",cats:["dia-a-dia"]},{id:"mapa",name:"Mapa-múndi e capitais",short:"Capitais",desc:"Ficha completa de cada país, evolução do mundo e do território do Brasil animada ano a ano, e quiz de capitais",tag:"geografia",icon:__NT.icon("mapa"),component:__NT.c("mapa"),keywords:"mapa mundi paises capitais bandeiras geografia quiz moeda idioma linguas etnias povos curiosidades pontos turisticos turismo historia evolucao fronteiras antigas continente populacao fuso evolucao territorial brasil tordesilhas capitanias bandeiras acre cisplatina uruguai tratado madri historia do brasil",cats:["estudo","lugares"]},{id:"distancia",name:"Distância entre lugares",short:"Distância",nav:"Distância",desc:"Km por estrada e em linha reta, tempo de viagem e custo de combustível",tag:"viagem",icon:__NT.icon("distancia"),component:__NT.c("distancia"),keywords:"distancia lugares cidades km quilometros rota estrada tempo viagem combustivel custo gasolina de onde para onde",cats:["lugares"]},{id:"guia",name:"Guia turístico",short:"Turismo",nav:"Turismo",desc:"Atrações de qualquer cidade, com foto, categorias, favoritos e roteiro do dia",tag:"viagem",icon:__NT.icon("guia"),component:__NT.c("guia"),keywords:"guia turistico turismo viagem cidade pontos turisticos atracoes museu praia passeio ferias o que fazer",cats:["lugares","lazer"]},{id:"flashcards",name:"Flashcards",short:"Flashcards",desc:"Cartões reais de vários temas, com contagem exata por tema: aprender, teste e combinar",tag:"estudar",icon:__NT.icon("flashcards"),component:__NT.c("flashcards"),keywords:"flashcards cartoes estudo revisar memorizar ingles espanhol tabuada matematica capitais ciencias historia geografia literatura pergunta resposta bilhao",cats:["estudo"]},{id:"libras",name:"Libras",short:"Libras",desc:"Tradutor de português para Libras com avatar, alfabeto manual e sinais do dia a dia",tag:"traduzir",icon:__NT.icon("libras"),component:__NT.c("libras"),keywords:"libras tradutor lingua de sinais surdo surda acessibilidade vlibras alfabeto manual datilologia sinais maos",cats:["dia-a-dia","texto","estudo"]},{id:"wikipedia",name:"Wikipédia de bolso",short:"Wikipédia",nav:"Wiki",desc:"Revista da Wikipédia: mais lidos, temas, feed de artigos aleatórios um por tela e salvar offline",tag:"ler e aprender",icon:__NT.icon("wikipedia"),component:__NT.c("wikipedia"),keywords:"wikipedia enciclopedia artigo buscar ler conhecimento historia ciencia",cats:["estudo"]},{id:"atlas",name:"Atlas de idiomas",short:"Idiomas",desc:"Línguas do mundo por família e escrita, com frases úteis para ouvir",tag:"línguas do mundo",icon:__NT.icon("atlas"),component:__NT.c("atlas"),keywords:"atlas idiomas linguas mundo paises familia escrita frases ingles espanhol japones guarani",cats:["estudo","lugares"]},{id:"invencoes",name:"Linha do tempo das invenções",short:"Invenções",nav:"Invenções",desc:"Mais de 100 invenções reais com ficha e foto: da agricultura ao smartphone, quem fez, onde e por que mudou o mundo",tag:"história",icon:__NT.icon("invencoes"),component:__NT.c("invencoes"),keywords:"invencoes linha do tempo historia inventor roda telefone aviao internet vacina",cats:["estudo"]},{id:"cientistas",name:"Cientistas",short:"Cientistas",desc:"Centenas de cientistas do Brasil e do mundo, com fotos e descobertas",tag:"descobertas",icon:__NT.icon("cientistas"),component:__NT.c("cientistas"),keywords:"cientistas mulheres brasileiros marie curie bertha lutz cesar lattes ciencia descoberta nobel",cats:["estudo"]},{id:"letras",name:"Letras de música",short:"Letras",desc:"Letra completa pelo nome, artista ou trecho, com capa do álbum, sincronizada, favoritas e compartilhar",tag:"cantar junto",icon:__NT.icon("letras"),component:__NT.c("letras"),keywords:"letras de musica letra musica artista trecho cantar karaoke sincronizada lrclib",cats:["lazer"]},{id:"citacoes",name:"Citações",short:"Citações",desc:"Versos e frases de Camões, Pessoa, Clarice e mais, com citação do dia, cartão e favoritas",tag:"poesia",icon:__NT.icon("citacoes"),component:__NT.c("citacoes"),keywords:"citacoes poesia versos frases camoes pessoa castro alves bilac shakespeare clarice",cats:["lazer","texto"]},{id:"quadros",name:"Arte",short:"Arte",desc:"Obras em alta resolução, artistas, movimentos, museus, linha do tempo e quiz",tag:"arte",icon:__NT.icon("quadros"),component:__NT.c("quadros"),keywords:"arte quadros pinturas estilos impressionismo barroco renascimento museu van gogh monet quiz artistas obras",cats:["lazer","estudo"]},{id:"transporte",name:"Ônibus e metrô",short:"Ônibus/metrô",desc:"Horários, linhas, pontos perto e trajeto de ônibus/metrô da sua cidade ou de onde você quer ir",tag:"transporte",icon:__NT.icon("transporte"),component:__NT.c("transporte"),keywords:"onibus metro trem vlt horario de onibus transporte publico linhas estacoes ponto de onibus trajeto rota passagem tarifa metro bahia salvador candeias",cats:["dia-a-dia","lugares"]},{id:"codigo-barras",name:"Leitor de código de barras",short:"Cód. barras",desc:"Ler produto e boleto pela câmera ou foto, copiar o número e guardar o histórico",tag:"escanear",icon:__NT.icon("codigo-barras"),component:__NT.c("codigo-barras"),keywords:"codigo de barras leitor escanear camera ean produto boleto linha digitavel preco mercado loja scanner",cats:["dia-a-dia"]},{id:"etiquetas",name:"Etiquetas para lojas",short:"Etiquetas",desc:"Etiquetas de preço com código de barras para imprimir, em lote e vários modelos",tag:"loja",icon:__NT.icon("etiquetas"),component:__NT.c("etiquetas"),keywords:"etiqueta etiquetas preco loja gondola codigo de barras imprimir pdf promocao produto mercado precificador",cats:["dia-a-dia"]},{id:"treino",name:"Plano de treino em casa",short:"Treino",desc:"81 exercícios com avatar animado mostrando como faz, planos semanais e treino guiado",tag:"saúde",icon:__NT.icon("treino"),component:__NT.c("treino"),keywords:"treino em casa exercicios academia musculacao flexao agachamento plano semanal saude emagrecer ganhar massa abdominal",cats:["dia-a-dia","lazer"]},{id:"imc",name:"Calcular IMC",short:"IMC",desc:"Índice de massa corporal pelo peso e altura, com faixa, barra visual, peso ideal e histórico salvo",tag:"saúde",icon:__NT.icon("imc"),component:__NT.c("imc"),keywords:"imc indice massa corporal peso altura obesidade sobrepeso peso ideal saude calcular bmi emagrecer",cats:["dia-a-dia"]},{id:"fake-news",name:"Detector de fake news",short:"Fake news",desc:"Cole a notícia ou o link: sinais de alerta, nível de risco e onde checar",tag:"checar antes",icon:__NT.icon("fake-news"),component:__NT.c("fake-news"),keywords:"fake news noticia falsa boato checagem detector verdade mentira whatsapp corrente golpe verificar aos fatos lupa",cats:["dia-a-dia","texto"]},{id:"simbolos",name:"Símbolos e fontes",short:"Símbolos",desc:"894 símbolos, kaomojis, fontes decorativas e molduras para copiar e colar",tag:"copiar",icon:__NT.icon("simbolos"),component:__NT.c("simbolos"),keywords:"simbolos fontes letras decorativas kaomoji copiar colar coracao estrela seta moeda fonte bonita nick bio",cats:["texto","lazer"]},{id:"plantas",name:"Plantas e plantio",short:"Plantas",nav:"Plantas",desc:"O que plantar em cada mês, sol, rega, colheita — e identificar a planta pela folha",tag:"horta",icon:__NT.icon("plantas"),component:__NT.c("plantas"),keywords:"identificar folha planta foto reconhecer plantas plantio horta calendario plantar mes lua rega sol colheita tomate alface tempero muda semente jardinagem",cats:["dia-a-dia","lugares"]},{id:"calculadora",name:"Calculadora",short:"Calculadora",nav:"Calc.",desc:"Básica com porcentagem fácil e científica, com histórico das contas",tag:"contas",icon:Wr,component:Zg,keywords:"calculadora conta soma porcentagem raiz cientifica matematica",cats:["dia-a-dia"]},{id:"remover-fundo",name:"Remover fundo",short:"Sem fundo",nav:"Sem fundo",desc:"Tirar o fundo da foto e baixar PNG transparente, no aparelho",tag:"foto → PNG",icon:__NT.icon("remover-fundo"),component:__NT.c("remover-fundo"),keywords:"remover fundo foto imagem transparente png recortar pessoa produto fundo branco apagar fundo",cats:["dia-a-dia"]}],Z7=["Lua nova","Lua crescente","Quarto crescente","Lua gibosa crescente","Lua cheia","Lua gibosa minguante","Quarto minguante","Lua minguante"];function __UxClock(){let[n,s]=I(()=>new Date);me(()=>{let id=setInterval(()=>s(new Date),10000);return()=>clearInterval(id)},[]);let hora=new Intl.DateTimeFormat("pt-BR",{hour:"2-digit",minute:"2-digit"}).format(n),data=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(n);data=data.charAt(0).toUpperCase()+data.slice(1);return d("div",{className:"ux-clock","aria-label":"Horário local: "+hora+", "+data,children:[d("span",{className:"ux-clock-time",children:[d("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":!0,children:[u("circle",{cx:12,cy:12,r:9}),u("path",{d:"M12 7v5l3 2"})]}),u("time",{dateTime:n.toISOString(),children:hora})]}),u("span",{className:"ux-clock-date",children:data})]})}
 function __wxCond(code,isDay){if(code===0)return isDay?"Céu limpo":"Noite limpa";if(code===1)return"Quase limpo";if(code===2)return"Parcialmente nublado";if(code===3)return"Nublado";if(code===45||code===48)return"Neblina";if(code>=51&&code<=57)return"Garoa";if(code>=61&&code<=67)return"Chuva";if(code>=71&&code<=77)return"Neve";if(code>=80&&code<=82)return"Pancadas de chuva";if(code===85||code===86)return"Pancadas de neve";if(code>=95)return"Trovoada";return"Tempo variável"}
 function __wxUv(v){if(v==null||isNaN(v))return{label:"—",color:"#8fb996"};if(v<3)return{label:"baixo",color:"#2e7d4f"};if(v<6)return{label:"moderado",color:"#c9a227"};if(v<8)return{label:"alto",color:"#e07b24"};if(v<11)return{label:"muito alto",color:"#c0392b"};return{label:"extremo",color:"#7d3c98"}}
 function __wxIcon(code,isDay){var p=[],cloud="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z",cloudUp="M4 14.9A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.24";function path(dd,sw){p.push(sw?u("path",{d:dd,strokeWidth:sw}):u("path",{d:dd}))}if(code===0||code===1){if(isDay){p.push(u("circle",{cx:12,cy:12,r:4}));path("M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4")}else path("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z")}else if(code===2){if(isDay){p.push(u("circle",{cx:8,cy:8,r:3.2}));path("M8 2.5v1.6M2.5 8h1.6M4.1 4.1l1.1 1.1M11.9 4.1l-1.1 1.1")}else path("M7 3l.9 2.1L10 6l-2.1.9L7 9l-.9-2.1L4 6l2.1-.9L7 3Z");path("M10.5 20.5h7.2a3.8 3.8 0 0 0 .7-7.5 5.2 5.2 0 0 0-9.9 1.2 3.4 3.4 0 0 0 2 6.3Z")}else if(code===45||code===48){path("M17.5 17H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z");path("M6 20.5h12M9 23h6")}else if(code>=51&&code<=57){path(cloudUp);path("M8 18v1.6M12.5 18v1.6M17 18v1.6")}else if((code>=61&&code<=67)||(code>=80&&code<=82)){path(cloudUp);path("M8 17.5l-1 3M12.5 17.5l-1 3M17 17.5l-1 3")}else if((code>=71&&code<=77)||code===85||code===86){path(cloudUp);path("M8 18.5h.01M12.5 20.5h.01M17 18.5h.01",2.8)}else if(code>=95){path(cloudUp);path("M12.8 14l-2.8 4h3l-2.3 4")}else path(cloud);return d("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.7,strokeLinecap:"round",strokeLinejoin:"round",className:"ux-now-wx-ic","aria-hidden":!0,children:p})}
@@ -56422,6 +56833,22 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
 .ux-mode-name{font-size:14px;font-weight:650}
 .ux-mode-rowstar{position:absolute;top:.35rem;right:.35rem;width:36px;height:36px;border-radius:999px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(3px);box-shadow:0 3px 10px rgba(0,0,0,.16)}
 .ux-mode-rowstar svg{width:17px;height:17px}
+/* temas deslizáveis, como o deck: arrastar o dedo sobre os cards
+   destaca o tema sob o dedo e soltar aplica. touch-action pan-y
+   deixa a rolagem vertical da lista continuar funcionando. */
+.ux-modes-list{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ux-mode-main{touch-action:pan-y}
+.ux-mode-row{transition:transform .16s ease,opacity .16s ease,box-shadow .16s ease,border-color .16s ease}
+.ux-modes-list.arrastando{cursor:grabbing}
+.ux-modes-list.arrastando .ux-mode-row{opacity:.72}
+.ux-modes-list.arrastando .ux-mode-row.alvo{
+  opacity:1;z-index:2;transform:scale(1.04);border-color:var(--accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 55%,transparent),0 14px 28px rgba(0,0,0,.22);
+}
+@media(prefers-reduced-motion:reduce){
+  .ux-mode-row{transition:none}
+  .ux-modes-list.arrastando .ux-mode-row.alvo{transform:none}
+}
 @media(prefers-reduced-motion:reduce){
   .ux-mode-star,.ux-modes-chip,.ux-mode-toast{transition:none}
   .ux-mode-star:active,.ux-modes-chip:active{transform:none}
@@ -56621,7 +57048,12 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     document.documentElement.setAttribute("data-theme",t);
     try{localStorage.setItem("utilixs-tema",t);}catch(e){}
     syncThemeBtn();syncStar();
-    if(sheetOpen)renderList();
+    if(sheetOpen){
+      /* aplicar não pode fazer a lista pular de volta ao topo */
+      var rolagem=listEl?listEl.scrollTop:0;
+      renderList();
+      if(listEl)listEl.scrollTop=rolagem;
+    }
   }
 
   /* ---- aviso curto ---- */
@@ -56768,7 +57200,7 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
       '<div class="ux-modes-sheet" role="dialog" aria-modal="true" aria-label="Temas">'+
         '<div class="ux-modes-head"><div>'+
           '<h2>Temas</h2>'+
-          '<p>'+order.length+' temas com prévia · toque num para aplicar na hora, na estrela para favoritar</p>'+
+          '<p>'+order.length+' temas com prévia · toque num, ou arraste sobre os temas e solte, para aplicar na hora · estrela para favoritar</p>'+
         '</div>'+
         '<button type="button" class="ux-modes-close" aria-label="Fechar a lista de temas">'+
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'+
@@ -56787,6 +57219,71 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     chipFavs.addEventListener("click",function(){filterFavs=true;renderList();});
     searchEl=overlay.querySelector(".ux-modes-search");
     searchEl.addEventListener("input",function(){searchTerm=searchEl.value;renderList();});
+    /* Temas deslizáveis, como o deck: arrastar o dedo (ou o mouse)
+       sobre os cards destaca o tema sob o dedo e, ao soltar,
+       aplica esse tema. Toque simples continua aplicando na hora
+       e a rolagem vertical continua rolando (touch-action pan-y:
+       arrasto para cima/baixo vira rolagem e cancela o deslize;
+       o deslize pega no arrasto de lado sobre os cards). */
+    var arrastoTema=null,suprimirCliqueTemaAte=0;
+    function marcarTemaAlvo(row){
+      var linhas=listEl.querySelectorAll(".ux-mode-row.alvo");
+      for(var i=0;i<linhas.length;i++)if(linhas[i]!==row)linhas[i].classList.remove("alvo");
+      if(row)row.classList.add("alvo");
+    }
+    function temaSobDedo(e){
+      var el=document.elementFromPoint(e.clientX,e.clientY);
+      var row=el&&el.closest?el.closest(".ux-mode-row"):null;
+      return row&&listEl.contains(row)?row:null;
+    }
+    listEl.addEventListener("click",function(e){
+      if(Date.now()<suprimirCliqueTemaAte){e.preventDefault();e.stopPropagation();}
+    },true);
+    listEl.addEventListener("pointerdown",function(e){
+      if(e.button!==undefined&&e.button!==0)return;
+      if(!e.target.closest||e.target.closest(".ux-mode-rowstar"))return;
+      var row=e.target.closest(".ux-mode-row");
+      if(!row)return;
+      arrastoTema={id:e.pointerId,x0:e.clientX,y0:e.clientY,ativo:false,
+        mouse:e.pointerType==="mouse",alvo:row};
+    });
+    listEl.addEventListener("pointermove",function(e){
+      if(!arrastoTema||e.pointerId!==arrastoTema.id)return;
+      var dx=e.clientX-arrastoTema.x0,dy=e.clientY-arrastoTema.y0;
+      if(!arrastoTema.ativo){
+        var pegou=arrastoTema.mouse
+          ?Math.sqrt(dx*dx+dy*dy)>=10
+          :Math.abs(dx)>=10&&Math.abs(dx)>Math.abs(dy)*1.15;
+        if(!pegou)return;
+        arrastoTema.ativo=true;
+        listEl.classList.add("arrastando");
+        try{listEl.setPointerCapture(e.pointerId);}catch(err){}
+        marcarTemaAlvo(arrastoTema.alvo);
+      }
+      e.preventDefault();
+      var row=temaSobDedo(e);
+      if(row&&row!==arrastoTema.alvo){
+        arrastoTema.alvo=row;
+        marcarTemaAlvo(row);
+      }
+    });
+    function soltarTema(e,cancelado){
+      if(!arrastoTema||e.pointerId!==arrastoTema.id)return;
+      var era=arrastoTema.ativo,alvo=arrastoTema.alvo;
+      arrastoTema=null;
+      if(!era)return;
+      listEl.classList.remove("arrastando");
+      marcarTemaAlvo(null);
+      /* o clique que vem logo depois do pointerup é segurado
+         para não aplicar de novo o tema onde o dedo começou */
+      suprimirCliqueTemaAte=Date.now()+350;
+      if(!cancelado&&alvo){
+        var t=alvo.getAttribute("data-tema");
+        if(t&&Object.prototype.hasOwnProperty.call(names,t))apply(t);
+      }
+    }
+    listEl.addEventListener("pointerup",function(e){soltarTema(e,false);});
+    listEl.addEventListener("pointercancel",function(e){soltarTema(e,true);});
     overlay.querySelector(".ux-modes-close").addEventListener("click",closeSheet);
     overlay.addEventListener("click",function(e){if(e.target===overlay)closeSheet();});
     overlay.addEventListener("keydown",function(e){
@@ -56822,6 +57319,7 @@ html[data-theme="cafe"] .ux-mode-star.on{color:#a8741f}
     shown.forEach(function(t){
       var row=document.createElement("div");
       row.className="ux-mode-row"+(t===cur?" atual":"");
+      row.setAttribute("data-tema",t);
       var main=document.createElement("button");
       main.type="button";main.className="ux-mode-main";
       main.setAttribute("aria-label","Aplicar o tema "+names[t]+(t===cur?" (atual)":""));
@@ -67813,7 +68311,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.25";
+var UTILIXS_VERSAO="6.31";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -69520,7 +70018,10 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
 /* ===== Escalação com foto (pedido do Jean, 18/12/2026): foto real da
    fonte quando houver (ESPN/TheSportsDB); sem foto, a camisa do time
    com o número, também da ESPN. Nunca foto de outra pessoa. ===== */
-.nt-root .sp-pitch{height:640px;border-radius:20px;
+.nt-root .sp-pitch-head{font-size:14px;font-weight:800;color:var(--ink);margin:14px 2px 7px}
+.nt-root .sp-pitch-head:first-child{margin-top:2px}
+.nt-root .sp-pitch-head span{font-weight:650;color:var(--dim)}
+.nt-root .sp-pitch{height:520px;border-radius:20px;margin-bottom:4px;
   background:
     radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%),
     repeating-linear-gradient(180deg,#2f8549 0 64px,#2a7a42 64px 128px);
@@ -69533,8 +70034,8 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
 .nt-root .sp-pitch-small.bottom{bottom:-2px;border-bottom:none}
 .nt-root .sp-pitch-spot{position:absolute;left:50%;width:7px;height:7px;border-radius:50%;
   background:rgba(255,255,255,.85);transform:translate(-50%,-50%);z-index:1}
-.nt-root .sp-dot-p{width:84px;gap:3px}
-.nt-root .sp-face{position:relative;width:50px;height:50px;border-radius:50%;flex-shrink:0;
+.nt-root .sp-dot-p{width:82px;gap:3px}
+.nt-root .sp-face{position:relative;width:52px;height:52px;border-radius:50%;flex-shrink:0;
   background:#f2f5f2;border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.4);
   display:flex;align-items:center;justify-content:center;overflow:visible}
 .nt-root .sp-face img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:top center;display:block}
@@ -69546,17 +70047,21 @@ html.ux-no-apk .ux-modes-bg{overscroll-behavior:contain}
 .nt-root .sp-face .sp-face-disc{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;
   justify-content:center;color:#fff;font-size:16px;font-weight:800;font-style:normal;
   text-shadow:0 1px 2px rgba(0,0,0,.55)}
-.nt-root .sp-dot-p>span.sp-dot-name{font-size:11px;font-weight:750;background:rgba(6,24,15,.55);
-  border-radius:999px;padding:2px 8px;max-width:84px}
+.nt-root .sp-dot-p>span.sp-dot-name{font-size:11px;font-weight:750;background:rgba(6,24,15,.62);
+  border-radius:999px;padding:2px 8px;max-width:82px}
+.nt-root .sp-pnum{min-width:26px;text-align:center;font-size:13px;font-weight:800;
+  color:var(--ink);font-variant-numeric:tabular-nums;flex-shrink:0}
 .nt-root .sp-player .sp-face{width:38px;height:38px;border-width:2px;box-shadow:0 2px 7px rgba(0,0,0,.22)}
 .nt-root .sp-player .sp-face .sp-face-num{min-width:18px;height:18px;font-size:10px;right:-4px;bottom:-2px}
 .nt-root .sp-player{gap:10px;padding:6px 0}
 .nt-root .sp-foto-cred{margin:8px 2px 2px;font-size:12px;color:var(--dim)}
 @media(max-width:480px){
-  .nt-root .sp-pitch{height:570px}
-  .nt-root .sp-dot-p{width:70px}
-  .nt-root .sp-face{width:44px;height:44px}
-  .nt-root .sp-dot-p>span.sp-dot-name{max-width:70px;font-size:10px;padding:2px 6px}
+  .nt-root .sp-pitch{height:470px}
+  .nt-root .sp-dot-p{width:68px}
+  .nt-root .sp-face{width:46px;height:46px}
+  .nt-root .sp-face .sp-face-num{min-width:20px;height:20px;font-size:10.5px}
+  .nt-root .sp-dot-p>span.sp-dot-name{max-width:68px;font-size:10.5px;padding:2px 6px}
+  .nt-root .sp-player .sp-face{width:40px;height:40px}
 }
 </style>
 <style id="utilie-notif-switch">
@@ -70173,6 +70678,27 @@ html[data-theme][data-theme] body hr{
 .fb-mini-item{display:flex;flex-direction:column;min-width:0}
 .fb-mini-item .sp-fixada-liga{margin:0 2px 4px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb-mini-item .fb-mini-wrap{flex:1}
+/* Nome da liga acima de cada card (lista por horário, não por liga) */
+.fb-mini-liga-row{display:flex;align-items:center;gap:6px;margin:0 2px 4px;min-width:0}
+.fb-mini-item .fb-mini-liga-row .sp-fixada-liga{flex:1;min-width:0;margin:0}
+.fb-mini-table-btn{flex-shrink:0;font-size:11px;padding:0;line-height:1.3}
+/* Canal de transmissão no card, só quando a fonte informa */
+.fb-mini-tv{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0;
+  font-size:10.5px;font-weight:650;line-height:1.25;
+  color:color-mix(in srgb,var(--ink) 72%,var(--panel))}
+.fb-mini-tv svg{width:13px;height:13px;flex-shrink:0}
+.fb-mini-tv>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Notícias da F1 traduzidas, com a fonte nomeada em cada uma */
+.f1-news-list{display:flex;flex-direction:column;gap:8px}
+.f1-news{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);
+  background:var(--panel);border:1px solid color-mix(in srgb,var(--card-border) 75%,transparent);
+  border-radius:14px;padding:10px 12px}
+.f1-news img{width:76px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0}
+.f1-news-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f1-news-txt b{font-size:14.5px;line-height:1.35}
+.f1-news-txt>span{font-size:12.5px;line-height:1.45;color:color-mix(in srgb,var(--ink) 74%,var(--panel));
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.f1-news-txt small{font-size:11px;font-weight:700;color:var(--accent)}
 .fb-mini-find-grid{margin-top:8px}
 
 /* Liga sem cartão em volta: quem aparece é o card de cada jogo */
@@ -70759,6 +71285,591 @@ html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][dat
   html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .rd-grid .rd-card{box-shadow:none!important}
 }
 </style>
+
+<style id="utilixs-deck-liquido">
+/* ===== Deck líquido (referência em vídeo do Jean) =====
+   Barra inferior limpa, só ícones: o item ativo vira um círculo
+   elevado encaixado num recorte côncavo em U na borda superior
+   da barra e desliza entre os itens com morph líquido (a bolha
+   estica e o recorte alarga no caminho, assentando com um leve
+   balanço). Inativos ficam apagados. Cores lidas do deck de cada
+   tema (fundo, moldura e pílula ativa), então segue os 123 temas.
+   Ligado por padrão; as opções deslizam arrastando o dedo sobre
+   o deck (a bolha acompanha e soltar escolhe a opção). O
+   disjuntor fica escondido no menu de ferramentas: ligado é
+   este deck novo deslizante, desligado é SEM deck nenhum (não
+   volta o deck antigo). A escolha fica guardada neste aparelho. */
+html.ux-deck-liquido-on body{padding-bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-deck-liquido-on body.rd-mini-on{padding-bottom:calc(214px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-deck-liquido-on body:has(.rd-player){padding-bottom:calc(222px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+/* Desligado = sem deck nenhum: some da tela e libera o espaço */
+html.ux-sem-deck body .ux-deck{display:none!important}
+html.ux-sem-deck body{padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-sem-deck body.rd-mini-on{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-sem-deck body:has(.rd-player){padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-sem-deck body .rd-mini,html.ux-sem-deck body .rd-player,
+html.ux-sem-deck body .cr-mini{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+html.ux-sem-deck body .cr-toast{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+html.ux-deck-liquido-on body:not(.ux-deck-oculto) .rd-mini,
+html.ux-deck-liquido-on body:not(.ux-deck-oculto) .rd-player,
+html.ux-deck-liquido-on body:not(.ux-deck-oculto) .cr-mini{
+  bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html.ux-no-apk.ux-deck-liquido-on body{padding-bottom:142px}
+html.ux-no-apk.ux-deck-liquido-on body.rd-mini-on{padding-bottom:214px}
+html.ux-no-apk.ux-deck-liquido-on body:has(.rd-player){padding-bottom:222px}
+html.ux-no-apk.ux-sem-deck body{padding-bottom:24px}
+html.ux-no-apk.ux-sem-deck body.rd-mini-on{padding-bottom:96px}
+html.ux-no-apk.ux-sem-deck body:has(.rd-player){padding-bottom:104px}
+html.ux-no-apk.ux-sem-deck body .rd-mini,html.ux-no-apk.ux-sem-deck body .rd-player,
+html.ux-no-apk.ux-sem-deck body .cr-mini,html.ux-no-apk.ux-sem-deck body .cr-toast{bottom:12px!important}
+html.ux-no-apk.ux-deck-liquido-on body:not(.ux-deck-oculto) .rd-mini,
+html.ux-no-apk.ux-deck-liquido-on body:not(.ux-deck-oculto) .rd-player,
+html.ux-no-apk.ux-deck-liquido-on body:not(.ux-deck-oculto) .cr-mini{bottom:102px}
+
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  width:min(500px,calc(100vw - 24px));height:88px;padding:0;gap:0;overflow:visible;
+}
+.ux-deck-forma,.ux-deck-bolha{display:none}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-forma{
+  display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+  z-index:0;pointer-events:none;filter:drop-shadow(0 16px 26px rgba(0,0,0,.20));
+}
+.ux-deck-forma path{
+  fill:var(--dl-bg,var(--panel));stroke:var(--dl-frame,var(--border));stroke-width:2.5;
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-bolha{
+  display:flex;align-items:center;justify-content:center;
+  position:absolute;left:0;top:22px;width:54px;height:54px;margin:-27px 0 0 -27px;
+  border-radius:999px;z-index:3;pointer-events:none;
+  background:var(--dl-bolha,var(--strong,var(--accent)));
+  color:var(--dl-bolha-ink,var(--on-strong,#fff));
+  border:2.5px solid var(--dl-frame,var(--border));
+  box-shadow:0 10px 22px rgba(0,0,0,.22);will-change:transform;
+}
+.ux-deck-bolha svg{width:23px;height:23px;flex-shrink:0}
+.ux-deck-bolha-icone{display:flex;animation:ux-dl-pop .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes ux-dl-pop{
+  0%{transform:scale(.55) rotate(-8deg);opacity:.35}
+  60%{transform:scale(1.12) rotate(2deg);opacity:1}
+  100%{transform:scale(1) rotate(0);opacity:1}
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn{
+  position:relative;z-index:2;height:88px;padding:37px 1px 0;justify-content:flex-start;gap:3px;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:18px!important;opacity:1;
+  transition:opacity .25s ease,color .25s ease;
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn span{
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:9.5px;font-weight:600;line-height:1.15;opacity:.92;
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn.ativo span{
+  opacity:1;font-weight:700;color:var(--ink);
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn::after{display:none}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn svg{
+  width:22px;height:22px;padding:0;background:transparent!important;border:0!important;
+  box-shadow:none!important;color:inherit!important;opacity:.55;
+  transition:opacity .2s ease,transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn:hover svg{opacity:.88}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn.ativo svg{
+  opacity:0;transform:translateY(-14px) scale(.6);
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn:focus-visible{
+  outline:2px solid var(--accent);outline-offset:-4px;
+}
+
+/* Arrastar o dedo sobre o deck: a bolha acompanha, a opção sob
+   ela ganha destaque e soltar escolhe. touch-action pan-y deixa
+   a rolagem vertical da página continuar funcionando. */
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn{touch-action:pan-y}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido.ux-deck-arrastando{cursor:grabbing}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido.ux-deck-arrastando .ux-deck-btn.ativo:not(.alvo) svg{
+  opacity:.55;transform:none;
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido.ux-deck-arrastando .ux-deck-btn.alvo svg{
+  opacity:0;transform:translateY(-14px) scale(.6);
+}
+html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido.ux-deck-arrastando .ux-deck-btn.alvo span{
+  opacity:1;font-weight:700;color:var(--ink);
+}
+
+/* Opção do deck deslizante só no menu de ferramentas:
+   disjuntor moderno e pequeno, escondido da tela principal. */
+.ux-deck-opcao{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-top:14px;padding:10px 12px;border-radius:14px;cursor:pointer;
+  background:var(--panel);color:var(--ink);border:1.5px solid var(--border);
+  font-family:"Jost",system-ui,sans-serif;text-align:left;
+}
+.ux-deck-opcao-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ux-deck-opcao-txt b{font-size:13px;font-weight:650;line-height:1.2}
+.ux-deck-opcao-txt small{font-size:11.5px;line-height:1.25;color:var(--dim)}
+html[data-theme][data-theme][data-theme] body .ux-deck-opcao-switch{
+  flex-shrink:0;width:40px!important;height:22px!important;padding:2px!important;
+  border-radius:8px!important;border:1.5px solid var(--ux-frame,var(--border))!important;
+  box-shadow:none!important;background:var(--panel-2,var(--border))!important;
+  display:flex;align-items:center;justify-content:flex-start;cursor:pointer;
+  transition:background .25s ease;
+}
+.ux-deck-opcao-switch i{
+  display:block;width:16px;height:16px;border-radius:5px;
+  background-color:var(--panel);
+  background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px);
+  border:1.5px solid var(--ux-frame,var(--border));
+  transition:transform .28s cubic-bezier(.34,1.4,.64,1),background-color .25s ease;
+}
+html[data-theme][data-theme][data-theme] body .ux-deck-opcao-switch[aria-checked="true"]{
+  background:var(--strong,var(--accent))!important;
+}
+.ux-deck-opcao-switch[aria-checked="true"] i{
+  transform:translateX(18px);background-color:var(--on-strong,#fff);
+}
+@media(prefers-reduced-motion:reduce){
+  .ux-deck-bolha-icone{animation:none}
+  .ux-deck-opcao-switch i{transition:none}
+  html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn,
+  html[data-theme][data-theme][data-theme] body .ux-deck.ux-deck-liquido .ux-deck-btn svg{transition:none}
+}
+@media print{.ux-deck-opcao{display:none}}
+</style>
+<script>
+(function(){
+  /* Deck líquido: reaproveita os 5 botões e ações do deck atual,
+     só muda a forma — ícones com nomes, bolha elevada no
+     recorte em U deslizando com mola (morph líquido) até o item
+     ativo. A preferência fica em utilixs:deck-liquido; ligado é
+     este deck novo, desligado é sem deck nenhum. */
+  var deck=document.querySelector(".ux-deck");
+  if(!deck)return;
+  var botoes=Array.prototype.slice.call(deck.querySelectorAll(".ux-deck-btn"));
+  if(botoes.length!==5)return;
+  var reduzido=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var ligado=true;
+  try{ligado=localStorage.getItem("utilixs:deck-liquido")!=="0";}catch(e){}
+
+  var forma=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  forma.setAttribute("class","ux-deck-forma");
+  forma.setAttribute("aria-hidden","true");
+  forma.setAttribute("preserveAspectRatio","none");
+  var caminho=document.createElementNS("http://www.w3.org/2000/svg","path");
+  forma.appendChild(caminho);
+  deck.appendChild(forma);
+  var bolha=document.createElement("div");
+  bolha.className="ux-deck-bolha";
+  bolha.setAttribute("aria-hidden","true");
+  deck.appendChild(bolha);
+
+  var x=0,vel=0,alvo=0,raf=null,ultimoT=0,ativoIdx=-1;
+  var arrasto=null,suprimirCliqueAte=0;
+
+  function indiceAtivo(){
+    for(var i=0;i<botoes.length;i++)if(botoes[i].classList.contains("ativo"))return i;
+    return 0;
+  }
+  function centro(i){
+    var b=botoes[i];
+    return b.offsetLeft+b.offsetWidth/2;
+  }
+  function transparente(c){
+    return !c||c==="transparent"||c==="rgba(0, 0, 0, 0)";
+  }
+  /* Lê as cores que o tema dá ao deck (fundo, moldura e pílula
+     ativa) tirando a classe líquida por um instante, sem pintar
+     no meio — a forma e a bolha herdam essas cores. */
+  function lerCores(){
+    if(!ligado)return;
+    deck.classList.remove("ux-deck-liquido");
+    var cs=getComputedStyle(deck);
+    var fundo=cs.backgroundColor,moldura=cs.borderTopColor;
+    var ativo=botoes[indiceAtivo()],csA=getComputedStyle(ativo);
+    var bolhaBg=csA.backgroundColor,bolhaInk=csA.color;
+    deck.classList.add("ux-deck-liquido");
+    if(!transparente(fundo))deck.style.setProperty("--dl-bg",fundo);
+    if(!transparente(moldura))deck.style.setProperty("--dl-frame",moldura);
+    if(!transparente(bolhaBg)){
+      deck.style.setProperty("--dl-bolha",bolhaBg);
+      deck.style.setProperty("--dl-bolha-ink",bolhaInk);
+    }else{
+      deck.style.removeProperty("--dl-bolha");
+      deck.style.removeProperty("--dl-bolha-ink");
+    }
+  }
+  function desenhar(){
+    var W=deck.clientWidth||320;
+    forma.setAttribute("viewBox","0 0 "+W+" 88");
+    var estica=Math.min(Math.abs(vel)*0.055,17);
+    var hw=42+estica,prof=50+Math.min(estica*0.35,6);
+    var x1=Math.max(24,x-hw),x2=Math.min(W-24,x+hw);
+    caminho.setAttribute("d",
+      "M27 22 L"+x1.toFixed(1)+" 22 "+
+      "C"+(x-hw*0.62).toFixed(1)+" 22 "+(x-hw*0.58).toFixed(1)+" "+prof.toFixed(1)+" "+x.toFixed(1)+" "+prof.toFixed(1)+" "+
+      "C"+(x+hw*0.58).toFixed(1)+" "+prof.toFixed(1)+" "+(x+hw*0.62).toFixed(1)+" 22 "+x2.toFixed(1)+" 22 "+
+      "L"+(W-27)+" 22 A27 27 0 0 1 "+W+" 49 L"+W+" 61 A27 27 0 0 1 "+(W-27)+" 88 "+
+      "L27 88 A27 27 0 0 1 0 61 L0 49 A27 27 0 0 1 27 22 Z");
+    var sx=1+Math.min(Math.abs(vel)*0.00045,0.3);
+    var sy=1-Math.min(Math.abs(vel)*0.0003,0.18);
+    var mergulho=Math.min(Math.abs(vel)*0.004,4);
+    bolha.style.transform="translate("+x.toFixed(1)+"px,"+mergulho.toFixed(1)+"px) scale("+sx.toFixed(3)+","+sy.toFixed(3)+")";
+  }
+  function parar(){if(raf)cancelAnimationFrame(raf);raf=null;vel=0;}
+  function passo(t){
+    raf=null;
+    var dt=Math.min((t-ultimoT)/1000,0.05)||0.016;
+    ultimoT=t;
+    /* Mola subamortecida: passa um pouquinho e assenta balançando */
+    var k=190,c=19.5,sub=3,h=dt/sub;
+    for(var i=0;i<sub;i++){
+      vel+=((alvo-x)*k-vel*c)*h;
+      x+=vel*h;
+    }
+    if(Math.abs(alvo-x)<0.15&&Math.abs(vel)<3){
+      x=alvo;vel=0;desenhar();return;
+    }
+    desenhar();
+    raf=requestAnimationFrame(passo);
+  }
+  function irPara(i,imediato){
+    alvo=centro(i);
+    if(imediato||reduzido||!ligado){
+      parar();x=alvo;desenhar();return;
+    }
+    if(!raf){ultimoT=performance.now();raf=requestAnimationFrame(passo);}
+  }
+  function trocarIcone(i){
+    var svg=botoes[i].querySelector("svg");
+    bolha.innerHTML="";
+    if(!svg)return;
+    var caixa=document.createElement("span");
+    caixa.className="ux-deck-bolha-icone";
+    caixa.appendChild(svg.cloneNode(true));
+    bolha.appendChild(caixa);
+  }
+  function sincronizar(imediato){
+    if(arrasto&&arrasto.ativo)return; /* quem manda é o dedo */
+    var i=indiceAtivo();
+    if(i!==ativoIdx){
+      ativoIdx=i;
+      trocarIcone(i);
+      lerCores();
+    }
+    irPara(i,imediato);
+  }
+  function aplicar(v,salvar){
+    ligado=v;
+    if(salvar){try{localStorage.setItem("utilixs:deck-liquido",v?"1":"0");}catch(e){}}
+    document.documentElement.classList.toggle("ux-deck-liquido-on",v);
+    document.documentElement.classList.toggle("ux-sem-deck",!v);
+    deck.classList.toggle("ux-deck-liquido",v);
+    if(v){deck.removeAttribute("aria-hidden");lerCores();sincronizar(true);}
+    else{parar();deck.setAttribute("aria-hidden","true");}
+    /* Só a opção do menu mostra o estado (disjuntor escondido) */
+    var chaves=document.querySelectorAll(".ux-deck-opcao-switch");
+    for(var i=0;i<chaves.length;i++)chaves[i].setAttribute("aria-checked",v?"true":"false");
+    var estados=document.querySelectorAll(".ux-deck-estado");
+    for(var j=0;j<estados.length;j++)estados[j].textContent=v?"ligado":"desligado";
+  }
+
+  /* Sem disjuntor acima do deck: ele fica escondido,
+     só no menu de ferramentas (injetarOpcao abaixo). */
+
+  aplicar(ligado,false);
+  sincronizar(true);
+
+  if(window.MutationObserver){
+    new MutationObserver(function(){if(ligado)sincronizar(false);})
+      .observe(deck,{attributes:true,subtree:true,attributeFilter:["class"]});
+    new MutationObserver(function(){
+      if(ligado){lerCores();desenhar();}
+    }).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  }
+  var redim=null;
+  window.addEventListener("resize",function(){
+    if(!ligado)return;
+    clearTimeout(redim);
+    redim=setTimeout(function(){sincronizar(!raf);desenhar();},60);
+  });
+
+  /* Opções deslizáveis: arrastar o dedo (ou o mouse) sobre o
+     deck leva a bolha junto, com o recorte esticando; a opção
+     sob a bolha ganha o ícone dela e, ao soltar, é escolhida.
+     Toque simples continua sendo toque simples. */
+  function maisPerto(px){
+    var melhor=0,menor=Infinity;
+    for(var i=0;i<botoes.length;i++){
+      var d=Math.abs(centro(i)-px);
+      if(d<menor){menor=d;melhor=i;}
+    }
+    return melhor;
+  }
+  function marcarAlvo(i){
+    for(var j=0;j<botoes.length;j++)botoes[j].classList.toggle("alvo",j===i);
+  }
+  deck.addEventListener("click",function(e){
+    if(Date.now()<suprimirCliqueAte){e.preventDefault();e.stopPropagation();}
+  },true);
+  deck.addEventListener("pointerdown",function(e){
+    if(!ligado||(e.button&&e.button>0))return;
+    arrasto={id:e.pointerId,x0:e.clientX,y0:e.clientY,ativo:false,
+      alvo:ativoIdx,t:performance.now()};
+  });
+  deck.addEventListener("pointermove",function(e){
+    if(!arrasto||e.pointerId!==arrasto.id||!ligado)return;
+    var dx=e.clientX-arrasto.x0,dy=e.clientY-arrasto.y0;
+    if(!arrasto.ativo){
+      if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy)*1.2)return;
+      arrasto.ativo=true;
+      parar();
+      deck.classList.add("ux-deck-arrastando");
+      try{deck.setPointerCapture(e.pointerId);}catch(err){}
+    }
+    e.preventDefault();
+    var rect=deck.getBoundingClientRect();
+    var novo=Math.max(centro(0),Math.min(centro(botoes.length-1),e.clientX-rect.left));
+    var agora=performance.now(),dt=Math.max((agora-arrasto.t)/1000,0.008);
+    vel=vel*0.55+((novo-x)/dt)*0.45;
+    arrasto.t=agora;
+    x=novo;
+    desenhar();
+    var i=maisPerto(x);
+    if(i!==arrasto.alvo){
+      arrasto.alvo=i;
+      trocarIcone(i);
+      marcarAlvo(i);
+    }
+  });
+  function soltar(e,cancelado){
+    if(!arrasto||e.pointerId!==arrasto.id)return;
+    var era=arrasto.ativo,alvoFinal=arrasto.alvo,antes=ativoIdx;
+    arrasto=null;
+    if(!era)return;
+    deck.classList.remove("ux-deck-arrastando");
+    marcarAlvo(-1);
+    if(cancelado||!ligado){
+      trocarIcone(antes);
+      irPara(antes,false);
+      return;
+    }
+    /* Escolhe a opção onde soltou; o clique de verdade que vem
+       logo depois do pointerup é segurado para não escolher
+       duas vezes (o programático, aqui, passa antes). */
+    if(alvoFinal!==antes)botoes[alvoFinal].click();
+    else irPara(antes,false);
+    suprimirCliqueAte=Date.now()+350;
+    setTimeout(function(){if(ligado&&!arrasto)sincronizar(false);},650);
+  }
+  deck.addEventListener("pointerup",function(e){soltar(e,false);});
+  deck.addEventListener("pointercancel",function(e){soltar(e,true);});
+
+  /* A mesma opção dentro do menu de ferramentas (diálogo
+     "Todas as ferramentas"), logo abaixo do título da folha. */
+  function injetarOpcao(){
+    var dialogo=document.querySelector('[role="dialog"][aria-label="Todas as ferramentas"]');
+    if(!dialogo||dialogo.querySelector(".ux-deck-opcao"))return;
+    var folha=dialogo.firstElementChild;
+    if(!folha)return;
+    var linha=document.createElement("div");
+    linha.className="ux-deck-opcao";
+    linha.innerHTML='<span class="ux-deck-opcao-txt"><b>Deck</b>'+
+      '<small>Ligado: deck novo deslizante · desligado: sem deck · '+
+      '<span class="ux-deck-estado">'+(ligado?"ligado":"desligado")+'</span></small></span>'+
+      '<button type="button" class="ux-deck-opcao-switch" role="switch" '+
+      'aria-label="Mostrar o deck novo deslizante ou ficar sem deck" aria-checked="'+(ligado?"true":"false")+'"><i></i></button>';
+    linha.addEventListener("click",function(){aplicar(!ligado,true);});
+    /* Logo abaixo do título da folha: discreta, mas achável sem
+       rolar pelas 57 ferramentas. */
+    if(folha.children.length>1)folha.insertBefore(linha,folha.children[1]);
+    else folha.appendChild(linha);
+  }
+  var agendado=false;
+  function agendar(){
+    if(agendado)return;agendado=true;
+    requestAnimationFrame(function(){agendado=false;injetarOpcao();});
+  }
+  if(window.MutationObserver){
+    new MutationObserver(agendar).observe(document.body,{childList:true,subtree:true});
+  }
+  document.addEventListener("click",function(){setTimeout(injetarOpcao,80);});
+})();
+</script>
+
+<style id="utilie-deslizaveis">
+/* ===== Ferramentas e esportes deslizáveis, como o deck e os temas
+   (pedido do Jean, 19/12/2026, para testar): arrastar o dedo sobre
+   os cards de ferramentas da home, sobre as modalidades e sobre os
+   jogos destaca o card sob o dedo e soltar abre. Toque simples
+   continua abrindo na hora, a rolagem vertical continua rolando
+   (touch-action pan-y: arrasto para cima/baixo vira rolagem e
+   cancela o deslize; o deslize pega no arrasto de lado) e a
+   estrela de favorito, o alfinete e o sino não disparam o deslize. */
+.ux-toolcard,.sp-nav-btn,button.sp-match.fb-mini-card,button.fb-match{
+  touch-action:pan-y;-webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none}
+.ux-toolcard img,button.sp-match.fb-mini-card img{-webkit-user-drag:none}
+html[data-theme][data-theme][data-theme] body .ux-toolcard,
+html[data-theme][data-theme][data-theme] body .sp-nav-btn,
+html[data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card,
+html[data-theme][data-theme][data-theme] body button.fb-match{
+  transition:transform .16s ease,opacity .16s ease}
+body.ux-desliza-arrastando{cursor:grabbing}
+body.ux-desliza-ferramentas .ux-toolcard,
+body.ux-desliza-ferramentas .ux-fav-star,
+body.ux-desliza-modalidades .sp-nav-btn,
+body.ux-desliza-jogos button.sp-match.fb-mini-card,
+body.ux-desliza-jogos button.fb-match,
+body.ux-desliza-jogos .fb-mini-wrap>.sp-pin,
+body.ux-desliza-jogos .fb-mini-wrap>.sp-bell{opacity:.72}
+body.ux-desliza-ferramentas .ux-cardwrap:has(>.ux-desliza-alvo) .ux-fav-star,
+body.ux-desliza-jogos .fb-mini-wrap:has(>.ux-desliza-alvo)>.sp-pin,
+body.ux-desliza-jogos .fb-mini-wrap:has(>.ux-desliza-alvo)>.sp-bell{opacity:1}
+.ux-cardwrap:has(>.ux-desliza-alvo),
+.fb-mini-wrap:has(>.ux-desliza-alvo){z-index:3}
+html[data-theme][data-theme][data-theme] body .ux-toolcard.ux-desliza-alvo,
+html[data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card.ux-desliza-alvo,
+html[data-theme][data-theme][data-theme] body button.fb-match.ux-desliza-alvo{
+  opacity:1;position:relative;z-index:3;transform:scale(1.05);
+  outline:3px solid var(--accent);outline-offset:2px}
+html[data-theme][data-theme][data-theme] body .sp-nav-btn.ux-desliza-alvo{
+  opacity:1;position:relative;z-index:3;transform:scale(1.04);
+  outline:3px solid var(--accent);outline-offset:1px}
+@media(prefers-reduced-motion:reduce){
+  html[data-theme][data-theme][data-theme] body .ux-toolcard,
+  html[data-theme][data-theme][data-theme] body .sp-nav-btn,
+  html[data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card,
+  html[data-theme][data-theme][data-theme] body button.fb-match{transition:none}
+  html[data-theme][data-theme][data-theme] body .ux-toolcard.ux-desliza-alvo,
+  html[data-theme][data-theme][data-theme] body .sp-nav-btn.ux-desliza-alvo,
+  html[data-theme][data-theme][data-theme] body button.sp-match.fb-mini-card.ux-desliza-alvo,
+  html[data-theme][data-theme][data-theme] body button.fb-match.ux-desliza-alvo{transform:none}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  /* Deslizáveis: ferramentas da home (.ux-toolcard), modalidades
+     (.sp-nav-btn) e jogos (button.sp-match.fb-mini-card) seguem o
+     mesmo gesto dos temas — arrastar de lado sobre os cards
+     destaca o card sob o dedo e soltar abre esse card, clicando
+     nele de verdade. Começar o arrasto na estrela de favorito,
+     no alfinete ou no sino não desliza (esses botões continuam
+     só deles); passar por cima deles durante o deslize conta
+     como o card de baixo, sem disparar nenhum dos três. */
+  var GRUPOS=[
+    {nome:"ferramentas",seletor:".ux-toolcard"},
+    {nome:"modalidades",seletor:".sp-nav-btn"},
+    {nome:"jogos",seletor:"button.sp-match.fb-mini-card,button.fb-match"}
+  ];
+  var arrasto=null,suprimirCliqueAte=0,raf=null;
+
+  function cardDoGrupo(el,grupo){
+    if(!el||!el.closest)return null;
+    var card=el.closest(grupo.seletor);
+    if(card)return card;
+    /* Estrela/alfinete/sino ficam por cima do card: durante o
+       deslize, o alvo é o card deles, sem clicar neles. */
+    var wrap=el.closest(".ux-cardwrap,.fb-mini-wrap");
+    return wrap?wrap.querySelector(grupo.seletor):null;
+  }
+  function grupoDoInicio(el){
+    if(!el||!el.closest)return null;
+    if(el.closest(".ux-fav-star,.sp-pin,.sp-bell"))return null;
+    for(var i=0;i<GRUPOS.length;i++){
+      var card=el.closest(GRUPOS[i].seletor);
+      if(card)return{grupo:GRUPOS[i],card:card};
+    }
+    return null;
+  }
+  function marcar(card){
+    if(arrasto&&arrasto.alvo===card)return;
+    var antigos=document.querySelectorAll(".ux-desliza-alvo");
+    for(var i=0;i<antigos.length;i++)antigos[i].classList.remove("ux-desliza-alvo");
+    if(arrasto)arrasto.alvo=card;
+    if(card)card.classList.add("ux-desliza-alvo");
+  }
+  function atualizarAlvo(){
+    if(!arrasto||!arrasto.ativo)return;
+    var el=document.elementFromPoint(arrasto.x,arrasto.y);
+    var card=cardDoGrupo(el,arrasto.grupo);
+    if(card)marcar(card);
+  }
+  /* Segurando o dedo na beirada, a lista anda sozinha: nas
+     modalidades a fileira rola pro lado (para alcançar as que
+     estão fora da tela); nas ferramentas e nos jogos a página
+     rola para cima/baixo, para alcançar os cards de baixo. */
+  function passoBeirada(){
+    raf=null;
+    if(!arrasto||!arrasto.ativo)return;
+    var andou=false;
+    if(arrasto.grupo.nome==="modalidades"){
+      var nav=arrasto.alvo&&arrasto.alvo.closest?arrasto.alvo.closest(".sp-nav"):null;
+      if(nav){
+        var r=nav.getBoundingClientRect();
+        if(arrasto.x<r.left+38){nav.scrollLeft-=7;andou=true;}
+        else if(arrasto.x>r.right-38){nav.scrollLeft+=7;andou=true;}
+      }
+    }else{
+      if(arrasto.y<64){window.scrollBy(0,-8);andou=true;}
+      else if(arrasto.y>window.innerHeight-110){window.scrollBy(0,8);andou=true;}
+    }
+    if(andou)atualizarAlvo();
+    raf=requestAnimationFrame(passoBeirada);
+  }
+  function pararBeirada(){if(raf)cancelAnimationFrame(raf);raf=null;}
+
+  document.addEventListener("click",function(e){
+    if(Date.now()<suprimirCliqueAte){e.preventDefault();e.stopPropagation();}
+  },true);
+  document.addEventListener("dragstart",function(e){
+    if(grupoDoInicio(e.target))e.preventDefault();
+  });
+  document.addEventListener("pointerdown",function(e){
+    if(arrasto||(e.button!==undefined&&e.button!==0))return;
+    var inicio=grupoDoInicio(e.target);
+    if(!inicio)return;
+    arrasto={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,
+      ativo:false,mouse:e.pointerType==="mouse",
+      grupo:inicio.grupo,inicio:inicio.card,alvo:inicio.card};
+  });
+  document.addEventListener("pointermove",function(e){
+    if(!arrasto||e.pointerId!==arrasto.id)return;
+    arrasto.x=e.clientX;arrasto.y=e.clientY;
+    if(!arrasto.ativo){
+      var dx=e.clientX-arrasto.x0,dy=e.clientY-arrasto.y0;
+      var pegou=arrasto.mouse
+        ?Math.sqrt(dx*dx+dy*dy)>=10
+        :Math.abs(dx)>=10&&Math.abs(dx)>Math.abs(dy)*1.15;
+      if(!pegou)return;
+      arrasto.ativo=true;
+      document.body.classList.add("ux-desliza-arrastando","ux-desliza-"+arrasto.grupo.nome);
+      try{arrasto.inicio.setPointerCapture(e.pointerId);}catch(err){}
+      marcar(null);marcar(arrasto.alvo);
+      pararBeirada();raf=requestAnimationFrame(passoBeirada);
+    }
+    e.preventDefault();
+    atualizarAlvo();
+  });
+  function soltar(e,cancelado){
+    if(!arrasto||e.pointerId!==arrasto.id)return;
+    var era=arrasto.ativo,alvo=arrasto.alvo,grupo=arrasto.grupo;
+    arrasto=null;
+    pararBeirada();
+    if(!era)return;
+    document.body.classList.remove("ux-desliza-arrastando","ux-desliza-"+grupo.nome);
+    marcar(null);
+    if(cancelado||!alvo||!document.contains(alvo))return;
+    /* Abre o card onde soltou; o clique de verdade que vem logo
+       depois do pointerup é segurado para não abrir duas vezes
+       (o programático, aqui, passa antes). */
+    alvo.click();
+    suprimirCliqueAte=Date.now()+350;
+  }
+  document.addEventListener("pointerup",function(e){soltar(e,false);});
+  document.addEventListener("pointercancel",function(e){soltar(e,true);});
+})();
+</script>
 
 </body>
 
