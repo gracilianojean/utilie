@@ -9424,12 +9424,12 @@ function standingsHtml(groups,code){
 if(!groups.length)return '<p class="sp-empty">Sem tabela para esta competição.</p>';
 return groups.map(function(g){
 return (groups.length>1?'<h3 class="sp-sec-title">'+esc(g.name)+'</h3>':"")+
-'<table class="sp-table"><thead><tr><th>#</th><th class="sp-tl">Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th class="sp-hide-sm">GP</th><th class="sp-hide-sm">GC</th><th>SG</th></tr></thead><tbody>'+
+'<table class="sp-table sp-classif"><thead><tr><th>#</th><th class="sp-tl">Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th class="sp-hide-sm">GP</th><th class="sp-hide-sm">GC</th><th>SG</th></tr></thead><tbody>'+
 g.entries.map(function(e){
 var vit=norm(e.team)==="vitoria";
 return '<tr'+(vit?' class="sp-row-vit"':"")+'>'+
 '<td>'+(e.zoneColor?'<span class="sp-zone" style="background:'+esc(e.zoneColor)+'"></span>':"")+e.pos+'</td>'+
-'<td class="sp-tl"><span class="sp-table-team">'+logoHtml(e.logo,e.team,"sp-logo-sm")+'<span>'+esc(e.team)+'</span></span></td>'+
+'<td class="sp-tl"><span class="sp-table-team"><span class="sp-classif-crest">'+logoHtml(e.logo,e.team,"sp-classif-crest-img")+'</span><span class="sp-classif-nome">'+esc(e.team)+'</span></span></td>'+
 '<td><b>'+e.points+'</b></td><td>'+e.played+'</td><td>'+e.wins+'</td><td>'+e.ties+'</td><td>'+e.losses+'</td>'+
 '<td class="sp-hide-sm">'+e.goalsFor+'</td><td class="sp-hide-sm">'+e.goalsAgainst+'</td><td>'+esc(e.goalDiff)+'</td></tr>';
 }).join("")+'</tbody></table>'+
@@ -9451,7 +9451,7 @@ var zone=note.description||null;
 var pos=stat("rank")||idx+1;
 if(!zone&&code==="bra.1"){if(pos<=6){color="#81D6AC";zone="Libertadores";}else if(pos<=12){color="#B2BFD0";zone="Sul-Americana";}else if(pos>=17){color="#FEB4B5";zone="Rebaixamento";}}
 if(!zone&&code==="bra.2"){if(pos<=4){color="#81D6AC";zone="Acesso à Série A";}else if(pos>=17){color="#FEB4B5";zone="Rebaixamento";}}
-return{pos:pos,team:en.team.displayName,logo:((en.team.logos||[])[0]||{}).href||null,
+return{pos:pos,team:en.team.displayName,logo:(function(u){return u?String(u).replace(/(\/teamlogos\/[^\/]+\/)\d+(\/)/,"$1500$2"):null;})(((en.team.logos||[]).slice().sort(function(a,b){return (b.width||0)-(a.width||0);})[0]||{}).href||null),
 points:stat("points"),played:stat("gamesPlayed"),wins:stat("wins"),ties:stat("ties"),losses:stat("losses"),
 goalsFor:stat("pointsFor"),goalsAgainst:stat("pointsAgainst"),goalDiff:stat("pointDifferential"),
 zoneColor:color,zoneLabel:zone};
@@ -10574,12 +10574,15 @@ if(!list.length)return "";
 var max=Math.max.apply(null,list.map(function(p){return p.podios;}))||1;
 return '<div class="fb-mini-grid sp-mini-grid">'+list.map(function(p,i){
 var pv=Math.round(p.vitorias/max*100),pp=Math.round(p.podios/max*100);
-return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-vit f1-anim" style="animation-delay:'+(i*0.06)+'s">'+
-'<span class="fb-mini-top"><span class="fb-mini-crests">'+spCrestHtml(f1PhotoHtml(p,"sp-mini-photo-img"))+'</span></span>'+
+return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank f1-anim" style="animation-delay:'+(i*0.06)+'s">'+
+'<span class="fb-mini-top sp-mini-top-split"><span class="fb-mini-crests">'+
+spCrestHtml(f1PhotoHtml(p,"sp-mini-photo-img"))+(p.flag?spFlagCrestHtml(p.flag,p.name,true):"")+'</span>'+
+'<span class="sp-mini-pos'+(i===0?" first":"")+'">'+(i+1)+'º</span></span>'+
 '<span class="sp-mini-rank-name">'+esc(p.name)+'</span>'+
-'<span class="sp-mini-rank-stats">'+p.vitorias+(p.vitorias===1?" vitória":" vitórias")+' · '+p.podios+(p.podios===1?" pódio":" pódios")+'</span>'+
 '<span class="f1-vit-barra sp-mini-vit-barra"><span class="f1-vit-podios" style="width:'+pp+'%;animation-delay:'+(i*0.06)+'s"></span>'+
-'<span class="f1-vit-venceu" style="width:'+pv+'%;animation-delay:'+(i*0.06)+'s"></span></span></div>';
+'<span class="f1-vit-venceu" style="width:'+pv+'%;animation-delay:'+(i*0.06)+'s"></span></span>'+
+'<span class="fb-mini-status"><span class="sp-chip-time">'+p.vitorias+(p.vitorias===1?" vitória":" vitórias")+'</span>'+
+'<span class="fb-mini-sub">'+p.podios+(p.podios===1?" pódio":" pódios")+'</span></span></div>';
 }).join("")+'</div><p class="sp-hint">Barra dourada: vitórias. Barra cheia: total de pódios na temporada.</p>';
 }
 function f1ContagemHtml(quando){
@@ -10765,8 +10768,9 @@ return '<div class="sp-match fb-mini-card sp-mini-card sp-mini-rank f1-anim" sty
 '<span class="sp-mini-rank-name">'+esc(isDriver?e.name:(F1_EQUIPE[e.name]||[e.name])[0])+'</span>'+
 (sub?'<span class="sp-mini-rank-stats">'+esc(sub)+'</span>':"")+
 '<span class="sp-pts-bar sp-mini-pts-bar"><span class="f1-barra-anim" style="width:'+pct+'%;'+corBarra+'animation-delay:'+(Math.min(i,12)*0.04)+'s"></span></span>'+
-'<span class="fb-mini-status"><span class="sp-chip-time">'+esc(e.points==null?"–":e.points)+' pts</span>'+
-'<span class="fb-mini-sub">'+esc(gap)+'</span></span></div>';
+'<span class="fb-mini-status">'+(i===0?'<span class="sp-winner-tag">líder</span>':"")+
+'<span class="sp-chip-time">'+esc(e.points==null?"–":e.points)+' pts</span>'+
+(i===0?"":'<span class="fb-mini-sub">'+esc(gap)+'</span>')+'</span></div>';
 }).join("")+'</div>';
 var grafico=f1GraficoEvolucao(list,isDriver);
 if(grafico){
@@ -37095,8 +37099,9 @@ async function fbFetchStandings(code){
         if(!Y(en)||!Y(en.team))return [];
         var team=_(en.team.displayName);
         if(!team)return [];
-        var logos=Array.isArray(en.team.logos)?en.team.logos:[];
+        var logos=Array.isArray(en.team.logos)?en.team.logos.slice().sort(function(a,b){return ((Y(b)&&b.width)||0)-((Y(a)&&a.width)||0)}):[];
         var logo=logos.length&&Y(logos[0])?_(logos[0].href):null;
+        if(logo)logo=logo.replace(/(\/teamlogos\/[^\/]+\/)\d+(\/)/,"$1500$2");
         var note=Y(en.note)?en.note:null;
         var color=note?_(note.color):null;
         if(color)color=color.replace(/^##/,"#");
@@ -37310,7 +37315,7 @@ function FbStandings(props){
               u("span",{className:"fb-zone",style:{background:en.zoneColor||"transparent"},"aria-hidden":!0}),
               String(en.pos)
             ]})}),
-            u("td",{children:d("span",{className:"team-cell",children:[fbLogo(en.logo,en.team,20),u("span",{children:en.team})]})}),
+            u("td",{children:d("span",{className:"team-cell",children:[u("span",{className:"sp-classif-crest",children:fbLogo(en.logo,en.team,24)}),u("span",{className:"sp-classif-nome",children:en.team})]})}),
             u("td",{className:"c",children:u("strong",{children:String(en.points)})}),
             u("td",{className:"c",children:String(en.played)}),
             u("td",{className:"c",children:String(en.wins)}),
@@ -68311,7 +68316,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.31";
+var UTILIXS_VERSAO="6.36";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -71871,6 +71876,78 @@ html[data-theme][data-theme][data-theme] body .sp-nav-btn.ux-desliza-alvo{
 })();
 </script>
 
+
+<!-- Classificação do futebol + linhas da F1 (pedidos do Jean, 19/12/2026):
+     tabela com borda grossa preta e sombra dura, como na referência, mas
+     preenchimento/texto nas cores do tema ativo; escudo (maior qualidade
+     da fonte) dentro de círculo claro com borda preta. A classificação
+     da F1 (pilotos, construtores e vitórias/pódios) usa o mesmo card
+     mini da última corrida: foto e bandeira em círculos sobrepostos
+     com a mesma borda, posição no canto e pontos embaixo. -->
+<style id="utilie-classificacao-f1-linhas">
+/* ---------- Tabela de classificação do futebol ---------- */
+html[data-theme][data-theme][data-theme] body table.sp-classif,
+html[data-theme][data-theme][data-theme] body table.fb-standings{
+  width:calc(100% - 7px)!important;margin:4px 0 12px!important;
+  border-collapse:separate!important;border-spacing:0!important;
+  border:3px solid #111!important;border-radius:16px!important;
+  box-shadow:6px 6px 0 #111!important;
+  background:var(--panel)!important;color:var(--ink)!important;overflow:hidden}
+html[data-theme][data-theme][data-theme] body table.sp-classif th,
+html[data-theme][data-theme][data-theme] body table.fb-standings th{
+  background:var(--soft)!important;color:var(--ink)!important;
+  border-bottom:3px solid #111!important;padding:10px 6px!important;
+  font-size:11.5px!important;font-weight:800!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif th:first-child,
+html[data-theme][data-theme][data-theme] body table.fb-standings th:first-child{border-radius:13px 0 0 0!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif th:last-child,
+html[data-theme][data-theme][data-theme] body table.fb-standings th:last-child{border-radius:0 13px 0 0!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif td,
+html[data-theme][data-theme][data-theme] body table.fb-standings td{
+  padding:6px!important;background:transparent!important;
+  border-top:1.5px solid color-mix(in srgb,var(--ink) 34%,transparent)!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif tbody tr:first-child td,
+html[data-theme][data-theme][data-theme] body table.fb-standings tbody tr:first-child td{border-top:0!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif tbody tr:nth-child(even) td,
+html[data-theme][data-theme][data-theme] body table.fb-standings tbody tr:nth-child(even) td{
+  background:color-mix(in srgb,var(--soft) 52%,var(--panel))!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif tbody tr.sp-row-vit td,
+html[data-theme][data-theme][data-theme] body table.fb-standings tbody tr.vitoria td{
+  background:var(--soft-2)!important;font-weight:700}
+html[data-theme][data-theme][data-theme] body table.sp-classif tbody tr:last-child td:first-child,
+html[data-theme][data-theme][data-theme] body table.fb-standings tbody tr:last-child td:first-child{border-radius:0 0 0 13px!important}
+html[data-theme][data-theme][data-theme] body table.sp-classif tbody tr:last-child td:last-child,
+html[data-theme][data-theme][data-theme] body table.fb-standings tbody tr:last-child td:last-child{border-radius:0 0 13px 0!important}
+.sp-classif .sp-table-team,.fb-standings .team-cell{gap:9px!important}
+.sp-classif-nome{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Escudo em círculo bonito: círculo claro, borda preta, sombra dura */
+.sp-classif-crest{width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,#fff 92%,var(--soft));
+  border:2.5px solid #111;box-shadow:2.5px 2.5px 0 #111}
+html[data-theme][data-theme][data-theme] body .sp-classif-crest img{
+  width:25px!important;height:25px!important;flex-shrink:0;display:block;
+  object-fit:contain;object-position:center;
+  background:transparent!important;padding:0!important;
+  border:0!important;box-shadow:none!important;border-radius:0!important}
+.sp-classif-crest .sp-logo-fallback,.sp-classif-crest .fb-logo-fallback{
+  width:100%!important;height:100%!important;border-radius:50%;font-size:11.5px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--soft-2);color:var(--ink)}
+@media(max-width:359px){
+  .sp-classif-crest{width:32px;height:32px}
+  html[data-theme][data-theme][data-theme] body .sp-classif-crest img{width:22px!important;height:22px!important}
+  html[data-theme][data-theme][data-theme] body table.sp-classif td,
+  html[data-theme][data-theme][data-theme] body table.fb-standings td{padding:5px 4px!important}
+}
+
+@media print{
+  html[data-theme][data-theme][data-theme] body table.sp-classif,
+  html[data-theme][data-theme][data-theme] body table.fb-standings{box-shadow:none!important}
+}
+</style>
+
 </body>
+
 
 </html>
