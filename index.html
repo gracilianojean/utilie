@@ -67813,7 +67813,7 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
    UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.24";
+var UTILIXS_VERSAO="6.25";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -70668,6 +70668,95 @@ html[data-theme][data-theme][data-theme][data-theme] body .sp-bell-mini[aria-pre
   html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-fixadas.fb-mini-fixadas,
   html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body section.sp-vitoria{
     box-shadow:none!important}
+}
+</style>
+
+<!-- Rádio: estações em cartões empilhados sobrepostos (referência do Jean,
+     18/12/2026), sem as cores da imagem — cada cartão é uma tinta suave de
+     uma variável do tema ativo misturada ao painel, então o texto (--ink)
+     continua legível nos 123 temas. Recorte semicircular no topo (preenchido
+     com a tinta do cartão de cima, pra parecer o encaixe da pilha), detalhe
+     pequeno em cima, nome grande, logo no canto superior direito e
+     estrela/play logo abaixo dela. A sobreposição cobre só a faixa vazia de
+     baixo de cada cartão: nenhum controle fica escondido. Só .rd-card usa
+     este formato; podcasts e episódios ficam como estavam. -->
+<style id="utilie-radio-pilha">
+html[data-theme][data-theme][data-theme] body .rd-grid{
+  display:flex;flex-direction:column;gap:0;width:100%;max-width:640px;
+  margin:0 auto;padding:2px 5px 6px 2px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card{
+  --rd-bg:color-mix(in srgb,var(--accent) 15%,var(--panel));
+  --rd-prev:var(--panel);
+  position:relative;display:grid;align-items:start;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"info logo" "info actions";
+  column-gap:12px;row-gap:6px;
+  background:var(--rd-bg);
+  border-radius:22px!important;
+  box-shadow:4px 4px 0 var(--ux-frame)!important;
+  padding:13px 14px 29px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card+.rd-card{margin-top:-16px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:nth-child(4n+2){
+  --rd-bg:color-mix(in srgb,var(--sage) 20%,var(--panel));
+  --rd-prev:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:nth-child(4n+3){
+  --rd-bg:color-mix(in srgb,var(--gold) 18%,var(--panel));
+  --rd-prev:color-mix(in srgb,var(--sage) 20%,var(--panel))}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:nth-child(4n+4){
+  --rd-bg:color-mix(in srgb,var(--strong) 12%,var(--panel));
+  --rd-prev:color-mix(in srgb,var(--gold) 18%,var(--panel))}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:nth-child(4n+5){
+  --rd-prev:color-mix(in srgb,var(--strong) 12%,var(--panel))}
+/* Recorte no topo: semicírculo na cor do cartão de cima, com o arco na
+   moldura do tema e a setinha da referência dentro dele */
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card::before{
+  content:"";position:absolute;top:-15px;left:50%;z-index:2;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--rd-prev);border:3px solid var(--ux-frame);
+  clip-path:inset(50% 0 0 0);transform:translateX(-50%);pointer-events:none}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card::after{
+  content:"";position:absolute;top:3px;left:50%;z-index:3;
+  width:8px;height:8px;pointer-events:none;opacity:.6;
+  border-top:2.5px solid var(--ink);border-right:2.5px solid var(--ink);
+  transform:translateX(-50%) rotate(-45deg)}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:first-child::before,
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card:first-child::after{display:none}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-card.is-current{
+  background:color-mix(in srgb,var(--accent) 27%,var(--panel));
+  box-shadow:4px 4px 0 var(--accent)!important}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-info{
+  grid-area:info;min-width:0;display:flex;flex-direction:column;gap:3px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-meta{
+  order:-1;font-size:11px;font-weight:650;letter-spacing:.05em;
+  text-transform:uppercase;color:color-mix(in srgb,var(--dim) 62%,var(--ink))}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-name{
+  font-size:20px;font-weight:750;line-height:1.16;color:var(--ink)}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-tags{
+  flex-wrap:nowrap;overflow:hidden;margin-top:4px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-tags span{
+  background:var(--panel);color:var(--ink);font-size:11px;padding:.14rem .55rem}
+@media(max-width:480px){
+  html[data-theme][data-theme][data-theme] body .rd-grid .rd-tags span:nth-child(n+3){display:none}
+  html[data-theme][data-theme][data-theme] body .rd-grid .rd-name{font-size:19px}
+}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-logo{
+  grid-area:logo;justify-self:end;width:42px;height:42px;
+  border-radius:13px;font-size:20px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-actions{
+  grid-area:actions;justify-self:end;flex-direction:row;
+  align-items:center;gap:7px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-star{
+  width:37px;height:37px;font-size:20px}
+html[data-theme][data-theme][data-theme] body .rd-grid .rd-play{
+  width:45px;height:45px;font-size:16px}
+/* Canto mais redondo que o cartão comum: especificidade acima da regra
+   geral de bordas fortes ([class*="-card"] com vários :not) */
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .rd-grid .rd-card{
+  border-radius:22px!important;box-shadow:4px 4px 0 var(--ux-frame)!important}
+html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .rd-grid .rd-card.is-current{
+  box-shadow:4px 4px 0 var(--accent)!important}
+@media print{
+  html[data-theme][data-theme][data-theme][data-theme][data-theme][data-theme][data-theme] body .rd-grid .rd-card{box-shadow:none!important}
 }
 </style>
 
