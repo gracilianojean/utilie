@@ -70475,10 +70475,14 @@ html[data-theme="siena-dourada"] .ux-deck-btn.ativo{color:#E8D878}
 /* Aviso de atualização do APK: compara a versão desta cópia do app com a
    última release do GitHub e avisa (uma vez por versão) se houver uma
    mais nova. No navegador não aparece. A CADA RELEASE NOVA, atualize
-   UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado. */
+   UTILIXS_VERSAO abaixo para a versão do APK que está sendo publicado.
+   O botão usa o endereço exato do APK anexado à release
+   (browser_download_url), nunca um endereço montado na mão: se a
+   release ainda não tiver o APK anexado, o aviso nem aparece, pra
+   ninguém cair em link não encontrado. */
 (function(){
 "use strict";
-var UTILIXS_VERSAO="6.59";
+var UTILIXS_VERSAO="6.60";
 var dentroDoApk=navigator.userAgent.indexOf("UtilixsApp/")!==-1||!!window.UtilixsAndroid;
 if(!dentroDoApk||!window.fetch)return;
 function partes(v){return String(v).replace(/^v/i,"").split(".").map(function(n){return parseInt(n,10)||0})}
@@ -70490,14 +70494,22 @@ function checar(){
     if(!rel||!rel.tag_name)return;
     var nova=String(rel.tag_name).replace(/^v/i,"");
     if(!maisNova(nova,UTILIXS_VERSAO))return;
+    var apk=null,assets=rel.assets||[],i;
+    for(i=0;i<assets.length;i++){
+      var u=assets[i]&&assets[i].browser_download_url;
+      if(/\.apk$/i.test((assets[i]&&assets[i].name)||"")&&typeof u==="string"
+        &&u.indexOf("https://github.com/gracilianojean/utilie/releases/download/")===0){apk=u;break}
+    }
+    if(!apk)return;
     try{if(localStorage.getItem("utilixs:update-dismissed")===nova)return}catch(e){}
     if(document.querySelector(".ux-update"))return;
     var box=document.createElement("div");
     box.className="ux-update";box.setAttribute("role","status");
     box.innerHTML="<p><b>Nova versão "+nova+" do Utiliê</b>"
       +"<span>Você está na "+UTILIXS_VERSAO+". Atualize para receber as novidades.</span></p>"
-      +'<a href="https://github.com/gracilianojean/utilie/releases/latest/download/utilie.apk" target="_top" rel="noopener">Atualizar</a>'
+      +'<a target="_top" rel="noopener">Atualizar</a>'
       +'<button type="button" aria-label="Dispensar aviso de atualização">\u2715</button>';
+    box.querySelector("a").href=apk;
     box.querySelector("button").addEventListener("click",function(){
       try{localStorage.setItem("utilixs:update-dismissed",nova)}catch(e){}
       box.remove();
