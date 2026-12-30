@@ -1,0 +1,23 @@
+name: Substituir index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  substituir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar e substituir
+        run: |
+          echo "Ocorrencias 74 temas: $(grep -o '74 temas' index-corrigido.html | wc -l)"
+          echo "Ocorrencias 75 temas: $(grep -o '75 temas' index-corrigido.html | wc -l)"
+          grep -o -E '.{0,60}74 temas.{0,60}' index-corrigido.html | head -5 || true
+          echo "data-theme: $(grep -o 'data-theme' index-corrigido.html | wc -l)"
+          ls -l index.html index-corrigido.html
+          mv -f index-corrigido.html index.html
+          rm .github/workflows/substituir-index.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html index-corrigido.html .github/workflows/substituir-index.yml
+          git commit -m "Substituir index.html pelo corrigido (74 temas)"
+          git push
